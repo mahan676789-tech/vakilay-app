@@ -1,0 +1,20 @@
+# keep the Docker build context small and clean
+node_modules
+.next
+out
+build
+.git
+.gitignore
+dev.log
+server.log
+*.log
+db/*.db
+db/*.db-journal
+db/*.db-shm
+db/*.db-wal
+reference
+artifacts
+backups
+reports
+secrets
+.env

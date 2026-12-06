@@ -1,0 +1,37 @@
+# ============================================================
+#  Vakilay — local development stack  (Step 0.8)
+#  Run from D:\Vakilay\project :
+#    docker compose -f docker-compose.dev.yml up --build
+#  Open :  http://localhost:3000
+# ============================================================
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: vakilay-dev
+    ports:
+      - "3000:3000"
+    environment:
+      # NOTE: Prisma resolves "file:" paths relative to prisma/schema.prisma,
+      # so the project database lives one level up -> ../db/vakilay.db
+      - DATABASE_URL=file:../db/vakilay.db
+      - NEXTAUTH_URL=http://localhost:3000
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET:-dev_only_secret_change_me_32chars}
+      - NODE_ENV=development
+      # makes file-watching reliable on Windows bind-mounts
+      - WATCHPACK_POLLING=true
+      - CHOKIDAR_USEPOLLING=true
+    volumes:
+      # source code: live bind-mount from Windows
+      - .:/app
+      # dependencies + Next cache: kept inside Docker (fast, isolated)
+      - vakilay_node_modules:/app/node_modules
+      - vakilay_next_cache:/app/.next
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+
+volumes:
+  vakilay_node_modules:
+  vakilay_next_cache:
