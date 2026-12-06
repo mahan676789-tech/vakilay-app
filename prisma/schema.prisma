@@ -903,3 +903,166 @@ model WeakPoint {
 
   @@index([userId, resolved, dueAt])
 }
+
+// ─────────────────────────────────────────────────────────────
+// Engine models (v167 bridge) — 10 tables that exist in the DB
+// but had no Prisma model. Added in step 1.5.
+// Rule: names are @@map'ed to the REAL table names; existing
+// models are NOT touched. No db push / migrate in phase 1 except
+// the approved db push of step 1.10.
+// ─────────────────────────────────────────────────────────────
+
+/// Legacy engine users (pre-Prisma cohort). Passwords NOT portable.
+model VeUser {
+  vakiloUid        String  @id @map("vakilo_uid")
+  engineUserId     String  @map("engine_user_id")
+  displayName      String? @map("display_name")
+  examType         String  @default("both") @map("exam_type")
+  dailyStudyCapMin Int     @default(120) @map("daily_study_cap_min")
+  createdAt        DateTime @map("created_at")
+
+  @@map("ve_users")
+}
+
+/// Legacy engine attempts (question-level answer log).
+model VeAttempt {
+  id                String   @id
+  vakiloUid         String   @map("vakilo_uid")
+  questionId        String   @map("question_id")
+  objectiveId       String?  @map("objective_id")
+  isCorrect         Boolean  @default(false) @map("is_correct")
+  independent       Boolean  @default(true) @map("independent")
+  usedHint          Boolean  @default(false) @map("used_hint")
+  timeSpentMs       Int      @default(15000) @map("time_spent_ms")
+  optionSwitchCount Int      @default(0) @map("option_switch_count")
+  confidenceTag     String?  @map("confidence_tag")
+  negativeMarkRisk  String?  @map("negative_mark_risk")
+  errorReason       String?  @map("error_reason")
+  distractorTrap    String?  @map("distractor_trap")
+  createdAt         DateTime @map("created_at")
+
+  @@map("ve_attempts")
+}
+
+/// Legacy engine per-objective learning state (composite PK).
+model VeState {
+  vakiloUid              String    @map("vakilo_uid")
+  objectiveId            String    @map("objective_id")
+  subject                String
+  title                  String
+  state                  String    @default("not_studied")
+  recall                 Float     @default(0)
+  distinction            Float     @default(0)
+  application            Float     @default(0)
+  retention              Float     @default(0)
+  uncertainty            Float     @default(1)
+  attemptsTotal          Int       @default(0) @map("attempts_total")
+  attemptsIndependent    Int       @default(0) @map("attempts_independent")
+  correctIndependent     Int       @default(0) @map("correct_independent")
+  distinctQuestionsJson  String    @default("[]") @map("distinct_questions_json")
+  unresolvedCriticalErrors Int     @default(0) @map("unresolved_critical_errors")
+  firstIndependentAt     DateTime? @map("first_independent_at")
+  lastAttemptAt          DateTime? @map("last_attempt_at")
+  lastReviewDue          DateTime? @map("last_review_due")
+
+  @@id([vakiloUid, objectiveId])
+  @@map("ve_states")
+}
+
+/// Legacy engine daily study plans (composite PK: user + day).
+model VePlan {
+  vakiloUid      String   @map("vakilo_uid")
+  dateIso        String   @map("date_iso")
+  planVersion    Int      @default(1) @map("plan_version")
+  activitiesJson String   @default("[]") @map("activities_json")
+  updatedAt      DateTime @map("updated_at")
+
+  @@id([vakiloUid, dateIso])
+  @@map("ve_plans")
+}
+
+/// Legacy engine engagement telemetry.
+model VeEngagementLog {
+  id                String   @id
+  vakiloUid         String   @map("vakilo_uid")
+  objectiveId       String?  @map("objective_id")
+  contentKind       String   @map("content_kind")
+  siteItemId        String?  @map("site_item_id")
+  activeDwellSec    Int      @default(60) @map("active_dwell_sec")
+  scrollDepthPct    Int      @default(100) @map("scroll_depth_pct")
+  ambiguityCount    Int      @default(0) @map("ambiguity_count")
+  engagementQuality String   @default("engaged_study") @map("engagement_quality")
+  createdAt         DateTime @map("created_at")
+
+  @@map("ve_engagement_logs")
+}
+
+/// Ledger of local SQL migrations applied by the old engine.
+model VakilayLocalMigration {
+  id        String   @id
+  appliedAt DateTime @map("applied_at")
+
+  @@map("vakilay_local_migrations")
+}
+
+/// Legacy engine onboarding/study preferences (one row per user).
+model VeStudyProfile {
+  vakiloUid                   String   @id @map("vakilo_uid")
+  examTargetMode              String   @default("both") @map("exam_target_mode")
+  experienceLevel             String   @default("beginner") @map("experience_level")
+  weekdayMinutes              Int      @default(90) @map("weekday_minutes")
+  weekendMinutes              Int      @default(180) @map("weekend_minutes")
+  peakFocusWindow             String   @default("evening") @map("peak_focus_window")
+  fearSubjectsJson            String   @default("[]") @map("fear_subjects_json")
+  strongSubjectsJson          String   @default("[]") @map("strong_subjects_json")
+  externalStudyMode           String   @default("vakilo_only") @map("external_study_mode")
+  currentExternalObjectiveId  String?  @map("current_external_objective_id")
+  dailyEnergyState            String   @default("normal") @map("daily_energy_state")
+  dailyEnergyDate             String?  @map("daily_energy_date")
+  updatedAt                   DateTime @map("updated_at")
+
+  @@map("ve_study_profiles")
+}
+
+/// Old standalone-lesson quiz log. NOTE: zero references in src/ —
+/// kept in the schema as a documented artifact (see step 1.4 report).
+model LessonQuizEventLog {
+  id          String   @id
+  userId      String?
+  anonId      String?  @map("anonId")
+  lessonSlug  String   @map("lessonSlug")
+  topicId     String?  @map("topicId")
+  questionKey String   @map("questionKey")
+  stem        String?
+  choice      String?
+  isCorrect   Boolean  @default(false) @map("isCorrect")
+  seconds     Int      @default(0)
+  createdAt   DateTime @map("createdAt")
+
+  @@map("LessonQuizEvent")
+}
+
+/// Legacy engine guided-step completions (empty table).
+model VeGuidedStep {
+  vakiloUid   String   @map("vakilo_uid")
+  stepId      String   @map("step_id")
+  phaseCode   String?  @map("phase_code")
+  objectiveId String?  @map("objective_id")
+  subject     String?
+  durationSec Int      @default(60) @map("duration_sec")
+  createdAt   DateTime @map("created_at")
+
+  @@id([vakiloUid, stepId])
+  @@map("ve_guided_steps")
+}
+
+/// Legacy engine "suspended question" reports (empty table).
+model VeSuspendedQuestion {
+  questionId  String   @id @map("question_id")
+  category    String
+  description String?
+  reportedBy  String?  @map("reported_by")
+  createdAt   DateTime @map("created_at")
+
+  @@map("ve_suspended_questions")
+}
