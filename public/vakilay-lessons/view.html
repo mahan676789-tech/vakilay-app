@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>درسنامهٔ موشن‌گرافیک — وکیلای</title>
+<style>
+  /* ── فونت رسمی سایت (modam) ───────────────────────────── */
+  @font-face{font-family:modam;src:url(/_next/static/media/6e551fe86bfa15f2-s.p.woff2) format("woff2");font-display:swap;font-weight:400;font-style:normal}
+  @font-face{font-family:modam;src:url(/_next/static/media/49c31767d4ccf052-s.p.woff2) format("woff2");font-display:swap;font-weight:500;font-style:normal}
+  @font-face{font-family:modam;src:url(/_next/static/media/5d1ed7ac1347c2b1-s.p.woff2) format("woff2");font-display:swap;font-weight:600;font-style:normal}
+  @font-face{font-family:modam;src:url(/_next/static/media/87a2aaf24d24ec64-s.p.woff2) format("woff2");font-display:swap;font-weight:700;font-style:normal}
+  @font-face{font-family:modam;src:url(/_next/static/media/8a6fb45e97c3821c-s.p.woff2) format("woff2");font-display:swap;font-weight:800;font-style:normal}
+
+  /* ── توکن‌های طراحی، دقیقاً از پالت خود سایت ───────────── */
+  :root{
+    --background:#09090b;
+    --card:#0f0f12;
+    --card-2:#141416;
+    --card-3:#1a1a1d;
+    --foreground:#f4f4f5;
+    --foreground-secondary:#c9c9d1;
+    --foreground-muted:#9a9a9a;
+    --primary:#ff6b32;
+    --gold:#ff834b;
+    --gold-light:#ffb08a;
+    --gold-glow:rgba(255,131,75,.25);
+    --border:rgba(255,255,255,.10);
+    --border-strong:rgba(255,255,255,.18);
+    --border-gold:rgba(255,131,75,.32);
+    --radius-card:1rem;
+    --radius-xl:1.5rem;
+    --radius-pill:999px;
+    --ease:cubic-bezier(.22,1,.36,1);
+    --font-modam:modam,"Doran",Tahoma,ui-sans-serif,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--background);color:var(--foreground);
+    font-family:var(--font-modam);-webkit-font-smoothing:antialiased;
+    overflow:hidden;overscroll-behavior:none;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(900px 420px at 88% -10%,rgba(255,131,75,.10),transparent 60%),
+      radial-gradient(700px 380px at 6% 108%,rgba(255,107,50,.07),transparent 62%);
+  }
+
+  /* ── نوار بالای درسنامه (شیشه‌ای، هم‌سبک هدر سایت) ────── */
+  .vk-top{
+    position:fixed;inset:0 0 auto 0;height:62px;z-index:5;
+    display:flex;align-items:center;gap:10px;padding:0 14px;
+    background:rgba(15,15,18,.86);
+    -webkit-backdrop-filter:blur(20px) saturate(140%);
+    backdrop-filter:blur(20px) saturate(140%);
+    border-bottom:1px solid var(--border);
+    box-shadow:0 10px 30px rgba(0,0,0,.45);
+    animation:vk-bar-in .45s var(--ease) both;
+  }
+  .vk-top::after{
+    content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,131,75,.55),transparent);
+    opacity:.75;
+  }
+  @keyframes vk-bar-in{from{transform:translateY(-100%);opacity:0}to{transform:none;opacity:1}}
+
+  /* دکمه‌ها: قرصی، هم‌اندازه و هم‌حاشیهٔ کنترل‌های سایت */
+  .vk-btn{
+    position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    height:40px;padding:0 15px;border-radius:var(--radius-pill);cursor:pointer;
+    border:1px solid var(--border);background:rgba(255,255,255,.045);
+    color:var(--foreground-secondary);font-family:inherit;font-size:13px;font-weight:600;
+    transition:background .22s var(--ease),border-color .22s var(--ease),
+               color .22s var(--ease),box-shadow .22s var(--ease),transform .16s var(--ease);
+    -webkit-tap-highlight-color:transparent;white-space:nowrap;outline:none;
+  }
+  .vk-btn svg{width:17px;height:17px;flex:none}
+  .vk-btn:hover{background:rgba(255,131,75,.10);border-color:var(--border-gold);color:var(--gold-light)}
+  .vk-btn:active{transform:scale(.965)}
+  .vk-btn:focus-visible{border-color:var(--border-gold);box-shadow:0 0 0 3px rgba(255,131,75,.18)}
+  .vk-btn[disabled]{opacity:.32;cursor:default;pointer-events:none}
+  .vk-btn.icon{width:40px;padding:0}
+  .vk-btn.ghost{background:transparent;border-color:transparent;color:var(--foreground-muted)}
+  .vk-btn.ghost:hover{background:rgba(255,255,255,.06);color:var(--foreground)}
+
+  /* دکمهٔ فعال «نشان شد» با گرادیان برند و درخشش ملایم */
+  .vk-btn.on{
+    background:linear-gradient(135deg,var(--gold),var(--primary));
+    border-color:transparent;color:#141416;font-weight:700;
+    box-shadow:0 8px 22px rgba(255,131,75,.28),inset 0 1px 0 rgba(255,255,255,.28);
+    overflow:hidden;
+  }
+  .vk-btn.on::after{
+    content:"";position:absolute;top:0;bottom:0;width:42%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+    animation:gold-shine 2.6s var(--ease) infinite;pointer-events:none;
+  }
+  @keyframes gold-shine{0%{transform:translateX(-160%)}55%,100%{transform:translateX(320%)}}
+
+  /* عنوان و چیپ فصل */
+  .vk-title{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;flex:1}
+  .vk-chip{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:11px;font-weight:700;letter-spacing:.2px;color:var(--gold-light);
+    border:1px solid var(--border-gold);background:rgba(255,131,75,.10);
+    padding:4px 11px;border-radius:var(--radius-pill);white-space:nowrap;
+  }
+  .vk-name{
+    font-size:15px;font-weight:800;color:var(--foreground);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .vk-name.swap{animation:vk-name-in .4s var(--ease)}
+  @keyframes vk-name-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .vk-actions{display:flex;align-items:center;gap:8px}
+  .vk-group{
+    display:flex;align-items:center;gap:2px;padding:3px;border-radius:var(--radius-pill);
+    border:1px solid var(--border);background:rgba(255,255,255,.035);
+  }
+  .vk-group .vk-btn{border-color:transparent;background:transparent;height:34px}
+  .vk-group .vk-btn:hover{background:rgba(255,131,75,.12)}
+
+  /* نوار پیشرفت بارگذاری درسنامه */
+  .vk-load{
+    position:fixed;top:62px;left:0;right:0;height:2px;z-index:6;overflow:hidden;
+    background:transparent;opacity:0;transition:opacity .25s var(--ease);pointer-events:none;
+  }
+  .vk-load.show{opacity:1}
+  .vk-load i{
+    display:block;height:100%;width:38%;border-radius:2px;
+    background:linear-gradient(90deg,transparent,var(--gold),var(--primary),transparent);
+    animation:vk-load 1.15s linear infinite;
+  }
+  @keyframes vk-load{0%{transform:translateX(-110%)}100%{transform:translateX(310%)}}
+
+  .vk-frame-wrap{position:fixed;inset:62px 0 0 0;background:var(--background);z-index:1}
+  #vkFrame{display:block;width:100%;height:100%;border:0;background:#0C0C0E;opacity:0;
+           transition:opacity .35s var(--ease)}
+  #vkFrame.ready{opacity:1}
+
+  /* اعلان کوتاه، هم‌سبک کارت‌های سایت */
+  .vk-toast{
+    position:fixed;bottom:22px;left:50%;transform:translate(-50%,14px) scale(.98);
+    display:flex;align-items:center;gap:8px;
+    background:rgba(20,20,22,.94);border:1px solid var(--border);color:var(--foreground);
+    padding:11px 18px;border-radius:var(--radius-pill);font-size:13px;font-weight:600;
+    opacity:0;pointer-events:none;z-index:9;
+    box-shadow:0 14px 38px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05);
+    transition:opacity .28s var(--ease),transform .28s var(--ease);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  }
+  .vk-toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+  .vk-toast::before{
+    content:"";width:7px;height:7px;border-radius:50%;flex:none;
+    background:var(--gold);box-shadow:0 0 12px var(--gold-glow);
+  }
+
+  .vk-label{display:inline}
+  .vk-sep{width:1px;height:24px;background:var(--border);flex:none}
+
+  @media (max-width:900px){
+    .vk-btn{height:38px;padding:0 12px;font-size:12.5px}
+    .vk-btn.icon{width:38px}
+    .vk-label{display:none}
+    .vk-title{justify-content:flex-start}
+    .vk-top{gap:7px;padding:0 10px}
+  }
+  @media (max-width:560px){
+    .vk-top{height:58px}
+    .vk-load{top:58px}
+    .vk-frame-wrap{inset:58px 0 0 0}
+    .vk-chip{display:none}
+    .vk-name{font-size:13.5px}
+    .vk-sep{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<header class="vk-top">
+  <button class="vk-btn" id="vkBack" title="بازگشت" aria-label="بازگشت">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+    <span class="vk-label">بازگشت</span>
+  </button>
+
+  <div class="vk-title">
+    <span class="vk-chip" id="vkChip">فصل</span>
+    <span class="vk-name" id="vkName">درسنامه</span>
+  </div>
+
+  <div class="vk-actions">
+    <div class="vk-group">
+      <button class="vk-btn icon ghost" id="vkPrev" title="درس قبلی" aria-label="درس قبلی">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+      <button class="vk-btn icon ghost" id="vkNext" title="درس بعدی" aria-label="درس بعدی">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+    </div>
+
+    <span class="vk-sep"></span>
+
+    <button class="vk-btn" id="vkSave" aria-pressed="false" title="نشان کردن درس">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      <span class="vk-label" id="vkSaveLabel">نشان کردن</span>
+    </button>
+
+    <button class="vk-btn" id="vkShare" title="اشتراک‌گذاری">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+      <span class="vk-label">اشتراک‌گذاری</span>
+    </button>
+  </div>
+</header>
+
+<div class="vk-load" id="vkLoad"><i></i></div>
+<div class="vk-frame-wrap">
+  <iframe id="vkFrame" title="درسنامه" allow="fullscreen; autoplay" referrerpolicy="no-referrer"></iframe>
+</div>
+<div class="vk-toast" id="vkToast"></div>
+
+<script>
+(function(){
+  'use strict';
+  // زنجیرهٔ درسنامه‌ها به ترتیب فصل — مبنای دکمه‌های «درس قبلی» و «درس بعدی»
+  var CHAIN = [
+    {c:'۱',  slug:'civil-01-ashkhas',         topic:'cmv1xbns80001siw0abj8qvvy',    title:'اشخاص'},
+    {c:'۲',  slug:'civil-02-hajr',            topic:'cmv3f4wyf0001pk9mutgwcppu',    title:'حجر'},
+    {c:'۳',  slug:'civil-03-ghaymumat',       topic:'cmv3f8pa30001pkdhw1ef5zch',    title:'قیمومت'},
+    {c:'۴',  slug:'civil-04-amval',           topic:'cmv3f8ts70001pke53oad46s4',    title:'اموال'},
+    {c:'۵',  slug:'civil-05-sabt-amlak',      topic:'cmv406b1q0001px1x6rd791yx',    title:'ثبت املاک و اسناد'},
+    {c:'۶',  slug:'civil-06-oghood',          topic:'vakilay-civil-06-oghood',      title:'ورود به عقود'},
+    {c:'۸',  slug:'civil-08-asar-moamelat',   topic:'cmv5q9cxs0001qqyq7mewxoet',    title:'قواعد عمومی اثر معاملات'},
+    {c:'۹',  slug:'civil-09-soghoot-tahodat', topic:'cmvaukb880001tollcjd7xxrm',    title:'سقوط تعهدات'},
+    {c:'۱۰', slug:'civil-10-masuliat-madani', topic:'vakilay-civil-10-masuliat',    title:'مسؤولیت مدنی'},
+    {c:'۱۱', slug:'civil-11-khanevadeh',      topic:'vakilay-civil-11-khanevadeh',  title:'خانواده'},
+    {c:'۱۲', slug:'civil-12-oghood-moayan',   topic:'vakilay-civil-12-oghood-moayan', title:'عقود معین (۱)'}
+  ];
+  var $ = function(id){ return document.getElementById(id); };
+  var frame = $('vkFrame'), toastTimer = null;
+
+  function toast(msg){
+    var t = $('vkToast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1900);
+  }
+  function params(){
+    var q = new URLSearchParams(location.search);
+    return { slug: q.get('slug') || CHAIN[0].slug, topic: q.get('topic') || '' };
+  }
+  function indexOfSlug(slug){
+    for (var i=0;i<CHAIN.length;i++) if (CHAIN[i].slug === slug) return i;
+    return 0;
+  }
+  function currentLesson(){
+    var p = params();
+    for (var i=0;i<CHAIN.length;i++) if (CHAIN[i].slug === p.slug) return { i:i, item:CHAIN[i] };
+    return { i:0, item:CHAIN[0] };
+  }
+  function parentDoc(){
+    try {
+      var d = window.parent && window.parent.document;
+      if (d && d.querySelector) return d;
+    } catch(e){}
+    return null;
+  }
+
+  // ── بازگشت: دکمهٔ بازگشت خود برنامه
+  $('vkBack').addEventListener('click', function(){
+    var d = parentDoc();
+    var btn = d && (d.querySelector('[aria-label="بازگشت"]') || d.querySelector('[aria-label="back"]'));
+    if (btn) { btn.click(); return; }
+    if (window.parent && window.parent !== window) {
+      try { window.parent.history.back(); return; } catch(e){}
+    }
+    if (history.length > 1) history.back();
+  });
+
+  // ── نشان کردن: دکمهٔ «ذخیرهٔ درس» خود برنامه
+  function appSaveButton(){
+    var d = parentDoc(); if (!d) return null;
+    var btns = d.querySelectorAll('button[data-liked]');
+    for (var i=0;i<btns.length;i++) if (/ذخیره|نشان/.test(btns[i].textContent || '')) return btns[i];
+    return btns[0] || null;
+  }
+  function appTopicId(){
+    var d = parentDoc(); if (!d) return '';
+    var el = d.querySelector('.rl-root');
+    return (el && el.getAttribute('data-topic')) || '';
+  }
+  function hearts(){
+    try { return JSON.parse(localStorage.getItem('vakilo-lesson-hearts') || '[]'); } catch(e){ return []; }
+  }
+  function paintSave(on){
+    var b = $('vkSave');
+    b.classList.toggle('on', !!on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('vkSaveLabel').textContent = on ? 'نشان شد' : 'نشان کردن';
+    b.title = on ? 'حذف نشان' : 'نشان کردن درس';
+  }
+  function paintSaveFor(topicId){
+    var on = !!topicId && hearts().indexOf(topicId) !== -1;
+    if (topicId && topicId === appTopicId()) {
+      var app = appSaveButton();
+      if (app) on = app.getAttribute('aria-pressed') === 'true' || app.getAttribute('data-liked') === 'true';
+    }
+    paintSave(on);
+  }
+  $('vkSave').addEventListener('click', function(){
+    var item = currentLesson().item;
+    if (item.topic && item.topic === appTopicId()) {
+      var app = appSaveButton();
+      if (app) {
+        app.click();
+        var self = this;
+        setTimeout(function(){ paintSaveFor(item.topic); self.blur(); }, 150);
+        toast('وضعیت نشان این درس به‌روز شد');
+        return;
+      }
+    }
+    var list = hearts(), i = list.indexOf(item.topic);
+    if (i === -1) list.push(item.topic); else list.splice(i, 1);
+    try { localStorage.setItem('vakilo-lesson-hearts', JSON.stringify(list)); } catch(e){}
+    paintSaveFor(item.topic);
+    toast(i === -1 ? 'درس نشان شد' : 'نشان درس برداشته شد');
+  });
+
+  // ── اشتراک‌گذاری: لینک اختصاصی همان درس
+  function shareUrl(){
+    var origin = location.origin;
+    try { if (window.parent && window.parent.location.origin) origin = window.parent.location.origin; } catch(e){}
+    return origin + '/share/lesson/' + currentLesson().item.topic;
+  }
+  function shareText(){
+    var c = currentLesson().item;
+    return 'درسنامهٔ تعاملی «' + c.title + '» (فصل ' + c.c + ') — حقوق مدنی، وکیلای';
+  }
+  function legacyCopy(text){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta); toast('لینک درسنامه کپی شد');
+    } catch(e){ toast('اشتراک‌گذاری در این مرورگر پشتیبانی نمی‌شود'); }
+  }
+  $('vkShare').addEventListener('click', function(){
+    var url = shareUrl(), text = shareText();
+    if (navigator.share) { navigator.share({ title:text, text:text, url:url }).catch(function(){}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function(){ toast('لینک درسنامه کپی شد'); })
+        .catch(function(){ legacyCopy(url); });
+      return;
+    }
+    legacyCopy(url);
+  });
+
+  // ── درس قبلی / بعدی
+  function goto(index, push){
+    if (index < 0 || index >= CHAIN.length) return;
+    var item = CHAIN[index];
+    var url = '?slug=' + encodeURIComponent(item.slug) + '&topic=' + encodeURIComponent(item.topic);
+    if (push !== false) { try { history.pushState({ i:index }, '', url); } catch(e){} }
+
+    $('vkChip').textContent = 'فصل ' + item.c;
+    var name = $('vkName');
+    name.textContent = item.title;
+    name.classList.remove('swap'); void name.offsetWidth; name.classList.add('swap');
+    document.title = item.title + ' — وکیلای';
+
+    $('vkLoad').classList.add('show');
+    frame.classList.remove('ready');
+    frame.src = item.slug + '.html';
+
+    $('vkPrev').disabled = index === 0;
+    $('vkNext').disabled = index === CHAIN.length - 1;
+    try { localStorage.setItem('vakilay-last-lesson', item.slug); } catch(e){}
+    setTimeout(function(){ paintSaveFor(item.topic); }, 300);
+  }
+  frame.addEventListener('load', function(){
+    $('vkLoad').classList.remove('show');
+    frame.classList.add('ready');
+  });
+
+  $('vkPrev').addEventListener('click', function(){ goto(currentLesson().i - 1); });
+  $('vkNext').addEventListener('click', function(){ goto(currentLesson().i + 1); });
+  window.addEventListener('popstate', function(){ goto(currentLesson().i, false); });
+  document.addEventListener('keydown', function(e){
+    if (e.target && /input|textarea/i.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') goto(currentLesson().i - 1);
+    if (e.key === 'ArrowLeft') goto(currentLesson().i + 1);
+    if (e.key === 'Escape') $('vkBack').click();
+  });
+
+  // شناسهٔ واقعی مبحثِ بازشده را از خودِ اپلیکیشن می‌گیریم؛ در نصب‌های دیگر هم درست کار می‌کند
+  (function syncTopicFromApp(){
+    var actual = appTopicId();
+    if (!actual) return;
+    // فقط وقتی شناسهٔ این نصب با فهرست ما نمی‌خواند (نصب قدیمی‌تر) جایگزین می‌کنیم
+    for (var i=0;i<CHAIN.length;i++) if (CHAIN[i].topic === actual) return;
+    var idx = indexOfSlug(params().slug);
+    if (CHAIN[idx]) CHAIN[idx].topic = actual;
+  })();
+
+  goto(indexOfSlug(params().slug), false);
+  setTimeout(function(){ paintSaveFor(currentLesson().item.topic); }, 500);
+})();
+</script>
+</body>
+</html>

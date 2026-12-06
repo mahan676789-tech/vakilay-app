@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>وکیلای | حالت آفلاین</title>
+  <style>
+    :root { --navy:#140B07; --card:#150B07; --gold:#FE714D; --gold-light:#FE8F66; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      min-height:100vh; display:flex; align-items:center; justify-content:center;
+      background:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px),radial-gradient(ellipse at 25% 30%,rgba(155,69,25,.32),transparent 65%),#060505; background-size:28px 28px,28px 28px,auto;
+      font-family:Vazirmatn, Tahoma, sans-serif; color:#F4F6FB; padding:24px;
+    }
+    .card {
+      max-width:420px; width:100%; background:var(--card);
+      border:1px solid rgba(254,113,77,.25); border-radius:24px;
+      padding:40px 28px; text-align:center; box-shadow:0 24px 60px -12px rgba(0,0,0,.55);
+    }
+    .scale { width:88px; height:88px; margin:0 auto 20px; display:block;
+      filter:drop-shadow(0 8px 24px rgba(254,113,77,.35)); }
+    h1 { font-size:20px; font-weight:800; margin-bottom:10px; }
+    p  { font-size:13.5px; line-height:2; color:#D6C7C2; margin-bottom:24px; }
+    .btn {
+      display:inline-block; padding:12px 28px; border-radius:14px; border:none;
+      background:linear-gradient(135deg,#FE8F66 0%,#FE714D 50%,#E2542E 100%);
+      color:var(--navy); font-weight:800; font-size:14px; cursor:pointer;
+      font-family:inherit; box-shadow:0 8px 24px -6px rgba(254,113,77,.45);
+    }
+    .hint { margin-top:18px; font-size:11px; color:#A8928A; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img class="scale" src="/logo.svg?v=vakilay4" alt="وکیلای" />
+    <h1>اتصال اینترنت قطع است</h1>
+    <p>نگران نباش! دروس خوانده‌شده، فلش‌کارت‌ها و محتوای ذخیره‌شده همچنان در دسترس هستند.<br/>اقدامات انجام‌شده در این حالت پس از بازگشت اینترنت به‌صورت خودکار همگام‌سازی می‌شود.</p>
+    <button class="btn" onclick="location.reload()">تلاش مجدد</button>
+    <p class="hint">وکیلای — پلتفرم آموزش آزمون وکالت</p>
+  </div>
+</body>
+</html>
