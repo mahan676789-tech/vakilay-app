@@ -51,3 +51,63 @@ server.log
 # reference patches (study only — never in build)
 /reference/v167-patches
 /reference/
+
+# --- Vakilay: added 2026-12-07 (step 1.10) ---
+backups/
+db/*.db
+db/*.db-journal
+db/*.db-wal
+db/*.db-shm
+*.bak-1.9
+*.bak
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+test-push.db
+
+# --- Vakilay: added 2026-12-07 (step 1.10) ---
+backups/
+db/*.db
+db/*.db-journal
+db/*.db-wal
+db/*.db-shm
+*.bak-1.9
+*.bak
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+test-push.db
+
+# --- Vakilay: added 2026-12-07 (step 1.10) ---
+backups/
+db/*.db
+db/*.db-journal
+db/*.db-wal
+db/*.db-shm
+*.bak-1.9
+*.bak
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+test-push.db
+
+# --- Vakilay: added 2026-12-07 (step 1.10) ---
+backups/
+db/*.db
+db/*.db-journal
+db/*.db-wal
+db/*.db-shm
+*.bak-1.9
+*.bak
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+test-push.db
