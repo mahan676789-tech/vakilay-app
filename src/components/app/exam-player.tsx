@@ -12,7 +12,7 @@ import {
   AlertCircle, Award, Zap, Target, TrendingUp, RotateCcw, BookOpen,
   Share2, Download, BarChart3,
 } from 'lucide-react';
-import { toFaDigits, getIcon, getColor, DIFFICULTY_LABELS } from '@/lib/icons';
+import { toFaDigits, getIcon, getColor } from '@/lib/icons';
 import { toast } from 'sonner';
 import ClickSpark from '@/components/react-bits/ClickSpark';
 
@@ -32,6 +32,8 @@ export function ExamPlayer() {
   const [reviewMode, setReviewMode] = useState(false);
   const [reviewIndex, setReviewIndex] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  // v2.26 (step 1.14) - marks a result created by leaving mid-exam
+  const [partialExit, setPartialExit] = useState(false);
 
   const totalSec = durationMin * 60;
 
@@ -70,7 +72,8 @@ export function ExamPlayer() {
 
   // Result view
   if (result && showResult) {
-    return <ExamResult result={result} onExit={() => { reset(); setShowResult(false); }}
+    return <ExamResult result={result} partialExit={partialExit}
+      onExit={() => { reset(); setShowResult(false); setPartialExit(false); }}
       onReview={() => { setShowResult(false); setReviewMode(true); setReviewIndex(0); }}
     />;
   }
@@ -79,7 +82,7 @@ export function ExamPlayer() {
   if (reviewMode && result) {
     return <ExamReview result={result} startIndex={reviewIndex}
       onExit={() => { setReviewMode(false); reset(); }}
-      onNavigate={(idx: number) => setReviewIndex(idx)}
+      onNavigate={(idx) => setReviewIndex(idx)}
     />;
   }
 
@@ -101,7 +104,13 @@ export function ExamPlayer() {
   const isLowTime = timeLeft < 600; // < 10 min
   const isVeryLowTime = timeLeft < 60; // < 1 min
 
-  const handleSubmit = async () => {
+  /**
+   * v2.29 (cubic review #1): `partial` must describe REALITY, not the button.
+   * Previously every exit-path submission was flagged partial, so a student who
+   * answered all 10 questions and then pressed «پایان و دیدن کارنامه» got
+   * «کارنامهٔ نیمه‌تمام» — a lie — and lost the best-score badge.
+   */
+  const handleSubmit = async (fromExitDialog = false) => {
     setSubmitting(true);
     try {
       const answerArray = questions.map(qq => ({
@@ -117,6 +126,9 @@ export function ExamPlayer() {
       const res = await r.json();
       if (!r.ok) throw new Error(res.error);
       finishExam(res);
+      // partial = "left through the exit dialog AND something is still unanswered"
+      const unanswered = res.unansweredCount ?? (questions.length - answeredCount);
+      setPartialExit(fromExitDialog && unanswered > 0);
       setShowResult(true);
       setShowFinishConfirm(false);
     } catch (e: any) {
@@ -173,7 +185,6 @@ export function ExamPlayer() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <Badge variant="outline" className="text-sm font-bold shrink-0">سوال {toFaDigits(q.index)}</Badge>
                     {q.subject && <Badge variant="secondary" className="text-[10px]">{q.subject.title}</Badge>}
-                    {q.difficulty && <Badge variant="outline" className="text-[10px]">{DIFFICULTY_LABELS[q.difficulty]?.label || q.difficulty}</Badge>}
                   </div>
                   <button
                     onClick={() => toggleFlag(q.id)}
@@ -327,18 +338,36 @@ export function ExamPlayer() {
             className="bg-card border border-border rounded-2xl p-5 max-w-sm w-full">
             <AlertCircle className="w-10 h-10 text-amber-400 mx-auto mb-3" />
             <p className="text-center text-sm font-bold mb-1">از آزمون خارج می‌شوی؟</p>
-            <p className="text-center text-xs text-muted-foreground mb-4">پیشرفت شما ذخیره می‌شود و می‌توانی بعداً ادامه دهی</p>
-            <div className="flex gap-2">
-              <Button variant="outline" className="flex-1" onClick={() => setShowExitConfirm(false)}>ادامه آزمون</Button>
-              <Button className="flex-1 bg-rose-600 hover:bg-rose-700" onClick={() => {
-                // Save and exit
-                const answerArray = Object.entries(answers).map(([qId, choice]) => ({ questionId: qId, selectedChoice: choice }));
-                fetch('/api/exam/resume', {
-                  method: 'POST', headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ attemptId, answers: answerArray }),
-                }).catch(() => {});
-                reset(); setShowExitConfirm(false);
-              }}>ذخیره و خروج</Button>
+            <p className="text-center text-xs text-muted-foreground mb-3">
+              {toFaDigits(answeredCount)} از {toFaDigits(questions.length)} سوال پاسخ داده‌ای
+            </p>
+            {/* v2.26 (step 1.14): three honest choices instead of "save & leave" */}
+            <div className="space-y-2">
+              <Button variant="outline" className="w-full" onClick={() => setShowExitConfirm(false)}>
+                ادامهٔ آزمون
+              </Button>
+              <Button className="w-full bg-[var(--gold)] hover:bg-[var(--gold-dark)] text-[var(--navy)] font-bold"
+                disabled={submitting}
+                onClick={async () => { setShowExitConfirm(false); await handleSubmit(true); }}>
+                <BarChart3 className="w-4 h-4 ml-1" />
+                {submitting ? 'در حال محاسبه...' : 'پایان و دیدن کارنامه'}
+              </Button>
+              <button
+                type="button"
+                disabled={submitting}
+                className="w-full text-center text-xs text-muted-foreground hover:text-rose-400 py-2 disabled:opacity-40"
+                onClick={() => {
+                  // really leave: progress already stored server-side per answer
+                  const answerArray = Object.entries(answers).map(([qId, choice]) => ({ questionId: qId, selectedChoice: choice }));
+                  fetch('/api/exam/resume', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ attemptId, answers: answerArray }),
+                  }).catch(() => {});
+                  reset(); setShowExitConfirm(false);
+                }}
+              >
+                خروج بدون کارنامه
+              </button>
             </div>
           </motion.div>
         </div>
@@ -384,7 +413,7 @@ export function ExamPlayer() {
 }
 
 // === Exam Result ===
-function ExamResult({ result, onExit, onReview }: any) {
+function ExamResult({ result, partialExit, onExit, onReview }: any) {
   const [displayScore, setDisplayScore] = useState(0);
   const [showShareCard, setShowShareCard] = useState(false);
 
@@ -413,7 +442,11 @@ function ExamResult({ result, onExit, onReview }: any) {
 
   const maxScore = result.maxScore || result.totalQuestions * result.correctScore;
   const percentage = maxScore > 0 ? Math.round((result.score / maxScore) * 100) : 0;
-  const isExcellent = percentage >= 70;
+  const answeredTotal = (result.correctCount || 0) + (result.wrongCount || 0);
+  const isIncomplete = partialExit || answeredTotal < (result.totalQuestions || 0);
+  // v2.29 (cubic review #2): a timeout / early finish that leaves questions blank
+  // must not celebrate either — the old gate only looked at `partialExit`.
+  const isExcellent = percentage >= 70 && !isIncomplete;
 
   return (
     <div data-lenis-prevent className="fixed inset-0 z-[100] bg-background overflow-y-auto">
@@ -437,6 +470,23 @@ function ExamResult({ result, onExit, onReview }: any) {
             {toFaDigits(percentage)}٪ · {result.title}
           </p>
         </motion.div>
+
+        {/* v2.26 (step 1.14): honest "you left early" notice */}
+        {isIncomplete && (
+          <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
+            className="mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
+            <p className="text-xs text-amber-300 font-bold mb-1 flex items-center gap-1.5">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              {partialExit ? 'کارنامهٔ نیمه‌تمام' : 'آزمون ناقص ماند'}
+            </p>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
+              {partialExit
+                ? `آزمون را وسط رها کردی. ${toFaDigits(answeredTotal)} سوال پاسخ داده شد و ${toFaDigits(result.unansweredCount || 0)} سوال بی‌پاسخ ماند.`
+                : `${toFaDigits(result.unansweredCount || 0)} سوال بی‌پاسخ ماند.`}
+              {' '}نتیجه فقط بر اساس سوال‌های پاسخ‌داده محاسبه شد.
+            </p>
+          </motion.div>
+        )}
 
         {/* Stats grid */}
         <div className="grid grid-cols-2 gap-2 mb-4">
@@ -536,7 +586,7 @@ function ExamResult({ result, onExit, onReview }: any) {
                   );
                 })}
               </div>
-              {result.isBestScore && (
+              {result.isBestScore && !isIncomplete && (result.totalQuestions || 0) >= 5 && (
                 <p className="text-center text-xs text-emerald-400 mt-2 font-bold">بهترین نمره شما!</p>
               )}
             </CardContent>

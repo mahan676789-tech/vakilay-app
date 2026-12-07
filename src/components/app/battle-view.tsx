@@ -469,9 +469,6 @@ export function BattleView() {
                     {q.subjectTitle && (
                       <Badge variant="outline" className="text-[10px]">{q.subjectTitle}</Badge>
                     )}
-                    {q.difficulty && (
-                      <Badge variant="secondary" className="text-[10px]">{q.difficulty}</Badge>
-                    )}
                     {q.year && (
                       <Badge variant="outline" className="text-[10px]">آزمون {q.year}</Badge>
                     )}

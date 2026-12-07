@@ -15,7 +15,7 @@ import {
   Play, Download, Clock, ChevronLeft as ArrowLeft,
 } from 'lucide-react';
 import {
-  DIFFICULTY_LABELS, getColor, getIcon, toFaDigits, formatRelativeTime,
+  getColor, getIcon, toFaDigits, formatRelativeTime,
 
 } from '@/lib/icons';
 import { VakiloScaleIcon } from './vakilo-scale-icon';
@@ -568,9 +568,6 @@ function QuestionBookmarkCard({
               <Icon className="w-3 h-3 ml-1" />{bookmark.question.topic.subject.title}
             </Badge>
             <Badge variant="outline" className="text-[10px]">{bookmark.question.topic.title}</Badge>
-            <Badge variant="secondary" className={`text-[10px] ${DIFFICULTY_LABELS[bookmark.question.difficulty]?.class || ''}`}>
-              {DIFFICULTY_LABELS[bookmark.question.difficulty]?.label || bookmark.question.difficulty}
-            </Badge>
             {bookmark.question.year && (
               <Badge variant="outline" className="text-[10px]">آزمون {toFaDigits(bookmark.question.year)}</Badge>
             )}
