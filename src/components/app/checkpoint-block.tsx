@@ -566,6 +566,16 @@ export function CheckpointBlock({ checkpoint, onCompleted }: Props) {
               {q.type === 'fill' && <FillQ q={q} onDone={answerQ} />}
               {q.type === 'categorize' && <CatQ q={q} onDone={answerQ} />}
               {q.type === 'match' && <MatchQ q={q} onDone={answerQ} />}
+              {/* دکمهٔ قبلی — v2.24 (گام ۱.۱۳): ناوبری واقعی، نه اسکرول */}
+              {qi > 0 && (
+                <button type="button" className="cp-prev mt-4" onClick={() => {
+                  holdSteady();
+                  setQi(qi - 1);
+                }} disabled={submitting}>
+                  <ArrowLeft className="w-4 h-4 rotate-180" />
+                  سؤال قبلی
+                </button>
+              )}
               {/* دکمهٔ بعدی بعد از پاسخ */}
               {answers.length > qi && (
                 <button type="button" className="cp-next mt-4" onClick={() => {

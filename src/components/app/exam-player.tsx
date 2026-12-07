@@ -12,7 +12,7 @@ import {
   AlertCircle, Award, Zap, Target, TrendingUp, RotateCcw, BookOpen,
   Share2, Download, BarChart3,
 } from 'lucide-react';
-import { toFaDigits, getIcon, getColor, DIFFICULTY_LABELS } from '@/lib/icons';
+import { toFaDigits, getIcon, getColor } from '@/lib/icons';
 import { toast } from 'sonner';
 import ClickSpark from '@/components/react-bits/ClickSpark';
 
@@ -79,7 +79,7 @@ export function ExamPlayer() {
   if (reviewMode && result) {
     return <ExamReview result={result} startIndex={reviewIndex}
       onExit={() => { setReviewMode(false); reset(); }}
-      onNavigate={(idx: number) => setReviewIndex(idx)}
+      onNavigate={(idx) => setReviewIndex(idx)}
     />;
   }
 
@@ -173,7 +173,6 @@ export function ExamPlayer() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <Badge variant="outline" className="text-sm font-bold shrink-0">سوال {toFaDigits(q.index)}</Badge>
                     {q.subject && <Badge variant="secondary" className="text-[10px]">{q.subject.title}</Badge>}
-                    {q.difficulty && <Badge variant="outline" className="text-[10px]">{DIFFICULTY_LABELS[q.difficulty]?.label || q.difficulty}</Badge>}
                   </div>
                   <button
                     onClick={() => toggleFlag(q.id)}

@@ -12,7 +12,7 @@ import {
   BookOpen, Plus, Clock, Check, X, AlertCircle, Edit2,
   ChevronLeft, Send, Trash2, Award, BookText,
 } from 'lucide-react';
-import { toFaDigits, DIFFICULTY_LABELS } from '@/lib/icons';
+import { toFaDigits } from '@/lib/icons';
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: any }> = {
   pending: { label: 'در انتظار بررسی', color: 'text-amber-400 bg-amber-500/10', icon: Clock },
@@ -93,7 +93,6 @@ export function MyQuestionsView() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <Badge className={`text-[9px] ${status.color}`}><StatusIcon className="w-2.5 h-2.5 ml-0.5" />{status.label}</Badge>
                         <Badge variant="outline" className="text-[9px]">{q.subjectSlug}</Badge>
-                        <Badge variant="outline" className="text-[9px]">{DIFFICULTY_LABELS[q.difficulty]?.label || q.difficulty}</Badge>
                         {q.legalDocument && <Badge variant="outline" className="text-[9px] text-[var(--gold)]"><BookText className="w-2.5 h-2.5 ml-0.5" />ماده {q.legalDocument.articleNumber}</Badge>}
                       </div>
                       {q.status === 'approved' && (

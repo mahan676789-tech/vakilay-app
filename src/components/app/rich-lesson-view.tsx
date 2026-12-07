@@ -719,6 +719,15 @@ const CHECKPOINT_CSS = `
 }
 .cp-next:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.06)}
 .cp-next:disabled{opacity:.6;cursor:default}
+/* دکمهٔ «سؤال قبلی» — v2.24 (گام ۱.۱۳) */
+.cp-prev{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:14px;
+  font-size:.9rem;font-weight:800;cursor:pointer;transition:all .18s;
+  background:transparent;color:var(--fg2,#C9C9D1);
+  border:2px solid var(--line,rgba(255,255,255,.10));
+}
+.cp-prev:hover:not(:disabled){border-color:var(--goldline,rgba(183,166,246,.4));color:var(--gold2,#DACEFC);transform:translateY(-1px)}
+.cp-prev:disabled{opacity:.4;cursor:default;transform:none}
 
 /* نتیجه */
 .cp-result{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0 2px}

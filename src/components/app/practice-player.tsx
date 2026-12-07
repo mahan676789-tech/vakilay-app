@@ -19,7 +19,7 @@ import {
   X, Check, ChevronLeft, Bookmark, Flag, Clock, Zap,
   Target, Award, RotateCcw, AlertCircle, BookText, CheckCircle2, XCircle,
 } from 'lucide-react';
-import { toFaDigits, getIcon, getColor, DIFFICULTY_LABELS } from '@/lib/icons';
+import { toFaDigits, getIcon, getColor } from '@/lib/icons';
 import { toast } from 'sonner';
 
 /**
@@ -93,7 +93,7 @@ export function PracticePlayer() {
     questions, currentIndex, answers, bookmarks,
     mode, modeLabel, isActive, sessionResult,
     startSession, answerQuestion, toggleBookmark,
-    nextQuestion, finishSession, reset,
+    nextQuestion, prevQuestion, finishSession, reset,
   } = usePracticeStore();
   const setView = useNav((s) => s.setView);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
@@ -227,9 +227,6 @@ export function PracticePlayer() {
                     </Badge>
                   </>
                 )}
-                <Badge variant="secondary" className={`text-[10px] ${DIFFICULTY_LABELS[q.difficulty]?.class || ''}`}>
-                  {DIFFICULTY_LABELS[q.difficulty]?.label || q.difficulty}
-                </Badge>
                 {q.year && (
                   <Badge variant="outline" className="text-[10px]">آزمون {q.year}</Badge>
                 )}
@@ -388,6 +385,18 @@ export function PracticePlayer() {
                       <LegalArticleChip questionId={qid} />
                     </CardContent>
                   </Card>
+
+                  {/* Previous button — v2.24 (step 1.13) */}
+                  <Button
+                    variant="outline"
+                    onClick={prevQuestion}
+                    disabled={currentIndex === 0}
+                    aria-label="سؤال قبلی"
+                    className="w-full mt-4 h-12 border-2 border-border glass-card hover:border-[var(--gold)]/40 font-bold btn-press disabled:opacity-40"
+                  >
+                    <ChevronLeft className="w-5 h-5 mr-1 rotate-180" />
+                    سؤال قبلی
+                  </Button>
 
                   {/* Next button */}
                   {currentIndex < questions.length - 1 ? (

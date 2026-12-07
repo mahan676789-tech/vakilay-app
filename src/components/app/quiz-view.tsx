@@ -12,7 +12,7 @@ import {
   Clock, ChevronLeft, ChevronRight, X, CheckCircle2, AlertCircle, Trophy,
   Bookmark, Lightbulb, Brain, Award,
 } from 'lucide-react';
-import { DIFFICULTY_LABELS, toFaDigits } from '@/lib/icons';
+import { toFaDigits } from '@/lib/icons';
 
 export function QuizView() {
   const {
@@ -205,12 +205,6 @@ export function QuizView() {
                     آزمون {q.year}
                   </Badge>
                 )}
-                <Badge
-                  variant="secondary"
-                  className={`text-[10px] ${DIFFICULTY_LABELS[q.difficulty]?.class || ''}`}
-                >
-                  {DIFFICULTY_LABELS[q.difficulty]?.label || q.difficulty}
-                </Badge>
                 {isExam && q.subjectTitle && (
                   <Badge variant="outline" className="text-[10px]">
                     {q.subjectTitle}

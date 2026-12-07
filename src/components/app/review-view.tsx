@@ -12,7 +12,7 @@ import {
   Brain, Clock, Zap, Target, RefreshCw, Check, X, AlertCircle,
   Sparkles, TrendingUp, BookOpen, ChevronLeft, Award,
 } from 'lucide-react';
-import { toFaDigits, getIcon, getColor, DIFFICULTY_LABELS } from '@/lib/icons';
+import { toFaDigits, getIcon, getColor } from '@/lib/icons';
 
 interface ReviewQuestion {
   id: string;
@@ -483,9 +483,6 @@ export function ReviewView() {
                 {q.year && (
                   <Badge variant="outline" className="text-[10px]">آزمون {q.year}</Badge>
                 )}
-                <Badge variant="secondary" className={`text-[10px] ${DIFFICULTY_LABELS[q.difficulty]?.class || ''}`}>
-                  {DIFFICULTY_LABELS[q.difficulty]?.label || q.difficulty}
-                </Badge>
                 {!current.isNew && (
                   <Badge variant="outline" className="text-[10px]">
                     <Clock className="w-3 h-3 ml-0.5" />
