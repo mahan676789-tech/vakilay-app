@@ -11,6 +11,7 @@ export async function GET() {
   });
 
   const list = entries.map((e, idx) => ({
+    id: e.id,
     rank: idx + 1,
     name: e.name,
     avatar: e.avatar,

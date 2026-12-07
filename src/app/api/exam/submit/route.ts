@@ -66,7 +66,7 @@ export async function POST(req: Request) {
     // Track by subject
     const subjectTitle = q.topic.subject.title;
     if (!bySubject[subjectTitle]) {
-      bySubject[subjectTitle] = { correct: 0, wrong: 0, unanswered: 0, total: 0, ...bySubject[subjectTitle] };
+      bySubject[subjectTitle] = { correct: 0, wrong: 0, unanswered: 0, total: 0 };
     }
     bySubject[subjectTitle].total++;
     if (isCorrect) bySubject[subjectTitle].correct++;

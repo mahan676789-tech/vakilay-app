@@ -79,7 +79,7 @@ export function ExamPlayer() {
   if (reviewMode && result) {
     return <ExamReview result={result} startIndex={reviewIndex}
       onExit={() => { setReviewMode(false); reset(); }}
-      onNavigate={(idx) => setReviewIndex(idx)}
+      onNavigate={(idx: number) => setReviewIndex(idx)}
     />;
   }
 

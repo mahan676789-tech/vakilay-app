@@ -247,7 +247,8 @@ export function LessonView({ topicId, focusMode: initialFocus = false }: { topic
   useEffect(() => {
     try {
       const list: string[] = JSON.parse(localStorage.getItem('vakilo-lesson-hearts') || '[]');
-      setHearted(list.includes(data?.topic?.id));
+      const topicId = data?.topic?.id;
+      setHearted(topicId ? list.includes(topicId) : false);
     } catch {}
   }, [data?.topic?.id]);
   const toggleHeart = (liked: boolean) => {

@@ -7,6 +7,7 @@ import { Trophy, Crown, Medal, Zap } from 'lucide-react';
 import { toFaDigits } from '@/lib/icons';
 
 interface LeaderboardEntry {
+  id: string;
   rank: number;
   name: string;
   avatar?: string | null;
