@@ -84,18 +84,48 @@ cmd /c "git add -- $($bundle -join ' ') 2>&1" | Out-Null
 if ($LASTEXITCODE -ne 0) { Bad "git add failed - nothing was committed"; exit 1 }
 
 # commit ONLY the listed paths (never unrelated staged work)
-cmd /c "git commit -m ""chore(step-0.8): docker dev environment + npm lockfile"" -- $($bundle -join ' ') 2>&1" | Out-Null
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "  (nothing new to commit - files were already saved)" -ForegroundColor Yellow
+# cubic round 2 (P2): a commit failure was treated as "nothing new" and the push
+# was skipped - so the advertised recovery ("fix and run again") could never
+# push an already-created local commit. Now we TELL APART:
+#   - the three files were already committed before   -> just push
+#   - the commit failed for a real reason             -> stop with the reason
+$bundleArgs = $bundle -join ' '
+$before = (cmd /c "git rev-parse HEAD 2>&1")
+cmd /c "git commit -m ""chore(step-0.8): docker dev environment + npm lockfile"" -- $bundleArgs 2>&1" | Out-Null
+$commitRc = $LASTEXITCODE
+$after  = (cmd /c "git rev-parse HEAD 2>&1")
+
+if ($commitRc -eq 0 -and "$before" -ne "$after") {
+    Write-Host "  (commit created)" -ForegroundColor DarkGray
+} elseif ($commitRc -eq 0) {
+    Write-Host "  (files were already committed - pushing the existing commit)" -ForegroundColor Yellow
 } else {
-    cmd /c "git push 2>&1" | Out-Null
-    if ($LASTEXITCODE -ne 0) {
-        Bad "git push FAILED - your files are committed locally but NOT on GitHub."
-        Write-Host "     Fix: open VS Code Source Control and press 'Sync Changes', then run this script again." -ForegroundColor Yellow
+    # nothing staged for these paths = the normal "already saved" case
+    $porcelain = (cmd /c "git status --porcelain -- $bundleArgs 2>&1") -join "`n"
+    if ([string]::IsNullOrWhiteSpace($porcelain)) {
+        Write-Host "  (nothing new to commit - the docker files are already in git)" -ForegroundColor Yellow
+    } else {
+        Bad "git commit FAILED (exit $commitRc) - these files are NOT saved yet:"
+        Write-Host $porcelain -ForegroundColor Red
+        Write-Host "     Send the lines above to your assistant. Nothing was pushed." -ForegroundColor Yellow
         exit 1
     }
-    Ok "git: the 8 docker files are committed and pushed"
 }
+
+# --- always attempt the push (also covers a previous failed push) ----------
+$upstream = (cmd /c "git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>&1")
+if ($LASTEXITCODE -ne 0) {
+    cmd /c "git push -u origin HEAD 2>&1" | Out-Null
+} else {
+    cmd /c "git push 2>&1" | Out-Null
+}
+if ($LASTEXITCODE -ne 0) {
+    Bad "git push FAILED - your files are committed locally but NOT on GitHub."
+    Write-Host "     Fix the error above (network/login), then RUN THIS SCRIPT AGAIN -" -ForegroundColor Yellow
+    Write-Host "     it will detect the existing commit and push it (no duplicate commit)." -ForegroundColor Yellow
+    exit 1
+}
+Ok "git: the docker files are committed and pushed"
 
 # ----------------------------------------------------------------
 # 4) Docker installed and running?

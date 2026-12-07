@@ -121,10 +121,13 @@ git add next.config.ts package.json package-lock.json src/app/api/exam/submit/ro
 ```
 
 ```powershell
-git commit -m "fix(build): resolve all TS errors; remove 6 dead files referencing non-existent models"
+git commit -m "fix(build): resolve all TS errors; remove 6 dead files referencing non-existent models" -- next.config.ts package.json package-lock.json src/app/api/exam/submit/route.ts src/app/api/leaderboard/route.ts src/components/app/builder-view.tsx src/components/app/exam-player.tsx src/components/app/leaderboard-view.tsx src/components/app/lesson-view.tsx src/components/app/push-notification-manager.tsx src/app/api/data/route.ts src/app/api/checkpoint/route.ts src/app/api/progress/route.ts src/components/app/checkpoint-card.tsx src/components/app/analysis-view.tsx src/components/app/lessons-view.tsx
 ```
 
-> 🛠️ **نسخهٔ ۲ (بعد از ریویو cubic):** قبلاً `git add -A` بود که `tsconfig.json`، خود اسکریپت، و فایل‌های `.bak-1.9` را هم وارد کامیت می‌کرد. حالا فقط فایل‌های واقعیِ اصلاح‌شده اضافه می‌شوند. (۶ حذف بلوک ۲ قبلاً با `git rm` ثبت شده‌اند و خودشان در کامیت هستند.)
+> 🛠️ **نسخهٔ ۳ (بعد از دور دوم ریویو cubic):**
+> - قبلاً `git add -A` بود که `tsconfig.json`، خود اسکریپت، و فایل‌های `.bak-1.9` را هم وارد کامیت می‌کرد.
+> - در دور دوم یک نکتهٔ مهم پیدا شد: **`git commit` بدون مسیر، هر چیزِ از پیش stage‌شده را هم می‌برد** (مثلاً `tsconfig.json` که در گام ۱.۵ تغییر کرده بود). حالا خودِ `commit` هم مسیردار است (`-- <paths>`) و **هر ۱۶ مسیر** را صریح نام می‌برد: ۱۰ فایل اصلاح‌شده + ۶ فایل حذف‌شده.
+> - `tsconfig.json` عمداً در این کامیت نیست (کار گام ۱.۵ است و جدا کامیت می‌شود).
 
 ```powershell
 git push -u origin step-1.9-cleanup-tsc

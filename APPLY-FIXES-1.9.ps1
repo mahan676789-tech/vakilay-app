@@ -160,12 +160,22 @@ foreach ($pt in $patches) {
 # ─────────────────────────────────────────────────────────────
 #  برگشت دقیق (فقط همین فایل‌ها)
 # ─────────────────────────────────────────────────────────────
-$undoLines = ($changed | ForEach-Object { "Move-Item -Force '$_.bak-1.9' '$_'" }) -join '; '
+# cubic round 2 (P2): Move-Item errors are non-terminating by default, so the
+# generated script could still print [OK] after a failed restore. Each move now
+# uses -ErrorAction Stop and the script stops on the first failure.
+$undoLines = ($changed | ForEach-Object { "Move-Item -Force -ErrorAction Stop '$_.bak-1.9' '$_'" }) -join '; '
 $undoFile  = Join-Path $root 'UNDO-FIXES-1.9.ps1'
 @"
 # برگشت دقیق تغییرهای گام ۱.۹ — فقط ۸ فایل همین اسکریپت را برمی‌گرداند.
 # هیچ تغییر دیگری (مثل tsconfig.json یا کارهای بعدی‌ات) دست نمی‌خورد.
+$ErrorActionPreference = 'Stop'
+try {
 $undoLines
+} catch {
+  Write-Host ('  [!!] restore FAILED: ' + $_.Exception.Message) -ForegroundColor Red
+  Write-Host '       Nothing else was touched. Send this line to your assistant.' -ForegroundColor Yellow
+  exit 1
+}
 Write-Host '  [OK] 8 files restored from .bak-1.9' -ForegroundColor Green
 "@ | Set-Content $undoFile -Encoding UTF8
 
