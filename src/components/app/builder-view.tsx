@@ -255,8 +255,8 @@ function QuestionAnalyticsTab() {
           <div className="space-y-2">
             {['easy', 'medium', 'hard'].map((d) => {
               const ds = byDiff[d] || { accuracy: 0, total: 0 };
-              const labels = { easy: 'آسان', medium: 'متوسط', hard: 'دشوار' };
-              const colors = { easy: 'bg-[var(--gold)]', medium: 'bg-[var(--gold-dark)]', hard: 'bg-[var(--gold)]' };
+              const labels: Record<string, string> = { easy: 'آسان', medium: 'متوسط', hard: 'دشوار' };
+              const colors: Record<string, string> = { easy: 'bg-[var(--gold)]', medium: 'bg-[var(--gold-dark)]', hard: 'bg-[var(--gold)]' };
               return (
                 <div key={d} className="space-y-1">
                   <div className="flex items-center justify-between text-xs">

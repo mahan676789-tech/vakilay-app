@@ -7,7 +7,6 @@ import bundleAnalyzer from "@next/bundle-analyzer";
 const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === "true",
   analyzerMode: "static",
-  reportFilename: "../analyze/<name>.html",
 });
 
 const nextConfig: NextConfig = {

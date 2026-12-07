@@ -82,7 +82,7 @@ export function PushNotificationManager() {
         setTimeout(() => {
           if (localStorage.getItem(STORAGE_KEY) === 'true' && Notification.permission === 'granted') {
             try {
-              new Notification('وکیلو - وقت مطالعه!', {
+              new Notification('وکیلو - وقت مطالعه!', ({
                 body: 'سلام! ماموریت‌های امروز منتظرت هستند. بیا با هم پیشرفت کنیم!',
                 icon: '/icon-256.png',
                 badge: '/icon-192.png',
@@ -90,7 +90,7 @@ export function PushNotificationManager() {
                 lang: 'fa',
                 tag: 'vakilo-daily',
                 vibrate: [100, 50, 100],
-              });
+              } as NotificationOptions & { vibrate: number[] }));
             } catch {}
           }
           scheduleNext();

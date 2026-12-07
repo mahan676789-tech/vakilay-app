@@ -1,0 +1,126 @@
+# ==============================================================
+#  Vakilay  --  STEP 0.8  :  Docker development environment
+#  Run from  D:\Vakilay\project  in PowerShell:
+#      powershell -ExecutionPolicy Bypass -File .\setup-docker.ps1
+#  ASCII only on purpose (Persian breaks the old PowerShell console).
+# ==============================================================
+$ErrorActionPreference = "Stop"
+function Say($t) { Write-Host ""; Write-Host "  [*]  $t" -ForegroundColor Cyan }
+function Ok ($t) { Write-Host "  [OK] $t" -ForegroundColor Green }
+function Bad($t) { Write-Host "  [!!] $t" -ForegroundColor Red }
+
+# this bundle IS the set of new files
+$NewFiles = @(
+    "Dockerfile.dev",
+    "docker-compose.dev.yml",
+    ".dockerignore",
+    ".npmrc",
+    "package-lock.json",
+    "scripts\dev-up.sh",
+    "scripts\dev-down.sh",
+    "scripts\dev-reset.sh"
+)
+
+Write-Host ""
+Write-Host "==================================================" -ForegroundColor Cyan
+Write-Host "   VAKILAY  --  STEP 0.8 :  DOCKER SETUP" -ForegroundColor Cyan
+Write-Host "==================================================" -ForegroundColor Cyan
+
+# ----------------------------------------------------------------
+# 0) right folder?
+# ----------------------------------------------------------------
+Say "Checking folder: $PWD"
+if (-not (Test-Path "package.json") -or -not (Test-Path "src")) {
+    Bad "package.json / src not found. Open PowerShell in D:\Vakilay\project and run again."
+    exit 1
+}
+Ok "package.json + src found"
+
+# ----------------------------------------------------------------
+# 1) are the new files in place? (they come with this bundle)
+# ----------------------------------------------------------------
+Say "Checking the new Docker files..."
+$missing = @()
+foreach ($f in $NewFiles) {
+    if (Test-Path ".\$f") { Ok "$f" } else { $missing += $f; Bad "MISSING: $f" }
+}
+if ($missing.Count -gt 0) {
+    Bad "Extract the whole step-0.8 zip INTO D:\Vakilay\project (overwrite) and run again."
+    exit 1
+}
+
+# ----------------------------------------------------------------
+# 2) sanity of the two important values
+# ----------------------------------------------------------------
+Say "Checking DATABASE_URL used inside the container..."
+$compose = Get-Content "docker-compose.dev.yml" -Raw
+if ($compose -match 'DATABASE_URL=file:\.\./db/vakilay\.db') {
+    Ok "compose uses the prisma-relative path (../db/vakilay.db)"
+} else {
+    Bad "docker-compose.dev.yml does not contain the expected DATABASE_URL"
+    exit 1
+}
+if (-not (Test-Path "db\vakilay.db")) {
+    Bad "db\vakilay.db is missing - restore it first!"
+    exit 1
+}
+Ok ("db\vakilay.db present ({0:N0} MB)" -f ((Get-Item "db\vakilay.db").Length / 1MB))
+
+# ----------------------------------------------------------------
+# 3) save the new files in git (so nothing is ever lost)
+#    NOTE: git prints progress on stderr; in PowerShell that would
+#    look like a red error.  We capture everything instead.
+# ----------------------------------------------------------------
+Say "Saving the new files in git..."
+cmd /c "git add Dockerfile.dev docker-compose.dev.yml .dockerignore .npmrc package-lock.json scripts 2>&1" | Out-Null
+cmd /c "git commit -m ""chore(step-0.8): docker dev environment + npm lockfile"" 2>&1" | Out-Null
+cmd /c "git push 2>&1" | Out-Null
+$dirty = cmd /c "git status --porcelain 2>&1"
+if ([string]::IsNullOrWhiteSpace(($dirty -join ""))) {
+    Ok "git: everything is committed and pushed"
+} else {
+    Write-Host "  (git has some pending changes - in VS Code press 'Sync Changes' later)" -ForegroundColor Yellow
+}
+
+# ----------------------------------------------------------------
+# 4) Docker installed and running?
+# ----------------------------------------------------------------
+Say "Checking Docker Desktop..."
+$dockerCmd = Get-Command docker -ErrorAction SilentlyContinue
+if (-not $dockerCmd) {
+    Bad "docker command not found."
+    Write-Host "     Install Docker Desktop: https://www.docker.com/products/docker-desktop/"
+    Write-Host "     During install keep 'Use WSL 2' checked, then RESTART Windows."
+    Write-Host "     Open Docker Desktop once, wait for it to be ready, run this again."
+    exit 1
+}
+$svc = docker info --format '{{.ServerVersion}}' 2>$null
+if (-not $svc) {
+    Bad "Docker Desktop is installed but the engine is NOT running."
+    Write-Host "     Open 'Docker Desktop' from the Start menu, wait until the whale"
+    Write-Host "     icon stops animating, then run this script again."
+    exit 1
+}
+Ok "Docker engine $svc is running"
+
+# ----------------------------------------------------------------
+# 5) build the image  (first time ~3-6 minutes)
+# ----------------------------------------------------------------
+Say "Building the development image (first time takes 3-6 minutes)..."
+docker compose -f docker-compose.dev.yml build
+if ($LASTEXITCODE -ne 0) {
+    Bad "docker build failed. Copy the last 30 lines and send them to your assistant."
+    exit 1
+}
+Ok "image built"
+
+Write-Host ""
+Write-Host "==================================================" -ForegroundColor Green
+Write-Host "   STEP 0.8 DONE  --  the image is ready" -ForegroundColor Green
+Write-Host "==================================================" -ForegroundColor Green
+Write-Host ""
+Write-Host " Next (step 0.9) - start the site:"
+Write-Host "     docker compose -f docker-compose.dev.yml up" -ForegroundColor Yellow
+Write-Host ""
+Write-Host " Then open in the browser:   http://localhost:3000"
+Write-Host ""
