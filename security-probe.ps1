@@ -34,8 +34,16 @@ Say ""
 $md  = "# Security baseline (Step 0.10-F)`r`n`r`n"
 $md += "> Record only. No changes. Run on local site (:3000).`r`n`r`n"
 $md += "| # | Scenario | Code | Expected | Verdict |`r`n|---|---|---|---|---|`r`n"
-$v1 = if ("$s1" -eq "200") { "LEAK - default user active" } else { "OK" }
-$v2 = if ("$s2" -eq "200") { "LEAK - default user active" } else { "OK" }
+# cubic review fix: only 401/403 are OK. Anything else (404/500/302/ERR) is
+# "unexpected" - a missing route must never look like a passing security check.
+function Verdict($code) {
+    if ("$code" -eq "200") { return "LEAK - default user active" }
+    if ("$code" -eq "401" -or "$code" -eq "403") { return "OK (blocked)" }
+    if ("$code" -eq "ERR")  { return "UNEXPECTED - site not answering" }
+    return "UNEXPECTED ($code) - inspect manually"
+}
+$v1 = Verdict $s1
+$v2 = Verdict $s2
 $md += ("| S1 | GET /api/admin/backup - no cookie | {0} | 401/403 | {1} |`r`n" -f $s1, $v1)
 $md += ("| S2 | GET /api/admin/users-list - no cookie | {0} | 401/403 | {1} |`r`n" -f $s2, $v2)
 

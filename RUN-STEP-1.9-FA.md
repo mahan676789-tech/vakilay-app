@@ -10,10 +10,21 @@
 ## بلوک ۱ — فقط همین یک دستور
 
 ```powershell
-git switch main; git pull; git switch -c step-1.9-cleanup-tsc
+git switch main
 ```
+**انتظار:** `Switched to branch 'main'`
 
+```powershell
+git pull
+```
+**انتظار:** `Already up to date.`
+
+```powershell
+git switch -c step-1.9-cleanup-tsc
+```
 **انتظار:** `Switched to a new branch 'step-1.9-cleanup-tsc'`
+
+> 🛠️ **نسخهٔ ۲ (بعد از ریویو cubic):** قبلاً این سه دستور با `;` پشت هم بودند؛ اگر یکی خطا می‌داد، بعدی باز هم اجرا می‌شد و ممکن بود شاخه از جای اشتباه ساخته شود. حالا **هر دستور جدا**ست: تا سبز نشود، بعدی را نزن.
 
 ---
 
@@ -52,7 +63,16 @@ powershell -ExecutionPolicy Bypass -File .\APPLY-FIXES-1.9.ps1
 ✓ PATCHED  src/components/app/push-notification-manager.tsx
 ```
 
-> 🛡️ **امنیت اسکریپت:** قبل از تغییر هر فایل، یک نسخهٔ `*.bak-1.9` می‌سازد. اگر چیزی اشتباه شد: `git restore .` — همه‌چیز برمی‌گردد. اگر اسکریپت گفت `NO-MATCH` یا `AMBIGUOUS`، **هیچ فایلی را تغییر نداده** — خروجی را بفرست.
+> 🛡️ **برگشت دقیق (نسخهٔ ۲ — بعد از ریویو cubic):**
+> اسکریپت خودش فایل `UNDO-FIXES-1.9.ps1` را می‌سازد. برای برگشت **فقط همین ۸ فایل**:
+> ```
+> powershell -ExecutionPolicy Bypass -File .\UNDO-FIXES-1.9.ps1
+> ```
+> ❌ **هرگز `git restore .` نزن** — آن همهٔ تغییرهای دیگرت را هم پاک می‌کند و ۶ فایل حذف‌شدهٔ بلوک ۲ را هم برنمی‌گرداند (چون آن‌ها با `git rm` در «index» ثبت شده‌اند). اگر واقعاً می‌خواهی حذف‌ها هم برگردند:
+> ```
+> git restore --staged --worktree src/app/api/data/route.ts src/app/api/checkpoint/route.ts src/app/api/progress/route.ts src/components/app/checkpoint-card.tsx src/components/app/analysis-view.tsx src/components/app/lessons-view.tsx
+> ```
+> 🛠️ **و مهم‌تر:** نسخهٔ ۲ اسکریپت اول یک **مرحلهٔ خشک** انجام می‌دهد؛ اگر حتی یک فایل `NO-MATCH` بدهد، **هیچ فایلی تغییر نمی‌کند** و اسکریپت با خطا می‌ایستد. (نسخهٔ ۱ نیمه‌کاره تغییر می‌داد — همان ایراد ریویو.)
 
 ---
 
@@ -97,8 +117,14 @@ docker exec vakilay-dev npx next build
 ## بلوک ۷ — کامیت و PR
 
 ```powershell
-git add -A; git commit -m "fix(build): resolve all TS errors; remove 6 dead files referencing non-existent models"
+git add next.config.ts package.json package-lock.json src/app/api/exam/submit/route.ts src/app/api/leaderboard/route.ts src/components/app/builder-view.tsx src/components/app/exam-player.tsx src/components/app/leaderboard-view.tsx src/components/app/lesson-view.tsx src/components/app/push-notification-manager.tsx
 ```
+
+```powershell
+git commit -m "fix(build): resolve all TS errors; remove 6 dead files referencing non-existent models"
+```
+
+> 🛠️ **نسخهٔ ۲ (بعد از ریویو cubic):** قبلاً `git add -A` بود که `tsconfig.json`، خود اسکریپت، و فایل‌های `.bak-1.9` را هم وارد کامیت می‌کرد. حالا فقط فایل‌های واقعیِ اصلاح‌شده اضافه می‌شوند. (۶ حذف بلوک ۲ قبلاً با `git rm` ثبت شده‌اند و خودشان در کامیت هستند.)
 
 ```powershell
 git push -u origin step-1.9-cleanup-tsc
@@ -133,9 +159,15 @@ git push -u origin step-1.9-cleanup-tsc
 | اسکریپت اجرا نشد / «Execution of scripts is disabled» | همان دستور با `-ExecutionPolicy Bypass` را دوباره بزن (در دستور هست) |
 | `NO-MATCH` داد | فایل با نسخهٔ سندباکس فرق دارد → **هیچ تغییری نداده**؛ خروجی را بفرست |
 | خطای `tsc` ماند | فقط متن خطا را بفرست |
-| `next build` قرمز شد | `git restore .` و خروجی را بفرست |
+| `next build` قرمز شد | `powershell -ExecutionPolicy Bypass -File .\UNDO-FIXES-1.9.ps1` (فقط ۸ فایل) و خروجی را بفرست — **`git restore .` نزن** |
 
 ---
 
 ## ✅ بعد از این گام
 ۱.۱۰ = **db push امن** (با بکاپ لحظه‌ای و اسکریپت `verify-db.ps1` که در گام ۱.۳ ساختیم) → ۱.۱۱ = بکاپ رسمی `v0.2.0-phase1a`.
+
+---
+
+## 🔗 لینک‌های درایو (این گام)
+- پوشهٔ «گام ۱.۹ — پاک‌سازی + صفر شدن خطاهای TypeScript»: https://drive.google.com/drive/folders/1o6d_UCJYcUSefliQ4Erb_OVlb6s2Wdai
+- `step-1.9-pack.zip`: https://drive.google.com/file/d/1dMQ_Yg1mZuP6h-S3qjv9zTPt6CPELGrB/view

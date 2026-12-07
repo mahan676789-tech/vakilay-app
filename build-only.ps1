@@ -61,3 +61,5 @@ if ($rc -eq 0) {
 }
 Write-Host "--------------------------------------------------"
 Write-Host ""
+# cubic review fix: return the real build status (was always 0)
+exit $rc

@@ -72,14 +72,29 @@ Ok ("db\vakilay.db present ({0:N0} MB)" -f ((Get-Item "db\vakilay.db").Length / 
 #    look like a red error.  We capture everything instead.
 # ----------------------------------------------------------------
 Say "Saving the new files in git..."
-cmd /c "git add Dockerfile.dev docker-compose.dev.yml .dockerignore .npmrc package-lock.json scripts 2>&1" | Out-Null
-cmd /c "git commit -m ""chore(step-0.8): docker dev environment + npm lockfile"" 2>&1" | Out-Null
-cmd /c "git push 2>&1" | Out-Null
-$dirty = cmd /c "git status --porcelain 2>&1"
-if ([string]::IsNullOrWhiteSpace(($dirty -join ""))) {
-    Ok "git: everything is committed and pushed"
+# cubic review fix (P1): git add used to include the WHOLE scripts folder and
+# `git commit` (no paths) committed whatever else was already staged.
+# Now: only the exact bundle file list is added/committed, and a failed push is
+# no longer reported as success.
+$bundle = @("Dockerfile.dev","docker-compose.dev.yml",".dockerignore",".npmrc","package-lock.json")
+foreach ($f in @("scripts\dev-up.sh","scripts\dev-down.sh","scripts\dev-reset.sh")) {
+    if (Test-Path ".\$f") { $bundle += $f.Replace("\","/") }
+}
+cmd /c "git add -- $($bundle -join ' ') 2>&1" | Out-Null
+if ($LASTEXITCODE -ne 0) { Bad "git add failed - nothing was committed"; exit 1 }
+
+# commit ONLY the listed paths (never unrelated staged work)
+cmd /c "git commit -m ""chore(step-0.8): docker dev environment + npm lockfile"" -- $($bundle -join ' ') 2>&1" | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "  (nothing new to commit - files were already saved)" -ForegroundColor Yellow
 } else {
-    Write-Host "  (git has some pending changes - in VS Code press 'Sync Changes' later)" -ForegroundColor Yellow
+    cmd /c "git push 2>&1" | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        Bad "git push FAILED - your files are committed locally but NOT on GitHub."
+        Write-Host "     Fix: open VS Code Source Control and press 'Sync Changes', then run this script again." -ForegroundColor Yellow
+        exit 1
+    }
+    Ok "git: the 8 docker files are committed and pushed"
 }
 
 # ----------------------------------------------------------------
