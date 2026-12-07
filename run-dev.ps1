@@ -81,14 +81,28 @@ Ok "container is up"
 # 5) wait for the site to answer (up to 3 minutes)
 # ----------------------------------------------------------------
 Say "Waiting for the site to become ready (first start compiles, up to 5 min)..."
+# cubic review fix: ONE overall deadline (5 min). Each request and each sleep is
+# capped to whatever time is left, so a hung request cannot stretch the wait to
+# ~10 minutes like the old 60 x (5s sleep + 5s request) loop could.
 $ok = $false
-for ($i = 1; $i -le 60; $i++) {
-    Start-Sleep -Seconds 5
+$startedAt = Get-Date
+$budgetMin = 5
+$deadline = $startedAt.AddMinutes($budgetMin)
+while ((Get-Date) -lt $deadline) {
+    $remaining = [int][math]::Floor(($deadline - (Get-Date)).TotalSeconds)
+    if ($remaining -le 0) { break }
+    Start-Sleep -Seconds ([math]::Min(5, $remaining))
+    $remaining = [int][math]::Floor(($deadline - (Get-Date)).TotalSeconds)
+    if ($remaining -le 0) { break }
     try {
-        $r = Invoke-WebRequest -Uri "http://localhost:3000/" -UseBasicParsing -TimeoutSec 5
+        $r = Invoke-WebRequest -Uri "http://localhost:3000/" -UseBasicParsing -TimeoutSec ([math]::Min(5, [math]::Max(1, $remaining)))
         if ($r.StatusCode -ge 200 -and $r.StatusCode -lt 400) { $ok = $true; break }
     } catch { }
-    Write-Host "     ... still starting ($($i*5)s)"
+    # cubic round 2 (P3): REAL elapsed time since the wait started, so the
+    # seconds spent inside Invoke-WebRequest are included (the old counter
+    # only added up the sleeps and under-reported elapsed time).
+    $elapsed = [int][math]::Floor(((Get-Date) - $startedAt).TotalSeconds)
+    Write-Host ("     ... still starting ({0}s of {1}s)" -f $elapsed, ($budgetMin * 60))
 }
 
 Write-Host ""
@@ -110,5 +124,7 @@ if ($ok) {
     docker compose -f docker-compose.dev.yml logs --tail 50
     Write-Host " --------------------------------------------------"
     Write-Host " Copy everything between the two dashed lines and send it to your assistant."
+    Write-Host ""
+    exit 1   # cubic review fix: do not report success for a failed launch
 }
 Write-Host ""

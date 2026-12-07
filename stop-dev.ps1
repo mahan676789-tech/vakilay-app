@@ -11,5 +11,6 @@ if ($LASTEXITCODE -eq 0) {
     Write-Host "  [OK] stopped. Your database is untouched." -ForegroundColor Green
 } else {
     Write-Host "  [!!] 'docker compose down' returned an error (see above)." -ForegroundColor Red
+    exit 1   # cubic review fix: propagate the failure to the caller
 }
 Write-Host ""

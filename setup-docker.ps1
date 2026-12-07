@@ -72,15 +72,60 @@ Ok ("db\vakilay.db present ({0:N0} MB)" -f ((Get-Item "db\vakilay.db").Length / 
 #    look like a red error.  We capture everything instead.
 # ----------------------------------------------------------------
 Say "Saving the new files in git..."
-cmd /c "git add Dockerfile.dev docker-compose.dev.yml .dockerignore .npmrc package-lock.json scripts 2>&1" | Out-Null
-cmd /c "git commit -m ""chore(step-0.8): docker dev environment + npm lockfile"" 2>&1" | Out-Null
-cmd /c "git push 2>&1" | Out-Null
-$dirty = cmd /c "git status --porcelain 2>&1"
-if ([string]::IsNullOrWhiteSpace(($dirty -join ""))) {
-    Ok "git: everything is committed and pushed"
-} else {
-    Write-Host "  (git has some pending changes - in VS Code press 'Sync Changes' later)" -ForegroundColor Yellow
+# cubic review fix (P1): git add used to include the WHOLE scripts folder and
+# `git commit` (no paths) committed whatever else was already staged.
+# Now: only the exact bundle file list is added/committed, and a failed push is
+# no longer reported as success.
+$bundle = @("Dockerfile.dev","docker-compose.dev.yml",".dockerignore",".npmrc","package-lock.json")
+foreach ($f in @("scripts\dev-up.sh","scripts\dev-down.sh","scripts\dev-reset.sh")) {
+    if (Test-Path ".\$f") { $bundle += $f.Replace("\","/") }
 }
+cmd /c "git add -- $($bundle -join ' ') 2>&1" | Out-Null
+if ($LASTEXITCODE -ne 0) { Bad "git add failed - nothing was committed"; exit 1 }
+
+# commit ONLY the listed paths (never unrelated staged work)
+# cubic round 2 (P2): a commit failure was treated as "nothing new" and the push
+# was skipped - so the advertised recovery ("fix and run again") could never
+# push an already-created local commit. Now we TELL APART:
+#   - the three files were already committed before   -> just push
+#   - the commit failed for a real reason             -> stop with the reason
+$bundleArgs = $bundle -join ' '
+$before = (cmd /c "git rev-parse HEAD 2>&1")
+cmd /c "git commit -m ""chore(step-0.8): docker dev environment + npm lockfile"" -- $bundleArgs 2>&1" | Out-Null
+$commitRc = $LASTEXITCODE
+$after  = (cmd /c "git rev-parse HEAD 2>&1")
+
+if ($commitRc -eq 0 -and "$before" -ne "$after") {
+    Write-Host "  (commit created)" -ForegroundColor DarkGray
+} elseif ($commitRc -eq 0) {
+    Write-Host "  (files were already committed - pushing the existing commit)" -ForegroundColor Yellow
+} else {
+    # nothing staged for these paths = the normal "already saved" case
+    $porcelain = (cmd /c "git status --porcelain -- $bundleArgs 2>&1") -join "`n"
+    if ([string]::IsNullOrWhiteSpace($porcelain)) {
+        Write-Host "  (nothing new to commit - the docker files are already in git)" -ForegroundColor Yellow
+    } else {
+        Bad "git commit FAILED (exit $commitRc) - these files are NOT saved yet:"
+        Write-Host $porcelain -ForegroundColor Red
+        Write-Host "     Send the lines above to your assistant. Nothing was pushed." -ForegroundColor Yellow
+        exit 1
+    }
+}
+
+# --- always attempt the push (also covers a previous failed push) ----------
+$upstream = (cmd /c "git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>&1")
+if ($LASTEXITCODE -ne 0) {
+    cmd /c "git push -u origin HEAD 2>&1" | Out-Null
+} else {
+    cmd /c "git push 2>&1" | Out-Null
+}
+if ($LASTEXITCODE -ne 0) {
+    Bad "git push FAILED - your files are committed locally but NOT on GitHub."
+    Write-Host "     Fix the error above (network/login), then RUN THIS SCRIPT AGAIN -" -ForegroundColor Yellow
+    Write-Host "     it will detect the existing commit and push it (no duplicate commit)." -ForegroundColor Yellow
+    exit 1
+}
+Ok "git: the docker files are committed and pushed"
 
 # ----------------------------------------------------------------
 # 4) Docker installed and running?
