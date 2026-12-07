@@ -44,6 +44,12 @@ interface Props {
 }
 
 type Rating = 'ez' | 'md' | 'hd';
+/* v2.29 (cubic review #1): we used to store only a boolean per question.
+   Going back remounted the question with empty local state, so the student saw a
+   blank question while `answers` already held their verdict — and picking again was
+   silently ignored (score stayed the old one). Now the raw pick is kept too and is
+   fed back to the question component so the saved state is *rendered*. */
+type CpPick = { ok: boolean; pick: number | boolean | Record<number, number> };
 
 const shuffle = <T,>(arr: T[]): T[] => {
   const a = [...arr];
@@ -71,7 +77,7 @@ function McqQ({ q, onDone }: { q: Extract<CpQuestion, { type: 'mcq' }>; onDone: 
               key={i}
               type="button"
               disabled={done}
-              onClick={() => { setPick(i); onDone(i === q.answerIndex); }}
+              onClick={() => { setPick(i); onDone(i === q.answerIndex, i); }}
               className={`cp-opt cp-opt-${state}`}
             >
               <span className="cp-opt-num">{toFaDigits(i + 1)}</span>
@@ -88,8 +94,8 @@ function McqQ({ q, onDone }: { q: Extract<CpQuestion, { type: 'mcq' }>; onDone: 
 }
 
 /* ═══════════════ صحیح / غلط ═══════════════ */
-function TfQ({ q, onDone }: { q: Extract<CpQuestion, { type: 'tf' }>; onDone: (ok: boolean) => void }) {
-  const [pick, setPick] = useState<boolean | null>(null);
+function TfQ({ q, onDone, initialPick }: { q: Extract<CpQuestion, { type: 'tf' }>; onDone: (ok: boolean, pick: number | boolean | Record<number, number>) => void; initialPick?: number | boolean | Record<number, number> }) {
+  const [pick, setPick] = useState<boolean | null>(typeof initialPick === 'boolean' ? initialPick : null); // v2.29: restored
   const done = pick !== null;
   return (
     <div className="space-y-3">
@@ -103,7 +109,7 @@ function TfQ({ q, onDone }: { q: Extract<CpQuestion, { type: 'tf' }>; onDone: (o
               key={String(v)}
               type="button"
               disabled={done}
-              onClick={() => { setPick(v); onDone(v === q.answer); }}
+              onClick={() => { setPick(v); onDone(v === q.answer, v); }}
               className={`cp-tf cp-tf-${state}`}
             >
               {v ? <CheckCircle2 className="w-5 h-5" /> : <XCircle className="w-5 h-5" />}
@@ -118,8 +124,8 @@ function TfQ({ q, onDone }: { q: Extract<CpQuestion, { type: 'tf' }>; onDone: (o
 }
 
 /* ═══════════════ جای خالی — بانک کلمه (بدون بلور) ═══════════════ */
-function FillQ({ q, onDone }: { q: Extract<CpQuestion, { type: 'fill' }>; onDone: (ok: boolean) => void }) {
-  const [pick, setPick] = useState<number | null>(null);
+function FillQ({ q, onDone, initialPick }: { q: Extract<CpQuestion, { type: 'fill' }>; onDone: (ok: boolean, pick: number | boolean | Record<number, number>) => void; initialPick?: number | boolean | Record<number, number> }) {
+  const [pick, setPick] = useState<number | null>(typeof initialPick === 'number' ? initialPick : null); // v2.29: restored
   const done = pick !== null;
   const opts = useMemo(() => q.options.map((t, i) => ({ t, i })), [q]);
   const [sentencePre, sentencePost] = useMemo(() => {
@@ -144,7 +150,7 @@ function FillQ({ q, onDone }: { q: Extract<CpQuestion, { type: 'fill' }>; onDone
               key={i}
               type="button"
               disabled={done}
-              onClick={() => { setPick(i); onDone(i === q.answerIndex); }}
+              onClick={() => { setPick(i); onDone(i === q.answerIndex, i); }}
               className={`cp-word cp-word-${state}`}
             >
               {t}
@@ -158,14 +164,18 @@ function FillQ({ q, onDone }: { q: Extract<CpQuestion, { type: 'fill' }>; onDone
 }
 
 /* ═══════════════ دسته‌بندی — کارت‌ها ← سطل‌ها ═══════════════ */
-function CatQ({ q, onDone }: { q: Extract<CpQuestion, { type: 'categorize' }>; onDone: (ok: boolean) => void }) {
+function CatQ({ q, onDone, initialPick }: { q: Extract<CpQuestion, { type: 'categorize' }>; onDone: (ok: boolean, pick: number | boolean | Record<number, number>) => void; initialPick?: number | boolean | Record<number, number> }) {
   const pool = useMemo(() => {
     const all = q.buckets.flatMap((b, bi) => b.cards.map((c) => ({ c, bi })));
     return shuffle(all);
   }, [q]);
-  const [assigned, setAssigned] = useState<Record<number, number>>({}); // poolIdx -> bucketIdx
+  /* v2.29: restore the saved assignment so going back shows the same answer */
+  const [assigned, setAssigned] = useState<Record<number, number>>(
+    initialPick && typeof initialPick === 'object' ? (initialPick as Record<number, number>) : {}
+  ); // poolIdx -> bucketIdx
   const [sel, setSel] = useState<number | null>(null);
-  const [checked, setChecked] = useState(false);
+  /* v2.29: if we came back to an answered question, it is already checked+locked */
+  const [checked, setChecked] = useState(!!initialPick);
   const allAssigned = pool.every((_, i) => assigned[i] !== undefined);
   const perfect = pool.every((p, i) => assigned[i] === p.bi);
   return (
@@ -210,7 +220,7 @@ function CatQ({ q, onDone }: { q: Extract<CpQuestion, { type: 'categorize' }>; o
         ))}
       </div>
       {!checked && allAssigned && (
-        <button type="button" className="cp-next" onClick={() => { setChecked(true); onDone(perfect); }}>
+        <button type="button" className="cp-next" onClick={() => { setChecked(true); onDone(perfect, assigned); }}>
           <Check className="w-4 h-4" /> بررسی دسته‌بندی
         </button>
       )}
@@ -220,11 +230,14 @@ function CatQ({ q, onDone }: { q: Extract<CpQuestion, { type: 'categorize' }>; o
 }
 
 /* ═══════════════ تطبیق — راست ← چپ ═══════════════ */
-function MatchQ({ q, onDone }: { q: Extract<CpQuestion, { type: 'match' }>; onDone: (ok: boolean) => void }) {
+function MatchQ({ q, onDone, initialPick }: { q: Extract<CpQuestion, { type: 'match' }>; onDone: (ok: boolean, pick: number | boolean | Record<number, number>) => void; initialPick?: number | boolean | Record<number, number> }) {
   const rights = useMemo(() => shuffle(q.pairs.map((p, i) => ({ t: p.right, i }))), [q]);
-  const [pairs, setPairs] = useState<Record<number, number>>({}); // leftIdx -> rightIdx
+  /* v2.29: restore the saved pairing */
+  const [pairs, setPairs] = useState<Record<number, number>>(
+    initialPick && typeof initialPick === 'object' ? (initialPick as Record<number, number>) : {}
+  ); // leftIdx -> rightIdx
   const [selL, setSelL] = useState<number | null>(null);
-  const [checked, setChecked] = useState(false);
+  const [checked, setChecked] = useState(!!initialPick);
   const allPaired = Object.keys(pairs).length === q.pairs.length;
   const correctCount = q.pairs.filter((_, li) => pairs[li] === li).length;
   return (
@@ -267,7 +280,7 @@ function MatchQ({ q, onDone }: { q: Extract<CpQuestion, { type: 'match' }>; onDo
         </div>
       </div>
       {!checked && allPaired && (
-        <button type="button" className="cp-next" onClick={() => { setChecked(true); onDone(correctCount === q.pairs.length); }}>
+        <button type="button" className="cp-next" onClick={() => { setChecked(true); onDone(correctCount === q.pairs.length, pairs); }}>
           <Check className="w-4 h-4" /> بررسی تطبیق
         </button>
       )}
@@ -369,9 +382,9 @@ export function CheckpointBlock({ checkpoint, onCompleted }: Props) {
     checkpoint.myResult ? 'result' : 'start'
   );
   const [qi, setQi] = useState(0);
-  const [answers, setAnswers] = useState<boolean[]>([]);
+  const [answers, setAnswers] = useState<CpPick[]>([]); // v2.29: was boolean[]
   /* صحیح‌ها از خود پاسخ‌ها مشتق می‌شود — ضد ناسازگاری */
-  const correctSoFar = useMemo(() => answers.filter(Boolean).length, [answers]);
+  const correctSoFar = useMemo(() => answers.filter(a => a.ok).length, [answers]);
   const [ci, setCi] = useState(0);
   const [ratings, setRatings] = useState<Rating[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -423,15 +436,20 @@ export function CheckpointBlock({ checkpoint, onCompleted }: Props) {
 
   /* ضد دابل‌تپ: هر سؤال فقط یک پاسخ ثبت می‌کند — دابل‌کلیک/تپ سریع پاسخ تکراری اضافه نمی‌کند
      (قبلاً همین باعث answers اضافه و خطای «answers length mismatch» در پایان می‌شد) */
-  const answerQ = useCallback((ok: boolean) => {
+  /* v2.29 (cubic review #1): the old guard `if (a.length > qi) return a` meant that a
+     student who went back and changed their mind saw the new pick highlighted while the
+     score silently kept the OLD verdict. Now the stored entry is *replaced* when the
+     student re-answers the same question. */
+  const answerQ = useCallback((ok: boolean, pick: number | boolean | Record<number, number>) => {
     holdSteady();
     setAnswers(a => {
-      if (a.length > qi) return a; // پاسخ این سؤال قبلاً ثبت شده — نادیده
-      return [...a, ok];
+      const next = [...a];
+      next[qi] = { ok, pick };   // index = question index → order is guaranteed
+      return next;
     });
   }, [qi, holdSteady]);
 
-  const submit = useCallback(async (ans: boolean[], rat: Rating[]) => {
+  const submit = useCallback(async (ansRaw: CpPick[], rat: Rating[]) => {
     if (submittingRef.current) return; // ضد دابل‌سابمیت
     submittingRef.current = true;
     holdSteady();
@@ -440,7 +458,7 @@ export function CheckpointBlock({ checkpoint, onCompleted }: Props) {
       const r = await fetch('/api/checkpoints/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ checkpointId: checkpoint.id, answers: ans, ratings: rat }),
+        body: JSON.stringify({ checkpointId: checkpoint.id, answers: ansRaw.map(a => a.ok), ratings: rat }),
       });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || 'خطا در ثبت نتیجه');
@@ -561,11 +579,12 @@ export function CheckpointBlock({ checkpoint, onCompleted }: Props) {
               exit={{ opacity: 0, x: 16 }}
               transition={{ duration: 0.13 }}
             >
-              {q.type === 'mcq' && <McqQ q={q} onDone={answerQ} />}
-              {q.type === 'tf' && <TfQ q={q} onDone={answerQ} />}
-              {q.type === 'fill' && <FillQ q={q} onDone={answerQ} />}
-              {q.type === 'categorize' && <CatQ q={q} onDone={answerQ} />}
-              {q.type === 'match' && <MatchQ q={q} onDone={answerQ} />}
+              {/* v2.29: initialPick restores the saved answer when the student goes back */}
+              {q.type === 'mcq' && <McqQ key={qi} q={q} onDone={answerQ} initialPick={answers[qi]?.pick as number | undefined} />}
+              {q.type === 'tf' && <TfQ key={qi} q={q} onDone={answerQ} initialPick={answers[qi]?.pick as boolean | undefined} />}
+              {q.type === 'fill' && <FillQ key={qi} q={q} onDone={answerQ} initialPick={answers[qi]?.pick as number | undefined} />}
+              {q.type === 'categorize' && <CatQ key={qi} q={q} onDone={answerQ} initialPick={answers[qi]?.pick} />}
+              {q.type === 'match' && <MatchQ key={qi} q={q} onDone={answerQ} initialPick={answers[qi]?.pick} />}
               {/* دکمهٔ قبلی — v2.24 (گام ۱.۱۳): ناوبری واقعی، نه اسکرول */}
               {qi > 0 && (
                 <button type="button" className="cp-prev mt-4" onClick={() => {

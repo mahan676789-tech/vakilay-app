@@ -104,7 +104,13 @@ export function ExamPlayer() {
   const isLowTime = timeLeft < 600; // < 10 min
   const isVeryLowTime = timeLeft < 60; // < 1 min
 
-  const handleSubmit = async (partial = false) => {
+  /**
+   * v2.29 (cubic review #1): `partial` must describe REALITY, not the button.
+   * Previously every exit-path submission was flagged partial, so a student who
+   * answered all 10 questions and then pressed «پایان و دیدن کارنامه» got
+   * «کارنامهٔ نیمه‌تمام» — a lie — and lost the best-score badge.
+   */
+  const handleSubmit = async (fromExitDialog = false) => {
     setSubmitting(true);
     try {
       const answerArray = questions.map(qq => ({
@@ -120,7 +126,9 @@ export function ExamPlayer() {
       const res = await r.json();
       if (!r.ok) throw new Error(res.error);
       finishExam(res);
-      setPartialExit(partial);
+      // partial = "left through the exit dialog AND something is still unanswered"
+      const unanswered = res.unansweredCount ?? (questions.length - answeredCount);
+      setPartialExit(fromExitDialog && unanswered > 0);
       setShowResult(true);
       setShowFinishConfirm(false);
     } catch (e: any) {
@@ -434,10 +442,11 @@ function ExamResult({ result, partialExit, onExit, onReview }: any) {
 
   const maxScore = result.maxScore || result.totalQuestions * result.correctScore;
   const percentage = maxScore > 0 ? Math.round((result.score / maxScore) * 100) : 0;
-  // v2.26 (step 1.14): leaving early must NOT trigger confetti or a "you aced it" feel
-  const isExcellent = percentage >= 70 && !partialExit;
   const answeredTotal = (result.correctCount || 0) + (result.wrongCount || 0);
   const isIncomplete = partialExit || answeredTotal < (result.totalQuestions || 0);
+  // v2.29 (cubic review #2): a timeout / early finish that leaves questions blank
+  // must not celebrate either — the old gate only looked at `partialExit`.
+  const isExcellent = percentage >= 70 && !isIncomplete;
 
   return (
     <div data-lenis-prevent className="fixed inset-0 z-[100] bg-background overflow-y-auto">

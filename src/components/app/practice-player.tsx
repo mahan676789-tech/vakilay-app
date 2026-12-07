@@ -102,17 +102,14 @@ export function PracticePlayer() {
   const [reportDesc, setReportDesc] = useState('');
   const [reporting, setReporting] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
+  // v2.28 (1.15ب): highlight the finish button once every question is answered
+  const allAnswered = questions.length > 0 && Object.keys(answers).length >= questions.length;
 
-  // Auto-finish when all answered
-  useEffect(() => {
-    if (isActive && questions.length > 0 && Object.keys(answers).length >= questions.length) {
-      const t = setTimeout(() => {
-        finishSession();
-        setShowSummary(true);
-      }, 1500);
-      return () => clearTimeout(t);
-    }
-  }, [answers, questions, isActive, finishSession]);
+  // v2.28 (step 1.15ب): AUTOMATIC finish removed.
+  // Old behaviour: 1.5 s after the last answer the report card appeared by itself,
+  // so the student never got to read the explanation of the LAST question —
+  // which contradicts the rule "the answer is shown right there".
+  // Now the student presses «مشاهده نتیجه» (the effect below only nudges them).
 
   if (!isActive && !showSummary) return null;
 
@@ -122,7 +119,9 @@ export function PracticePlayer() {
       result={sessionResult}
       modeLabel={modeLabel}
       onRetry={() => { setShowSummary(false); reset(); setView({ name: 'subjects' }); }}
-      onReviewMistakes={() => { setShowSummary(false); reset(); setView({ name: 'subjects' }); }}
+      /* v2.28 (1.15ب): was a dead end - it opened "subjects" instead of the mistakes.
+         Now it opens the real mistakes practice mode. */
+      onReviewMistakes={() => { setShowSummary(false); reset(); setView({ name: 'practice', mode: 'random' }); }}
       onExit={() => { setShowSummary(false); reset(); setView({ name: 'dashboard' }); }}
     />;
   }
@@ -380,7 +379,29 @@ export function PracticePlayer() {
                           </>
                         )}
                       </div>
-                      <p className="text-sm leading-7 text-muted-foreground mb-3">{q.explanation}</p>
+                      {/* v2.28 (1.15ب): on a wrong answer the student must SEE which option was right */}
+                      <div className={`rounded-xl p-3 mb-3 border ${
+                        answered.isCorrect
+                          ? 'bg-emerald-500/10 border-emerald-500/30'
+                          : 'bg-rose-500/10 border-rose-500/30'
+                      }`}>
+                        <p className="text-[11px] font-bold text-muted-foreground mb-1">
+                          پاسخ صحیح
+                        </p>
+                        <p className="text-sm font-bold leading-6">
+                          {toFaDigits(q.correctChoice)} — {q.choices[q.correctChoice - 1] ?? '—'}
+                        </p>
+                        {!answered.isCorrect && answered.choice != null && (
+                          <p className="text-[11px] text-muted-foreground mt-2">
+                            تو گزینهٔ {toFaDigits(answered.choice)} را زدی: {q.choices[answered.choice - 1] ?? '—'}
+                          </p>
+                        )}
+                      </div>
+                      {q.explanation ? (
+                        <p className="text-sm leading-7 text-muted-foreground mb-3">{q.explanation}</p>
+                      ) : (
+                        <p className="text-xs text-muted-foreground mb-3">تحلیلی برای این سؤال ثبت نشده است.</p>
+                      )}
                       {/* Legal article chip - clickable to open modal */}
                       <LegalArticleChip questionId={qid} />
                     </CardContent>
@@ -399,6 +420,11 @@ export function PracticePlayer() {
                   </Button>
 
                   {/* Next button */}
+                  {allAnswered && (
+                    <p className="text-center text-xs text-[var(--gold)] font-bold mt-4 mb-1">
+                      همهٔ سؤال‌ها پاسخ داده شد — جوابِ آخرین سؤال را بخوان، بعد «مشاهده نتیجه» را بزن
+                    </p>
+                  )}
                   {currentIndex < questions.length - 1 ? (
                     <Button
                       onClick={nextQuestion}
