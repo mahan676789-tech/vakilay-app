@@ -252,10 +252,19 @@ export function ExamPlayer() {
         selectedChoice: answers[qq.id] ?? null,
         timeSpentMs: 0,
       }));
+      /* ═══ باگ ۳۱ — زمان غیبت در مدت آزمون حساب می‌شد ═══
+         سرور مدت را از finishedAt − startedAt حساب می‌کرد. اما وقتی
+         کاربر «خروج موقت» می‌زد، تایمر کلاینت می‌ایستاد و شروع دوباره
+         startTime را جابه‌جا می‌کرد — یعنی زمانِ بیرون از آزمون هم
+         در مدت ثبت می‌شد و در کارنامه و آمار می‌آمد.
+         حالا همان ثانیه‌های واقعیِ فعال بودن را می‌فرستیم. */
+      const activeSec = startTime > 0
+        ? Math.max(1, Math.floor((Date.now() - startTime) / 1000))
+        : Math.max(1, Math.floor(elapsedBeforeExit));
       const r = await fetch('/api/exam/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ attemptId, answers: answerArray }),
+        body: JSON.stringify({ attemptId, answers: answerArray, durationSec: activeSec }),
       });
       const res = await r.json();
       if (!r.ok) throw new Error(res.error);
@@ -369,7 +378,12 @@ export function ExamPlayer() {
       <ReportModal
         open={showReport}
         questionId={q.id}
-        endpoint="/api/exam/report"
+        /* ═══ باگ ۱ — این مسیر وجود نداشت ═══
+           /api/exam/report هیچ‌وقت ساخته نشده بود. هر گزارش سؤال
+           در آزمون با 404 شکست می‌خورد. مسیر واقعی
+           /api/practice/report است و همان بدنه را می‌پذیرد
+           (questionId + reason + description)، پس همان را می‌فرستیم. */
+        endpoint="/api/practice/report"
         onClose={() => setShowReport(false)}
       />
 

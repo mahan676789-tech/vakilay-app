@@ -77,6 +77,12 @@ export function AnswerRunner({
 }: Props) {
   const kind = (q.payload as { kind?: string } | undefined)?.kind ?? 'mcq';
 
+  /* ═══ باگ ۱۱ — showReport هیچ‌جا مقداردهی نمی‌شد ═══
+     هیچ فراخوانی‌کننده‌ای این فیلد را ست نمی‌کند، پس همیشه undefined بود.
+     اگر شرط را دقیقاً options.showReport بنویسیم، دکمهٔ «گزارش سؤال»
+     از همه‌جا ناپدید می‌شود — که تصمیم مالک («گزارش سؤال همه‌جا») را
+     نقض می‌کند. پس: مگر اینکه کسی صریحاً false کند، دکمه هست. */
+
   /* مودال جدول سؤالات — تصمیم مالک ۲۰۲۶-۱۲-۰۹ (فقط موبایل) */
   const [tableOpen, setTableOpen] = useState(false);
 
@@ -169,13 +175,15 @@ export function AnswerRunner({
         </div>
       )}
 
-    /* is-answered — بازبینی ۲۰۲۶-۱۲-۰۹ (مالک: «چرا در بی‌پاسخ پاسخ سؤال می‌بینم؟»)
+    {/* is-answered — بازبینی ۲۰۲۶-۱۲-۰۹ (مالک: «چرا در بی‌پاسخ پاسخ سؤال می‌بینم؟»)
        ⚠️ چرا کلاس تازه و نه is-empty؟
        is-empty فقط می‌گوید «کارت پاسخی برای نشان دادن هست یا نه».
        در آزمون revealCorrect=false است → is-empty همیشه true →
        با is-empty نمی‌توان فهمید کاربر پاسخ داده یا نه.
-       answered دقیقاً همان چیزی است که می‌خواهیم. */
-    <div
+       answered دقیقاً همان چیزی است که می‌خواهیم.
+       باگ ۸: این توضیح با کامنت JS نوشته شده بود و React خودش را
+       بالای سؤال به‌صورت متن چاپ می‌کرد. */
+    }<div
       className={`ar-shell ${options.mobilePanelFirst ? 'ar-panel-first' : ''} ${answered ? 'is-answered' : 'is-blank'} ${className}`}
     >
       {/* ═══════════ کادر ۱ — سؤال ═══════════ */}
@@ -187,6 +195,10 @@ export function AnswerRunner({
         </header>
 
         <p className="ar-stem">{q.stem}</p>
+        {/* ═══ باگ ۲۰ — زمینهٔ سؤال اصلی ═══
+           در حالت درست/غلط، stem حالا گزاره است و متن سؤال اصلی
+           اینجا می‌آید، تا دانش‌آموز بداند دربارهٔ چه چیزی قضاوت می‌کند. */}
+        {q.stemContext && <p className="ar-stem-ctx">{q.stemContext}</p>}
 
         {kind !== 'categorize' && kind !== 'match' ? (
           <div className="ar-opts" role="group" aria-label="گزینه‌ها">
@@ -194,7 +206,12 @@ export function AnswerRunner({
               const one = i + 1;
               const isPicked = picked === one;
               const isCorrect = correctIndex === one;
-              const isWrongPick = answered && isPicked && !isCorrect;
+              /* ═══ باگ ۹ — در آزمون همه‌چیز «غلط» می‌شد ═══
+                 در آزمون revealCorrect=false است، پس correctIndex=null
+                 و isCorrect همیشه false. نتیجه: هر گزینه‌ای که انتخاب
+                 می‌کردی قرمز می‌شد، انگار همان لحظه غلط بودنش معلوم شده.
+                 رنگ‌بندی فقط وقتی مجاز است که پاسخ قابل بازگویی باشد. */
+              const isWrongPick = canReveal && isPicked && !isCorrect;
 
               let cls = 'ar-opt';
               if (answered) {
@@ -260,7 +277,10 @@ export function AnswerRunner({
                   </svg>
                 </button>
               )}
-              {onReport && (
+              {/* ═══ باگ ۱۱ — showReport نادیده گرفته می‌شد ═══
+                 دکمهٔ گزارش هر وقت onReport می‌رسید نشان داده می‌شد،
+                 حتی وقتی options.showReport ثابت می‌کرد نباید باشد. */}
+              {options.showReport !== false && onReport && (
                 <button
                   type="button"
                   className="ar-icon"

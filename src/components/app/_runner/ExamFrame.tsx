@@ -245,7 +245,12 @@ function QuestionBoard({ total, current, answers, flagged, onJump, examMode, ref
     );
 
     onMeasure?.({ ...next, overflow: g.scrollHeight > sc.clientHeight + 1 });
-  }, [total, examMode, onMeasure]);
+  /* ═══ باگ ۱۲ — refHeight در وابستگی‌ها نبود ═══
+     measure در mount اجرا می‌شد و refHeight آن لحظه ۰ بود.
+     boardH بعداً ست می‌شد ولی این callback دوباره ساخته نمی‌شد
+     (frozen closure)، پس اندازه‌گیری همیشه از clientHeight می‌خواند
+     و تخته از محتوای خودش اندازه می‌گرفت، نه از پوسته. */
+  }, [total, examMode, onMeasure, refHeight]);
 
   useEffect(() => {
     measure();
@@ -456,6 +461,11 @@ export function ExamFrame({
               {/* ─── ستون راست (اول در DOM، راست در RTL) ─── */}
               <section className="col-q">
                 <div className="stem">{q.stem}</div>
+                {/* ═══ باگ ۱۳ — گزارهٔ درست/غلط ═══
+                   adapter متن حکمی را در stem و سؤال اصلی را در
+                   stemContext می‌گذارد. بدون این، دانش‌آموز فقط
+                   «درست / غلط» می‌دید و جمله‌ای که باید قضاوت کند نبود. */}
+                {q.stemContext && <div className="stem-ctx">{q.stemContext}</div>}
 
                 <div className="opts">
                   {q.choices.map((choice, idx) => {
@@ -529,6 +539,13 @@ export function ExamFrame({
                         <div className="article">
                           {I.book}<span>{q.legalRef}</span>
                         </div>
+                      )}
+                      {/* ═══ باگ ۱۴ — توضیح پاسخ هرگز رندر نمی‌شد ═══
+                         adapter فیلد explanation را پر می‌کند و types.ts
+                         آن را دارد، ولی این پنل فقط گزینهٔ درست را نشان
+                         می‌داد. دانش‌آموز «چرا» را از دست می‌داد. */}
+                      {q.explanation && (
+                        <div className="explain">{q.explanation}</div>
                       )}
                     </div>
                   )}

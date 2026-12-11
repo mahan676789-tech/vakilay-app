@@ -12,7 +12,7 @@
  * پالت: مرجانی #FF714D (پیش‌نمایش تاییدشده ۱.۵ح)
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export const REPORT_REASONS = [
   { value: 'typo', label: 'غلط املایی' },
@@ -43,6 +43,21 @@ export function ReportModal({
   const [sending, setSending] = useState(false);
   const [err, setErr] = useState('');
   const [ok, setOk] = useState(false);
+
+  /* ═══ باگ ۱۷ — پیش‌نویس گزارش بین سؤال‌ها می‌ماند ═══
+     بستن مودال فقط آن را پنهان می‌کرد؛ reason و desc دست‌نخورده
+     می‌ماندند. اگر کاربر سؤال را عوض می‌کرد و مودال را باز می‌کرد،
+     همان دلیل و توضیح قبلی روی شناسهٔ سؤال تازه ارسال می‌شد.
+     حالا با هر بستن یا تغییر سؤال، پیش‌نویس پاک می‌شود. */
+  useEffect(() => {
+    if (!open) {
+      setReason('');
+      setDesc('');
+      setErr('');
+      setOk(false);
+      setSending(false);
+    }
+  }, [open, questionId]);
 
   if (!open) return null;
 

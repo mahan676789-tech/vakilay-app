@@ -156,8 +156,12 @@ export function PracticePlayer() {
       modeLabel={modeLabel}
       onRetry={() => { setShowSummary(false); reset(); setView({ name: 'subjects' }); }}
       /* v2.28 (1.15ب): was a dead end - it opened "subjects" instead of the mistakes.
-         Now it opens the real mistakes practice mode. */
-      onReviewMistakes={() => { setShowSummary(false); reset(); setView({ name: 'practice', mode: 'random' }); }}
+         Now it opens the real mistakes practice mode.
+         باگ ۲۵: ولی هنوز mode: 'random' بود — یعنی «مرور اشتباه‌ها»
+         سؤال‌های تصادفی می‌آورد، نه اشتباه‌های خود دانش‌آموز.
+         مود 'mistakes' در PracticeMode تعریف شده و در
+         /api/practice/modes هم پیاده شده است. */
+      onReviewMistakes={() => { setShowSummary(false); reset(); setView({ name: 'practice', mode: 'mistakes' }); }}
       onExit={() => { setShowSummary(false); reset(); setView({ name: 'dashboard' }); }}
     />;
   }
@@ -240,7 +244,12 @@ export function PracticePlayer() {
         flagged={bookmarkedIdx}
         mode="practice"
         subjectTitle={modeLabel}
-        onPick={(zeroBased) => { void handleAnswer(zeroBased); }}
+        /* ═══ باگ ۲۶ — تبدیل مبنای شماره‌گذاری ═══
+           ExamFrame ایندکس گزینه را ۰-مبنا می‌فرستد (idx از map).
+           اما PracticeQuestion.correctChoice در دیتابیس ۱-مبناست و
+           answerQuestion با choice === correctChoice مقایسه می‌کند.
+           بدون این +۱، هر پاسخ «غلط» ثبت می‌شد. */
+        onPick={(zeroBased) => { void handleAnswer(zeroBased + 1); }}
         onPrev={prevQuestion}
         onNext={() => {
           if (currentIndex < questions.length - 1) nextQuestion();

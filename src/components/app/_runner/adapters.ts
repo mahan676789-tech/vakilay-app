@@ -44,6 +44,9 @@ export function checkpointToRunner(
       };
 
     case 'tf':
+      /* نکتهٔ بازبینی: در درس‌نامه گزاره در خودِ stem است و فیلد claim
+         وجود ندارد (نگاه کن به CpQuestion در checkpoint-block).
+         Cubic این را با تمرین قاطی کرده بود. پس اینجا تغییری لازم نیست. */
       return {
         ...base,
         stem: raw.stem,
@@ -109,10 +112,24 @@ export function practiceToRunner(
   raw: PracticeQuestionRaw,
   index: number,
 ): RunnerQuestion {
+  /* ═══ باگ ۲۰ (نسخهٔ درست) — متن درست/غلط و جا خالی گم می‌شد ═══
+     API تمرین برای حالت درست/غلط، متنِ حکمی را در claim می‌فرستد و
+     stem سؤال اصلی می‌ماند. برای جا خالی، جملهٔ دارای جای خالی در
+     sentence است. این تابع claim و sentence را داخل payload می‌گذاشت
+     ولی هیچ‌کس آن‌ها را نمی‌خواند — ExamFrame فقط stem را چاپ می‌کرد.
+     نتیجه: دانش‌آموز جمله‌ای را که باید قضاوت کند نمی‌دید و فقط
+     دو دکمهٔ «درست / غلط» داشت.
+     حالا مثل آداپتر درس‌نامه عمل می‌کنیم: متن مخصوص حالت را در stem
+     می‌گذاریم و متن اصلی سؤال را در stemContext نگه می‌داریم. */
+  const isTf = raw.format === 'truefalse';
+  const isBlank = raw.format === 'blank';
+  const modeText = isTf ? raw.claim : isBlank ? raw.sentence : undefined;
+
   return {
     id: raw.id,
     index: index + 1,
-    stem: raw.stem,
+    stem: modeText || raw.stem,
+    stemContext: modeText ? raw.stem : undefined,
     choices: raw.choices ?? [],
     correctChoice: raw.correctChoice,
     explanation: raw.explanation,

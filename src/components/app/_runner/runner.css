@@ -169,6 +169,37 @@
   margin: 0 0 22px;
 }
 
+/* ═══ باگ ۲۰ — زمینهٔ سؤال در حالت درست/غلط ═══
+   stem حالا گزاره است؛ متن سؤال اصلی اینجا و ملایم‌تر می‌آید. */
+.ar-shell .ar-stem-ctx {
+  font-size: .86rem;
+  line-height: 1.85;
+  color: var(--ar-fg-2, var(--ar-fg));
+  opacity: .72;
+  margin: -14px 0 20px;
+}
+
+/* ═══ باگ ۱۳ — زمینهٔ سؤال در ExamFrame ═══ */
+.shell-body .stem-ctx {
+  font-size: .86rem;
+  line-height: 1.85;
+  opacity: .72;
+  margin-top: -10px;
+  margin-bottom: 14px;
+}
+
+/* ═══ باگ ۱۴ — کادر توضیح پاسخ ═══
+   پنل قبلاً فقط گزینهٔ درست را نشان می‌داد و «چرا» را حذف می‌کرد. */
+.shell-body .answer .explain {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ar-line-2, rgba(128,128,128,.22));
+  font-size: .88rem;
+  line-height: 1.9;
+  color: var(--ar-fg-2, var(--ar-fg));
+  opacity: .9;
+}
+
 /* ═══════════ گزینه‌ها ═══════════ */
 .ar-shell .ar-opts {
   display: flex;

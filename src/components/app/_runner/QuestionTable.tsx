@@ -75,9 +75,21 @@ export function QuestionTable({
     };
   });
 
-  const answeredCount = cells.filter((c) => c.state !== 'idle' && c.state !== 'cur').length;
-  const okCount = cells.filter((c) => c.state === 'ok').length;
-  const noCount = cells.filter((c) => c.state === 'no').length;
+  /* ═══ باگ ۱۵ — شمارنده‌ها یک عدد کم می‌زدند ═══
+     خانهٔ سؤال جاری با state='cur' بازنویسی می‌شد، پس اگر آن سؤال
+     پاسخ داشت هم از شمارش حذف می‌شد. آمار باید از داده باشد،
+     نه از ظاهرِ خانه. */
+  let answeredCount = 0;
+  let okCount = 0;
+  let noCount = 0;
+  for (let i = 0; i < total; i++) {
+    if (answers[i] === undefined) continue;
+    answeredCount++;
+    const c = correctMap?.[i];
+    if (c === undefined) continue;
+    if (answers[i] === c) okCount++;
+    else noCount++;
+  }
 
   /* دسترسی‌پذیری: متن حالت برای صفحه‌خوان */
   const stateLabel = (s: CellState) =>
@@ -88,7 +100,10 @@ export function QuestionTable({
 
   return (
     <div
-      className="ar-qtable-wrap"
+      /* ═══ باگ ۱۶ — جدول هرگز دیده نمی‌شد ═══
+         CSS: .ar-qtable-wrap { display:none } و فقط .is-open { display:grid }.
+         بدون این کلاس، مودال با open=true هم رندر می‌شد ولی display:none بود. */
+      className="ar-qtable-wrap is-open"
       role="dialog"
       aria-modal="true"
       aria-label="جدول سؤالات"

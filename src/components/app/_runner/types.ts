@@ -27,6 +27,12 @@ export interface RunnerQuestion {
   index: number;
   /** متن سؤال */
   stem: string;
+  /**
+   * متن زمینهٔ اضافه — باگ ۲۰.
+   * در حالت درست/غلط، stem به گزاره تبدیل می‌شود و سؤال اصلی اینجا می‌آید.
+   * AnswerRunner آن را کوچک‌تر و کم‌رنگ‌تر زیر گزاره نشان می‌دهد.
+   */
+  stemContext?: string;
   /** گزینه‌ها — هر نوع سؤالی که به گزینه تبدیل می‌شود */
   choices: string[];
   /**
