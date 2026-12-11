@@ -1,43 +1,71 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useExamStore } from '@/store/exam';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Confetti } from './confetti';
 import {
-  X, ChevronLeft, ChevronRight, Flag, Clock, CheckCircle2,
-  AlertCircle, Award, Zap, Target, TrendingUp, RotateCcw, BookOpen,
-  Share2, Download, BarChart3,
+  X, ChevronLeft, ChevronRight, Clock, CheckCircle2,
+  AlertCircle, Award, RotateCcw, BookOpen,
+  Share2, Download, BarChart3, TrendingUp,
 } from 'lucide-react';
-import { toFaDigits, getIcon, getColor } from '@/lib/icons';
+import { toFaDigits, getColor } from '@/lib/icons';
 import { toast } from 'sonner';
-import ClickSpark from '@/components/react-bits/ClickSpark';
+
+/* ═══════════════════════════════════════════════════════════════════════
+   قاب واحد آزمون — تصمیم مالک ۲۰۲۶-۱۲-۱۰
+   ═══════════════════════════════════════════════════════════════════════
+   این فایل فقط «منطق» آزمون است. نمایش کامل در ExamFrame.tsx است که
+   آینهٔ فایل تأییدشده /home/user/design/وکیلی-طرح-آزمون.html است.
+
+   تغییرات ۲۰۲۶-۱۲-۱۰ (دستور مالک: «دقیقاً مثل طرح»):
+     ✗ حذف شد: نوار بالای صفحه (تایمر + نوار پیشرفت + دکمهٔ ×)
+     ✗ حذف شد: AnswerRunner — چون ساختارش (هدر پنل + نقشه + بدنه + پا)
+                 با طرح یکی نبود
+     ✓ اضافه شد: ExamFrame — یک قاب با سربرگ داخلی و دو ستون واقعی
+     ✓ عرض: 672px → 1140px (max-w-2xl → قاب طرح)
+     ✓ گردی: 10px → 14px
+
+   منطق دست‌نخورده: setAnswer / toggleFlag / next / prev / goToQuestion /
+   handleSubmit / auto-save / timer / ExamResult / ExamReview / ShareCard
+   ═══════════════════════════════════════════════════════════════════════ */
+
+import { ExamFrame } from './_runner/ExamFrame';
+import { saveResume, loadResume, clearResume } from '@/lib/exam-resume';
+import { ReportModal } from './_runner/ReportModal';
+import type { RunnerQuestion } from './_runner/types';
+import './_runner/exam2.css';
 
 export function ExamPlayer() {
   const {
     questions, currentIndex, answers, flagged, durationMin,
     negativeScoreRatio, correctScore, isActive, result,
-    startTime, attemptId, title,
+    startTime, elapsedBeforeExit, attemptId, title,
     setAnswer, toggleFlag, next, prev, goToQuestion,
-    getAnsweredCount, getFlaggedCount, finishExam, reset,
+    getAnsweredCount, getFlaggedCount, finishExam, reset, resumeExam,
+    pendingResumeChoice, applyResume, applyFresh, cancelResume,
   } = useExamStore();
 
   const [timeLeft, setTimeLeft] = useState(0);
-  const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [showFinishConfirm, setShowFinishConfirm] = useState(false);
   const [showResult, setShowResult] = useState(false);
   const [reviewMode, setReviewMode] = useState(false);
   const [reviewIndex, setReviewIndex] = useState(0);
   const [submitting, setSubmitting] = useState(false);
-  // v2.26 (step 1.14) - marks a result created by leaving mid-exam
   const [partialExit, setPartialExit] = useState(false);
+  const [showReport, setShowReport] = useState(false);
 
   const totalSec = durationMin * 60;
 
-  // Timer
+  /* ─── تایمر ───
+     ═══ ۲۰۲۶-۱۲-۱۰ — «خروج موقت» (تصمیم مالک: گزینهٔ ب) ═══
+     elapsedBeforeExit = ثانیه‌های مصرف‌شده قبل از خروج.
+     resumeExam مقدار startTime را «حالا منهای elapsed» می‌گذارد،
+     پس این فرمول خودکار درست کار می‌کند و زمان غیبت حساب نمی‌شود.
+     خودِ elapsedBeforeExit را هم اضافه نمی‌کنیم — وگرنه دوبار حساب می‌شد. */
   useEffect(() => {
     if (!isActive) return;
     const interval = setInterval(() => {
@@ -50,27 +78,150 @@ export function ExamPlayer() {
       }
     }, 500);
     return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isActive, startTime, totalSec]);
 
-  // Auto-save every 10 seconds
+  /* ─── ذخیرهٔ خودکار ───
+     ═══ ۲۰۲۶-۱۲-۱۰ ═══
+     قبلاً هر ۱۰ ثانیه به /api/exam/resume می‌زد — API‌ای که
+     وجودش معلوم نبود. خطا هم بی‌صدا بلعیده می‌شد.
+     حالا در localStorage ذخیره می‌شود: همیشه کار می‌کند، آفلاین هم.
+     خاصیت جانبی خوب: اگر مرورگر کرش کند یا برق برود، آزمون برمی‌گردد. */
   useEffect(() => {
-    if (!isActive || !attemptId) return;
-    const interval = setInterval(() => {
-      const answerArray = Object.entries(answers).map(([qId, choice]) => ({
-        questionId: qId, selectedChoice: choice,
-      }));
-      fetch('/api/exam/resume', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ attemptId, answers: answerArray }),
-      }).catch(() => {});
-    }, 10000);
+    if (!isActive || questions.length === 0) return;
+    const persist = () => {
+      const elapsedSec = startTime > 0
+        ? Math.max(0, Math.floor((Date.now() - startTime) / 1000))
+        : 0;
+      saveResume({
+        attemptId: attemptId ?? '',
+        title: title ?? 'آزمون',
+        mode: 'exam',
+        answers: answers as Record<string, number>,
+        flagged: Array.from(flagged),
+        currentIndex,
+        /* سؤال‌ها هم ذخیره می‌شوند — وگرنه پاسخ‌ها به سؤال‌های
+           آزمون بعدی می‌چسبند (باگ بحرانی ۲۰۲۶-۱۲-۱۰) */
+        questions: questions as any[],
+        elapsedSec,
+        durationMin,
+        negativeScoreRatio,
+        correctScore,
+        savedAt: Date.now(),
+      });
+    };
+    persist();
+    const interval = setInterval(persist, 10000);
     return () => clearInterval(interval);
-  }, [isActive, attemptId, answers]);
+  }, [isActive, questions.length, attemptId, answers, flagged, currentIndex,
+      startTime, durationMin, negativeScoreRatio, correctScore, title]);
 
-  if (!isActive && !result) return null;
+  /* ═══ مودال «ادامه یا از اول؟» — ۲۰۲۶-۱۲-۱۰ ═══
+     مالک: «اگر روی همان مبحث یا آزمون کلیک کنم، دوباره یک گزینه بیاید
+            که بگوید از آزمون قبلی ادامه بدهی یا از اول شروع کنی.»
+     startExam در store این را پر می‌کند و ما اینجا می‌پرسیم. */
+  if (pendingResumeChoice) {
+    const snap = pendingResumeChoice.snapshot as {
+      title?: string; answers?: Record<string, number>;
+      currentIndex?: number; elapsedSec?: number; durationMin?: number;
+    };
+    const answered = Object.keys(snap.answers ?? {}).length;
+    const atQ = (snap.currentIndex ?? 0) + 1;
+    const elapsedSec = Math.max(0, Number(snap.elapsedSec) || 0);
+    const leftMin = Math.max(0, Math.floor(((snap.durationMin ?? 60) * 60 - elapsedSec) / 60));
+    const spentMin = Math.floor(elapsedSec / 60);
 
-  // Result view
+    return (
+      <div className="xk">
+        <div className="xk-stage">
+          <div className="xk-inner">
+            <div className="shell" style={{ padding: '28px 26px', display: 'block' }}>
+              <div className="resume-card">
+                <div className="resume-badge">آزمون نیمه‌تمام داری</div>
+                <h2 className="resume-title">{snap.title ?? 'آزمون'}</h2>
+                <p className="resume-meta">
+                  سؤال {toFaDigits(atQ)} · {toFaDigits(answered)} پاسخ داده‌ای ·
+                  {' '}{toFaDigits(spentMin)} دقیقه رفته · {toFaDigits(leftMin)} دقیقه مانده
+                </p>
+                <p className="resume-hint">
+                  از همان‌جا ادامه بدهی یا از اول شروع کنی؟
+                </p>
+                <div className="resume-actions">
+                  <button type="button" className="btn primary" onClick={applyResume}>
+                    ادامهٔ آزمون قبلی
+                  </button>
+                  <button type="button" className="btn ghost" onClick={applyFresh}>
+                    از اول شروع کن
+                  </button>
+                </div>
+                <button type="button" className="resume-cancel" onClick={cancelResume}>
+                  انصراف
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /* ═══ کارت «ادامهٔ آزمون» — ۲۰۲۶-۱۲-۱۰ ═══
+     وقتی آزمون فعال نیست ولی ذخیره‌ای هست، به‌جای null این را نشان می‌دهیم.
+     بدون این، ذخیرهٔ «خروج موقت» بی‌فایده بود (باگ ۷ گزارش). */
+  if (!isActive && !result) {
+    const snap = loadResume();
+    if (!snap) return null;
+
+    const answered = Object.keys(snap.answers).length;
+    const total = snap.currentIndex >= 0 ? Math.max(snap.currentIndex + 1, answered) : answered;
+    const min = Math.floor(snap.elapsedSec / 60);
+    const sec = snap.elapsedSec % 60;
+    const spent = `${toFaDigits(min)} دقیقه و ${toFaDigits(sec)} ثانیه`;
+    const leftSec = Math.max(0, snap.durationMin * 60 - snap.elapsedSec);
+    const leftMin = Math.floor(leftSec / 60);
+
+    return (
+      <div className="xk">
+        <div className="xk-stage">
+          <div className="xk-inner">
+            <div className="shell" style={{ padding: '28px 26px', display: 'block' }}>
+              <div className="resume-card">
+                <div className="resume-badge">آزمون ذخیره‌شده</div>
+                <h2 className="resume-title">{snap.title}</h2>
+                <p className="resume-meta">
+                  {toFaDigits(answered)} سؤال پاسخ داده‌ای · {spent} رفته · {toFaDigits(leftMin)} دقیقه مانده
+                </p>
+                <div className="resume-actions">
+                  <button
+                    type="button"
+                    className="btn primary"
+                    onClick={() => {
+                      /* questions از قبل در store است — وگرنه این کارت
+                         اصلاً دیده نمی‌شد. فقط state را بازیابی می‌کنیم. */
+                      resumeExam(snap);
+                      clearResume();
+                    }}
+                  >
+                    ادامهٔ آزمون
+                  </button>
+                  <button
+                    type="button"
+                    className="btn ghost"
+                    onClick={() => {
+                      clearResume();
+                    }}
+                  >
+                    دور ریختن
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (result && showResult) {
     return <ExamResult result={result} partialExit={partialExit}
       onExit={() => { reset(); setShowResult(false); setPartialExit(false); }}
@@ -78,11 +229,10 @@ export function ExamPlayer() {
     />;
   }
 
-  // Review mode (question by question)
   if (reviewMode && result) {
     return <ExamReview result={result} startIndex={reviewIndex}
       onExit={() => { setReviewMode(false); reset(); }}
-      onNavigate={(idx) => setReviewIndex(idx)}
+      onNavigate={(idx: number) => setReviewIndex(idx)}
     />;
   }
 
@@ -93,27 +243,11 @@ export function ExamPlayer() {
   const answeredCount = getAnsweredCount();
   const flaggedCount = getFlaggedCount();
   const unansweredCount = questions.length - answeredCount;
-  const progress = (answeredCount / questions.length) * 100;
 
-  const formatTime = (sec: number) => {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-  };
-
-  const isLowTime = timeLeft < 600; // < 10 min
-  const isVeryLowTime = timeLeft < 60; // < 1 min
-
-  /**
-   * v2.29 (cubic review #1): `partial` must describe REALITY, not the button.
-   * Previously every exit-path submission was flagged partial, so a student who
-   * answered all 10 questions and then pressed «پایان و دیدن کارنامه» got
-   * «کارنامهٔ نیمه‌تمام» — a lie — and lost the best-score badge.
-   */
   const handleSubmit = async (fromExitDialog = false) => {
     setSubmitting(true);
     try {
-      const answerArray = questions.map(qq => ({
+      const answerArray = questions.map((qq) => ({
         questionId: qq.id,
         selectedChoice: answers[qq.id] ?? null,
         timeSpentMs: 0,
@@ -125,255 +259,121 @@ export function ExamPlayer() {
       });
       const res = await r.json();
       if (!r.ok) throw new Error(res.error);
+      /* ═══ ۲۰۲۶-۱۲-۱۰ — ذخیرهٔ آزمون تمام‌شده پاک نمی‌شد ═══
+         نتیجه: آزمونی که کامل تمام شده بود، دفعهٔ بعد «ادامه» پیشنهاد
+         می‌داد — با پاسخ‌های یک آزمون مرده. حالا همان لحظه که نتیجه
+         از سرور می‌آید، پاک می‌شود. */
+      try { clearResume(); } catch { /* ignore */ }
       finishExam(res);
-      // partial = "left through the exit dialog AND something is still unanswered"
       const unanswered = res.unansweredCount ?? (questions.length - answeredCount);
       setPartialExit(fromExitDialog && unanswered > 0);
       setShowResult(true);
       setShowFinishConfirm(false);
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : 'خطا');
     } finally {
       setSubmitting(false);
     }
   };
 
+  /* ─── تبدیل به RunnerQuestion برای ExamFrame ─── */
+  const runnerQuestions: RunnerQuestion[] = questions.map((raw, i) => ({
+    id: raw.id,
+    index: i + 1,
+    stem: raw.stem,
+    choices: raw.choices ?? [],
+    correctChoice: raw.correctChoice,
+    legalRef: raw.legalRef,
+    explanation: raw.explanation,
+    subject: typeof raw.subject === 'string' ? { title: raw.subject } : raw.subject,
+    payload: { kind: 'mcq' as const },
+  }));
+
+  /* ─── نقشهٔ ایندکس‌محور — ExamFrame ایندکس می‌خواهد ─── */
+  const answersByIndex: Record<number, number> = {};
+  questions.forEach((qq, i) => {
+    const a = answers[qq.id];
+    if (a !== undefined && a !== null) answersByIndex[i] = Number(a) - 1;
+  });
+
+  const flaggedByIndex = new Set<number>();
+  questions.forEach((qq, i) => {
+    if (flagged.has(qq.id)) flaggedByIndex.add(i);
+  });
+
   return (
-    <div className="fixed inset-0 z-[100] bg-background overflow-hidden flex flex-col">
-      {/* Top bar: timer + progress */}
-      <div className={`shrink-0 border-b border-border ${isVeryLowTime ? 'bg-rose-500/10' : 'bg-card/90'} backdrop-blur-xl`}>
-        <div className="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
-          <button onClick={() => setShowExitConfirm(true)} className="p-2 rounded-lg hover:bg-muted text-muted-foreground shrink-0">
-            <X className="w-5 h-5" />
-          </button>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between text-[11px] mb-1">
-              <span className="text-muted-foreground truncate">{title}</span>
-              <span className="font-bold tabular-nums shrink-0">{toFaDigits(currentIndex + 1)} / {toFaDigits(questions.length)}</span>
-            </div>
-            <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-              <motion.div animate={{ width: `${progress}%` }} transition={{ duration: 0.3 }}
-                className="h-full bg-gradient-to-r from-emerald-500 to-[var(--gold)] rounded-full" />
-            </div>
-          </div>
-          <div className={`flex items-center gap-1 px-3 py-1.5 rounded-lg font-mono font-bold text-sm tabular-nums shrink-0 ${
-            isVeryLowTime ? 'bg-rose-500/20 text-rose-400 animate-pulse'
-            : isLowTime ? 'bg-amber-500/20 text-amber-400'
-            : 'bg-muted text-foreground'
-          }`}>
-            <Clock className="w-4 h-4" />
-            {formatTime(timeLeft)}
-          </div>
-        </div>
-      </div>
+    <>
+      <ExamFrame
+        questions={runnerQuestions}
+        currentIndex={currentIndex}
+        answers={answersByIndex}
+        flagged={flaggedByIndex}
+        mode="exam"
+        timeLeft={timeLeft}
+        subjectTitle={title}
+        onPick={(zeroBased) => setAnswer(q.id, zeroBased + 1)}
+        onPrev={prev}
+        onNext={next}
+        onJump={goToQuestion}
+        onBookmark={() => toggleFlag(q.id)}
+        onReport={() => setShowReport(true)}
+        onExitTemp={() => {
+          /* ═══ «خروج موقت» واقعی — ۲۰۲۶-۱۲-۱۰ ═══
+             باگ‌های قبلی که اینجا رفع شد:
+               ۱. fetch به /api/exam/resume که وجودش معلوم نبود → localStorage
+               ۲. بدون await → حالا saveResume مقدار برمی‌گرداند و چک می‌شود
+               ۳. toast دروغ → فقط اگر واقعاً ذخیره شد «ذخیره شد» می‌گوییم
+               ۴. reset() قبل از ذخیره → حالا بعد از ذخیرهٔ موفق
+               ۵. currentIndex و زمان ذخیره نمی‌شد → حالا هر دو
+             تصمیم مالک (گزینهٔ ب): زمان مصرف‌شده ذخیره می‌شود تا
+             تایمر بعد از بازگشت از همان‌جا ادامه دهد، نه از صفر. */
+          /* ═══ محافظ: اگر startTime صفر باشد (store خالی)،
+             Date.now()-0 = ۱.۷ تریلیون ثانیه! آزمون باید مرده ذخیره شود.
+             این حالت وقتی رخ می‌دهد که دکمهٔ خروج دوبار زده شود. */
+          const elapsedSec = startTime > 0
+            ? Math.max(0, Math.floor((Date.now() - startTime) / 1000))
+            : 0;
 
-      {/* Main area: question + answer grid sidebar */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Question area */}
-        <div data-lenis-prevent className="flex-1 overflow-y-auto p-4 sm:p-6">
-          <div className="max-w-2xl mx-auto">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentIndex}
-                initial={{ x: 30, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                exit={{ x: -30, opacity: 0 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-              >
-                {/* Question header */}
-                <div className="flex items-center justify-between gap-2 mb-4">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <Badge variant="outline" className="text-sm font-bold shrink-0">سوال {toFaDigits(q.index)}</Badge>
-                    {q.subject && <Badge variant="secondary" className="text-[10px]">{q.subject.title}</Badge>}
-                  </div>
-                  <button
-                    onClick={() => toggleFlag(q.id)}
-                    className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0 ${
-                      flagged.has(q.id) ? 'bg-orange-500/20 text-orange-400' : 'bg-muted text-muted-foreground hover:bg-muted/70'
-                    }`}
-                  >
-                    <Flag className={`w-3.5 h-3.5 ${flagged.has(q.id) ? 'fill-current' : ''}`} />
-                    {flagged.has(q.id) ? 'علامت‌گذاری شده' : 'علامت‌گذاری'}
-                  </button>
-                </div>
+          const ok = saveResume({
+            attemptId: attemptId ?? '',
+            title: title ?? 'آزمون',
+            mode: 'exam',
+            answers: answers as Record<string, number>,
+            flagged: Array.from(flagged),
+            currentIndex,
+            /* سؤال‌ها هم — وگرنه پاسخ‌ها به سؤال‌های آزمون بعدی می‌چسبند */
+            questions: questions as any[],
+            elapsedSec,
+            durationMin,
+            negativeScoreRatio,
+            correctScore,
+            savedAt: Date.now(),
+          });
 
-                {/* Question stem */}
-                <Card className="glass-card mb-4">
-                  <CardContent className="p-5 sm:p-7">
-                    <p className="text-base sm:text-lg leading-8 font-medium">{q.stem}</p>
-                  </CardContent>
-                </Card>
+          if (!ok) {
+            /* ذخیره نشد → آزمون را پاک نکن! کاربر باید بتواند ادامه دهد */
+            toast.error('ذخیره نشد — آزمون باز ماند');
+            return;
+          }
 
-                {/* Choices — v27: جرقهٔ ClickSpark ری‌اکت‌بیتس زیر لمس گزینه‌ها */}
-                <ClickSpark
-                  sparkColor={['#e6ddff', '#B7A6F6', '#8f79ec']}
-                  sparkSize={12}
-                  sparkRadius={22}
-                  sparkCount={8}
-                  sparkWidth={2}
-                  duration={480}
-                >
-                <div className="space-y-2.5">
-                  {q.choices.map((choice, idx) => {
-                    const isSelected = answers[q.id] === idx + 1;
-                    return (
-                      <button
-                        key={idx}
-                        onClick={() => setAnswer(q.id, idx + 1)}
-                        className={`w-full text-right p-4 rounded-2xl border-2 transition-all flex items-center gap-3 active:scale-[0.98] ${
-                          isSelected ? 'border-[var(--gold)] bg-[var(--gold)]/5' : 'border-border glass-card hover:border-[var(--gold)]/40'
-                        }`}
-                      >
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${
-                          isSelected ? 'bg-[var(--gold)] text-[var(--navy)]' : 'bg-muted text-muted-foreground'
-                        }`}>
-                          {toFaDigits(idx + 1)}
-                        </div>
-                        <span className="flex-1 text-sm sm:text-base leading-7">{choice}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                </ClickSpark>
+          reset();
+          toast.success('آزمون ذخیره شد — هر وقت خواستی ادامه بده');
+        }}
+        onExitResult={() => void handleSubmit(true)}
+        onFinish={() => setShowFinishConfirm(true)}
+        lastLabel="پایان"
+        submitting={submitting}
+      />
 
-                {/* Navigation */}
-                <div className="flex items-center justify-between gap-2 mt-6">
-                  <Button variant="outline" onClick={prev} disabled={currentIndex === 0} className="btn-press">
-                    <ChevronRight className="w-4 h-4" />
-                    قبلی
-                  </Button>
-                  {currentIndex < questions.length - 1 ? (
-                    <Button onClick={next} className="bg-[var(--gold)] hover:bg-[var(--gold-dark)] text-[var(--navy)] btn-press">
-                      بعدی
-                      <ChevronLeft className="w-4 h-4" />
-                    </Button>
-                  ) : (
-                    <Button onClick={() => setShowFinishConfirm(true)} className="bg-emerald-600 hover:bg-emerald-700 btn-press">
-                      <CheckCircle2 className="w-4 h-4 ml-1" />
-                      پایان و مشاهده نتیجه
-                    </Button>
-                  )}
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </div>
+      {/* ═══ گزارش سؤال — مالک ۲۰۲۶-۱۲-۱۰: «دکمهٔ گزارش را نمی‌بینم» ═══ */}
+      <ReportModal
+        open={showReport}
+        questionId={q.id}
+        endpoint="/api/exam/report"
+        onClose={() => setShowReport(false)}
+      />
 
-        {/* Answer grid sidebar (desktop) */}
-        <div data-lenis-prevent className="hidden lg:block w-64 shrink-0 border-r border-border bg-card/50 overflow-y-auto p-3 max-h-[calc(100vh-8rem)]">
-          <h3 className="text-xs font-bold text-muted-foreground mb-3 px-1">کاربرگ پاسخ</h3>
-          <div className="grid grid-cols-6 gap-1.5">
-            {questions.map((qq, idx) => {
-              const status = useExamStore.getState().getAnswerStatus(qq.id);
-              const isCurrent = idx === currentIndex;
-              return (
-                <button
-                  key={qq.id}
-                  onClick={() => goToQuestion(idx)}
-                  className={`aspect-square rounded-md text-[10px] font-bold flex items-center justify-center relative transition-all ${
-                    isCurrent ? 'ring-2 ring-[var(--gold)] ring-offset-1 ring-offset-card scale-110' : ''
-                  } ${
-                    status === 'flagged' ? 'bg-orange-500/20 text-orange-400'
-                    : status === 'answered' ? 'bg-[var(--gold)]/20 text-[var(--gold)]'
-                    : 'bg-muted text-muted-foreground'
-                  }`}
-                >
-                  {toFaDigits(idx + 1)}
-                  {status === 'flagged' && <Flag className="absolute -top-0.5 -right-0.5 w-2 h-2 text-orange-400 fill-current" />}
-                </button>
-              );
-            })}
-          </div>
-          {/* Summary */}
-          <div className="mt-4 space-y-1.5 text-xs">
-            <div className="flex items-center justify-between p-2 rounded-lg bg-muted/50">
-              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[var(--gold)]/40" />پاسخ‌داده</span>
-              <span className="font-bold tabular-nums">{toFaDigits(answeredCount)}</span>
-            </div>
-            <div className="flex items-center justify-between p-2 rounded-lg bg-muted/50">
-              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-muted" />بی‌پاسخ</span>
-              <span className="font-bold tabular-nums">{toFaDigits(unansweredCount)}</span>
-            </div>
-            <div className="flex items-center justify-between p-2 rounded-lg bg-muted/50">
-              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-orange-500/40" />علامت‌گذاری</span>
-              <span className="font-bold tabular-nums">{toFaDigits(flaggedCount)}</span>
-            </div>
-          </div>
-          <Button onClick={() => setShowFinishConfirm(true)} className="w-full mt-4 bg-emerald-600 hover:bg-emerald-700 text-xs">
-            پایان آزمون
-          </Button>
-        </div>
-      </div>
-
-      {/* Mobile answer grid - collapsible bottom bar */}
-      <div className="lg:hidden shrink-0 border-t border-border bg-card/90 backdrop-blur-xl p-2">
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-          {questions.map((qq, idx) => {
-            const status = useExamStore.getState().getAnswerStatus(qq.id);
-            const isCurrent = idx === currentIndex;
-            return (
-              <button
-                key={qq.id}
-                onClick={() => goToQuestion(idx)}
-                className={`w-8 h-8 rounded-lg text-[10px] font-bold flex items-center justify-center shrink-0 relative ${
-                  isCurrent ? 'ring-2 ring-[var(--gold)] scale-110' : ''
-                } ${
-                  status === 'flagged' ? 'bg-orange-500/20 text-orange-400'
-                  : status === 'answered' ? 'bg-[var(--gold)]/20 text-[var(--gold)]'
-                  : 'bg-muted text-muted-foreground'
-                }`}
-              >
-                {toFaDigits(idx + 1)}
-                {status === 'flagged' && <Flag className="absolute -top-0.5 -right-0.5 w-2 h-2 text-orange-400 fill-current" />}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Exit confirmation */}
-      {showExitConfirm && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-            className="bg-card border border-border rounded-2xl p-5 max-w-sm w-full">
-            <AlertCircle className="w-10 h-10 text-amber-400 mx-auto mb-3" />
-            <p className="text-center text-sm font-bold mb-1">از آزمون خارج می‌شوی؟</p>
-            <p className="text-center text-xs text-muted-foreground mb-3">
-              {toFaDigits(answeredCount)} از {toFaDigits(questions.length)} سوال پاسخ داده‌ای
-            </p>
-            {/* v2.26 (step 1.14): three honest choices instead of "save & leave" */}
-            <div className="space-y-2">
-              <Button variant="outline" className="w-full" onClick={() => setShowExitConfirm(false)}>
-                ادامهٔ آزمون
-              </Button>
-              <Button className="w-full bg-[var(--gold)] hover:bg-[var(--gold-dark)] text-[var(--navy)] font-bold"
-                disabled={submitting}
-                onClick={async () => { setShowExitConfirm(false); await handleSubmit(true); }}>
-                <BarChart3 className="w-4 h-4 ml-1" />
-                {submitting ? 'در حال محاسبه...' : 'پایان و دیدن کارنامه'}
-              </Button>
-              <button
-                type="button"
-                disabled={submitting}
-                className="w-full text-center text-xs text-muted-foreground hover:text-rose-400 py-2 disabled:opacity-40"
-                onClick={() => {
-                  // really leave: progress already stored server-side per answer
-                  const answerArray = Object.entries(answers).map(([qId, choice]) => ({ questionId: qId, selectedChoice: choice }));
-                  fetch('/api/exam/resume', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ attemptId, answers: answerArray }),
-                  }).catch(() => {});
-                  reset(); setShowExitConfirm(false);
-                }}
-              >
-                خروج بدون کارنامه
-              </button>
-            </div>
-          </motion.div>
-        </div>
-      )}
-
-      {/* Finish confirmation */}
+      {/* ═══ تأیید پایان — بدون تغییر ═══ */}
       {showFinishConfirm && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
@@ -401,14 +401,14 @@ export function ExamPlayer() {
             </div>
             <div className="flex gap-2">
               <Button variant="outline" className="flex-1" onClick={() => setShowFinishConfirm(false)}>ادامه</Button>
-              <Button className="flex-1 bg-emerald-600 hover:bg-emerald-700" onClick={handleSubmit} disabled={submitting}>
+              <Button className="flex-1 bg-emerald-600 hover:bg-emerald-700" onClick={() => void handleSubmit()} disabled={submitting}>
                 {submitting ? 'در حال محاسبه...' : 'پایان و نتیجه'}
               </Button>
             </div>
           </motion.div>
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -616,6 +616,7 @@ function ExamResult({ result, partialExit, onExit, onReview }: any) {
 }
 
 // === Share Card ===
+
 function ShareCard({ result, onClose }: any) {
   const handleDownload = () => {
     // Create a canvas-based share card

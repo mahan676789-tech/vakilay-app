@@ -1,0 +1,76 @@
+════════════════════════════════════════════════════════
+  وکیلی — گزارش نصب قاب واحد آزمون (نسخهٔ ۹)
+════════════════════════════════════════════════════════
+
+تاریخ:        ۱۴۰۵/۹/۱۹, ۲۳:۰۷:۵۳
+پروژه:        D:\Vakilay\project
+وضعیت:        کامل ✓
+
+── فایل‌های نوشته‌شده ──
+  • src/components/app/_runner/ExamFrame.tsx
+  • src/components/app/_runner/exam2.css
+  • src/components/app/_runner/types.ts
+  • src/components/app/exam-player.tsx
+  • src/components/app/practice-player.tsx
+  • public/icon.svg
+  • public/favicon.png
+  • public/apple-touch-icon.png
+  • public/icon-192.png
+  • src/app/favicon.ico
+  • src/components/app/_runner/SectionTitle.tsx
+
+── پشتیبان‌ها ──
+  • ExamFrame.tsx  →  ExamFrame.tsx.bak-before-exam-v9
+  • exam2.css  →  exam2.css.bak-before-exam-v9
+  • types.ts  →  types.ts.bak-before-exam-v9
+  • exam-player.tsx  →  exam-player.tsx.bak-before-exam-v9
+  • practice-player.tsx  →  practice-player.tsx.bak-before-exam-v9
+  • icon.svg  →  icon.svg.bak-before-exam-v9
+  • favicon.png  →  favicon.png.bak-before-exam-v9
+  • apple-touch-icon.png  →  apple-touch-icon.png.bak-before-exam-v9
+  • icon-192.png  →  icon-192.png.bak-before-exam-v9
+  • favicon.ico  →  favicon.ico.bak-before-exam-v9
+  • SectionTitle.tsx  →  SectionTitle.tsx.bak-before-exam-v9
+
+── بررسی‌ها ──
+  ✓ ExamFrame صادر می‌شود
+  ✓ قاب ۱۱۴۰px
+  ✓ شکست ۹۰۰px
+  ✓ گردی ۱۴px
+  ✓ فنر ۱.۳۹
+  ✓ hover گزینه −۲.۸px
+  ✓ hover مربع −۱.۷۵px
+  ✓ نوار پیشرفت حذف شده
+  ✓ هدر بالا حذف شده
+  ✓ از ExamFrame استفاده می‌کند
+  ✓ استایل وصل شده
+  ✓ تمرین: ExamFrame دارد
+  ✓ تمرین: AnswerRunner حذف شد
+  ✓ تمرین: نوار بالا حذف شد
+  ✓ آزمون: سقف مربع ۳۴px
+  ✓ آزمون: حداقل ۶ ستون
+  ✓ آزمون: گزارش وصل شد
+  ✓ تمرین: کارنامه دارد
+  ✓ تمرین: modal خروج حذف شد
+  ✓ آیکون: favicon
+  ✓ آیکون: svg
+  ✓ عنوان پویا
+  ✓ آیکون: app/favicon.ico
+  ✓ آیکون: ico معتبر
+  ✓ نشانگر بخش در سربرگ
+  ✓ کادر: ارتفاع صفحه
+  ✓ کادر: وسط‌چین
+  ✓ اسکرول پنل حذف
+  ✓ سؤال بلند: اسکرول
+  ✓ آیکون رسمی
+
+── حالا چه کار کن ──
+  ۱) این پنجره را نبند
+  ۲) سایت را بالا بیاور:
+       node node_modules/next/dist/bin/next dev
+  ۳) به /exam برو
+  ۴) بگو چه دیدی
+
+── اگر خراب شد ──
+  برای هر فایل، کنارش پشتیبان هست: *.bak-before-exam-v9
+  کافیست اسم پشتیبان را به اسم اصلی برگردانی.

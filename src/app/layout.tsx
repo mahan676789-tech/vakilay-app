@@ -9,6 +9,7 @@ import { ClientEffectsWrapper } from "@/components/app/client-effects-wrapper";
 import { SmoothScroll } from "@/components/app/smooth-scroll";
 import { GlobalSoundManager } from "@/components/app/global-sound-manager";
 import { CopyProtection } from "@/components/app/copy-protection";
+import "@/components/app/_runner/runner.css";
 
 // فونت مودم — هویت تایپوگرافیک کامل وکیلو (انتخاب کاربر):
 // خانواده ۵ وزنی با پوشش کامل فارسی + لاتین؛ بدنه، رابط و تیترها همگی مودم.

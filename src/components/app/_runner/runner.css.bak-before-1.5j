@@ -1,0 +1,1544 @@
+/* ═══════════════════════════════════════════════════════════════
+   AnswerRunner — گام ۱.۵ب · بازطراحی ۲۰۲۶-۱۲-۰۵
+   مرجع لایه‌بندی: layout-a.png (مالک)
+   انیمیشن دکمه‌ها: همان فنر سایت cubic-bezier(.34,1.56,.64,1)
+
+   ⚠️ قاعدهٔ حیاتی: هر قاعده زیر .ar-shell/.ar-modal-wrap/.cp-body-shared
+   محصور است. checkpoint-block با CSS سراسری تزریقی رندر می‌شود.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ═══════════ توکن‌ها ═══════════
+   کنتراست قبلی: #0A0A0C ↔ #242225 (فاصلهٔ ۲۶ پله) — زیاد بود.
+   جدید: پس‌زمینه بالاتر آمد، سطوح به هم نزدیک‌تر شدند، مرزها روشن‌تر.
+   نتیجه: آرام‌تر، بدون «چاله» و بدون «پرش ناگهانی». */
+/* wrapper برای container query — عرض واقعی همین wrapper ملاک است،
+   نه ویوپورت. در درس‌نامهٔ ۸۲۰px و در تمرین ۱۰۰۰px+ به‌درستی کار می‌کند. */
+.ar-wrap {
+  container-type: inline-size;
+  container-name: arw;
+  width: 100%;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   متغیرهای قالب — منبع واحد (بازبینی ۲۰۲۶-۱۲-۰۹)
+   ───────────────────────────────────────────────────────────────────
+   باگ رفع‌شده: قبلاً همین بلوک دو بار و فقط روی
+   «.ar-wrap .ar-qtable-wrap» تعریف شده بود → ~۱۳۰۰ کاراکتر CSS مرده.
+   ضمناً :where(html.light) .ar-shell تم روشن را تعریف می‌کرد ولی مودال
+   متغیر تیره را روی خودش سخت‌کد می‌کرد → مودال در تم روشن تیره می‌ماند.
+   راه‌حل: یک‌بار اینجا برای هر دو والد (مودال همیشه داخل .ar-wrap است —
+   AnswerRunner.tsx:320) + بازنویسی صریح تم روشن برای مودال.
+   ═══════════════════════════════════════════════════════════════════ */
+/* محصور در :where() تا هیچ‌جا به بیرون نشت نکند — گارد CSS همین را می‌خواهد */
+:where(.ar-wrap, .ar-shell) {
+  --ar-bg:         #101014;
+  --ar-surf-1:     #17171C;
+  --ar-surf-2:     #1D1D23;
+  --ar-surf-3:     #24242B;
+  --ar-line:       rgba(255, 255, 255, .085);
+  --ar-line-2:     rgba(255, 255, 255, .132);
+  --ar-line-3:     rgba(255, 255, 255, .187);
+  --ar-fg:         #EDEAE7;
+  --ar-fg-2:       #B6B0AC;
+  --ar-fg-3:       #7E7874;
+  --ar-brand:      #FF714D;
+  --ar-brand-l:    #FF9C7E;
+  --ar-brand-soft: rgba(255, 113, 77, .13);
+  --ar-line-brand: rgba(255, 113, 77, .40);
+  --ar-bad:        #F07A72;
+  --ar-bad-soft:   rgba(240, 122, 114, .12);
+  --ar-ok:         #3FBF8F;
+  --ar-ok-l:       #6FE0B4;
+  --ar-ok-soft:    rgba(63, 191, 143, .13);
+  --ar-ok-line:    rgba(63, 191, 143, .40);
+  --ar-spring:     cubic-bezier(.34, 1.56, .64, 1);
+  --ar-r:          14px;
+  --ar-r-sm:       10px;
+}
+
+/* تم روشن — مودال هم تابع است، نه سخت‌کد تیره */
+:where(html.light) .ar-qtable-wrap {
+  --ar-surf-1: #FFFFFF;
+  --ar-surf-2: #F5F2EF;
+  --ar-surf-3: #EDE9E4;
+  --ar-line:   rgba(20, 16, 14, .07);
+  --ar-line-2: rgba(20, 16, 14, .11);
+  --ar-line-3: rgba(20, 16, 14, .17);
+  --ar-fg:     #201C1A;
+  --ar-fg-2:   #57524D;
+  --ar-fg-3:   #7C756E;
+}
+
+/* زیر ۷۶۰px wrapper → تک‌ستون (پنل بالا) */
+
+.ar-shell {
+  /* فونت مدام — تصمیم مالک: «از فونت مدام استفاده بکن».
+     متغیر از layout.tsx می‌آید (next/font local).
+     اگر جایی متغیر نبود (تیونر مستقل) → Tahoma. */
+  font-family: var(--font-modam, 'Modam'), Tahoma, ui-sans-serif, system-ui, sans-serif;
+
+  --ar-bg:        #101014;
+  --ar-surf-1:    #17171C;   /* کادر سؤال / پنل */
+  --ar-surf-2:    #1D1D23;   /* گزینه */
+  --ar-surf-3:    #24242B;   /* گزینه هاور / دکمهٔ ثانویه */
+
+  /* کنتراست مرزها — مقدار دقیق انتخاب مالک ۲۰۲۶-۱۲-۰۹ */
+  --ar-line:      rgba(255, 255, 255, .085);
+  --ar-line-2:    rgba(255, 255, 255, .132);
+  --ar-line-3:    rgba(255, 255, 255, .187);
+
+  --ar-fg:        #EDEAE7;
+  --ar-fg-2:      #B6B0AC;
+  --ar-fg-3:      #7E7874;
+
+  --ar-brand:     #FF714D;
+  --ar-brand-l:   #FF9C7E;
+  --ar-brand-d:   #D4532F;
+  --ar-brand-soft: rgba(255, 113, 77, .13);
+  --ar-line-brand: rgba(255, 113, 77, .40);
+
+  --ar-bad:       #F07A72;
+  --ar-bad-soft:  rgba(240, 122, 114, .12);
+
+  /* سبز «پاسخ درست» — تصمیم مالک ۲۰۲۶-۱۲-۰۹:
+     «پاسخ درست هم سبز بشه». جدا از برند تا رنگ سؤال با رنگ
+     پاسخ صحیح قاطی نشود. */
+  --ar-ok:        #3FBF8F;
+  --ar-ok-l:      #6FE0B4;
+  --ar-ok-soft:   rgba(63, 191, 143, .13);
+  --ar-ok-line:   rgba(63, 191, 143, .40);
+
+  --ar-r:         14px;
+  --ar-r-sm:      10px;
+
+  /* فنر سایت — از globals.css .btn-press */
+  --ar-spring:    cubic-bezier(.34, 1.56, .64, 1);
+
+  /* ─── چیدمان: دو کادر مستقل، هم‌ارتفاع ─── */
+  display: grid;
+  /* ستون دوم عرض ثابت دارد؛ ستون اول باقی فضا را می‌گیرد ولی هرگز
+     زیر حداقل خوانا نمی‌رود — با container query به‌جای media query،
+     چون درس‌نامه ممکن است در ستون باریک رندر شود. */
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 14px;
+  align-items: stretch;
+  width: 100%;
+}
+
+/* ═══════════ کادر ۱ — سؤال ═══════════ */
+.ar-shell .ar-qcard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  /* هم‌ارتفاع با پنل تا کادربندی متقارن بماند (رفرنس layout-a) */
+  align-self: stretch;
+  background: var(--ar-surf-1);
+  border: 1px solid var(--ar-line-2);
+  border-radius: var(--ar-r);
+  padding: 22px 24px 24px;
+}
+
+.ar-shell .ar-qhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.ar-shell .ar-qtag {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ar-brand-l);
+  letter-spacing: .2px;
+}
+
+.ar-shell .ar-subj {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ar-fg-3);
+  border: 1px solid var(--ar-line-2);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+
+.ar-shell .ar-stem {
+  font-size: clamp(1rem, .94rem + .0164vw, 1.125rem);
+  font-weight: 700;
+  line-height: 1.95;
+  color: var(--ar-fg);
+  margin: 0 0 22px;
+}
+
+/* ═══════════ گزینه‌ها ═══════════ */
+.ar-shell .ar-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ar-shell .ar-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: right;
+  border: 1px solid var(--ar-line-2);
+  background: var(--ar-surf-2);
+  border-radius: var(--ar-r-sm);
+  padding: 14px 15px;
+  font-family: inherit;
+  font-size: clamp(.9rem, .88rem + .007vw, .9625rem);
+  color: var(--ar-fg-2);
+  line-height: 1.65;
+  cursor: pointer;
+
+  /* فنر سایت */
+  transition:
+    transform .35s var(--ar-spring),
+    border-color .18s ease,
+    background-color .18s ease,
+    color .18s ease;
+}
+
+.ar-shell .ar-opt:hover:not(:disabled):not(.is-dim) {
+  transform: translateY(-2px);
+  border-color: var(--ar-line-3);
+  background: var(--ar-surf-3);
+  color: var(--ar-fg);
+}
+.ar-shell .ar-opt:active:not(:disabled):not(.is-dim) {
+  transform: scale(.985);
+  transition: transform .1s ease;
+}
+.ar-shell .ar-opt:disabled { cursor: default; }
+
+.ar-shell .ar-opt .ar-num {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .055);
+  color: var(--ar-fg-3);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  transition: .18s ease;
+}
+
+.ar-shell .ar-opt .ar-tx { flex: 1; min-width: 0; }
+/* تیک/ضربدر داخل گزینه — تصمیم مالک: پاسخ درست سبز.
+   تیک = سبز، ضربدر = قرمز. برند فقط برای انتخاب کاربر. */
+.ar-shell .ar-opt .ar-mark { flex: none; color: var(--ar-ok); }
+.ar-shell .ar-opt.is-correct .ar-mark { color: var(--ar-ok); }
+.ar-shell .ar-opt.is-correct .ar-tx { color: var(--ar-fg); }
+
+/* انتخاب‌شده ولی هنوز ثبت‌نشده */
+.ar-shell .ar-opt.is-picked {
+  border-color: var(--ar-line-brand);
+  background: var(--ar-brand-soft);
+  color: var(--ar-fg);
+}
+.ar-shell .ar-opt.is-picked .ar-num {
+  background: var(--ar-brand);
+  color: #12100F;
+}
+
+/* درست — تصمیم نهایی مالک ۲۰۲۶-۱۲-۰۹:
+   «دور گزینه لازم نیست سبز بشه... اون گزینه همون حالت روشنش رو
+    بگیره، گزینه روشن بشه و اون عدد دو سبز بشه.»
+   پس: دورِ گزینه سبز نمی‌شود — فقط «روشن» می‌شود (سفیدِ بیشتر).
+   رنگ سبز ONLY روی مربعِ شماره است، و خودِ عدد سیاه می‌ماند. */
+.ar-shell .ar-opt.is-correct {
+  border-color: var(--ar-line-3);
+  background: var(--ar-surf-3);
+  color: var(--ar-fg);
+}
+.ar-shell .ar-opt.is-correct .ar-num {
+  /* مربعِ شماره سبز — عدد سیاه */
+  background: var(--ar-ok);
+  border-color: var(--ar-ok);
+  color: #0A1512;
+  font-weight: 800;
+}
+
+/* غلط — تصمیم مالک: «اگه اشتباه زده اون عدد قرمز بشه صرفا»
+   دورِ گزینه قرمز نمی‌شود — فقط مربعِ شماره قرمز می‌شود، عدد سیاه. */
+.ar-shell .ar-opt.is-wrong {
+  border-color: var(--ar-line-3);
+  background: var(--ar-surf-3);
+  color: var(--ar-fg);
+}
+.ar-shell .ar-opt.is-wrong .ar-num {
+  background: var(--ar-bad);
+  border-color: var(--ar-bad);
+  color: #150A09;
+  font-weight: 800;
+}
+.ar-shell .ar-opt.is-wrong .ar-mark { color: var(--ar-bad); }
+
+.ar-shell .ar-opt.is-dim { opacity: .48; }
+
+.ar-shell .ar-unsupported {
+  padding: 16px;
+  border: 1px dashed var(--ar-line-3);
+  border-radius: var(--ar-r-sm);
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--ar-fg-3);
+  text-align: center;
+}
+
+/* ═══════════ کادر ۲ — پاسخ + ناوبری ═══════════ */
+.ar-shell .ar-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--ar-surf-1);
+  border: 1px solid var(--ar-line-2);
+  border-radius: var(--ar-r);
+  overflow: hidden;
+  position: sticky;
+  top: 14px;
+  align-self: stretch;
+  /* سقف: ارتفاع دید — پنل هرگز از صفحه بلندتر نمی‌شود */
+  max-height: min(640px, calc(100vh - 28px));
+}
+
+/* سرصفحهٔ پنل */
+.ar-shell .ar-phead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--ar-line);
+  flex: none;
+}
+
+.ar-shell .ar-ptitle {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ar-fg-2);
+}
+
+.ar-shell .ar-icons { display: flex; gap: 5px; }
+
+.ar-shell .ar-icon {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border: 1px solid var(--ar-line-2);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ar-fg-3);
+  cursor: pointer;
+  transition:
+    transform .35s var(--ar-spring),
+    border-color .18s ease,
+    color .18s ease,
+    background-color .18s ease;
+}
+.ar-shell .ar-icon:hover {
+  transform: translateY(-2px);
+  border-color: var(--ar-line-3);
+  color: var(--ar-fg-2);
+  background: var(--ar-surf-2);
+}
+.ar-shell .ar-icon:active { transform: scale(.92); transition: transform .1s ease; }
+.ar-shell .ar-icon.is-on {
+  border-color: var(--ar-line-brand);
+  background: var(--ar-brand-soft);
+  color: var(--ar-brand);
+}
+
+/* نقشهٔ سؤال‌ها */
+.ar-shell .ar-mapsec {
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--ar-line);
+  /* نقشهٔ بلند (۱۰۰ سؤال) نباید پنل را بکشد — حداکثر ~۲.۵ ردیف، بقیه اسکرول.
+     flex-shrink: 0 حیاتی: بدون آن flex آن را می‌بلعد و overflow کار نمی‌کند. */
+  flex: 0 0 auto;
+  height: 96px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  /* نشانهٔ بصری ادامه دارد */
+  mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+}
+/* ═══ اسکرول‌بار کاستوم — نه سفید پیش‌فرض مرورگر ═══
+   تصمیم مالک: نشانهٔ اسکرول باید با پالت صفحه هم‌رنگ باشد،
+   نه نوار سفید/خاکستری پیش‌فرض.
+   قاعده: thumb = شیشه‌ای ۱۶٪، هاور = ۲۸٪، شیار = نامرئی.
+   رنگ برند فقط هنگام فوکوس کیبورد — تا زیاد شلوغ نشود. */
+.ar-shell .ar-mapsec::-webkit-scrollbar,
+.ar-shell .ar-pbody::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.ar-shell .ar-mapsec::-webkit-scrollbar-track,
+.ar-shell .ar-pbody::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ar-shell .ar-mapsec::-webkit-scrollbar-thumb,
+.ar-shell .ar-pbody::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, .16);
+  border-radius: 99px;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+.ar-shell .ar-mapsec::-webkit-scrollbar-thumb:hover,
+.ar-shell .ar-pbody::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, .28);
+  background-clip: padding-box;
+}
+
+/* فایرفاکس — فایل قبلاً scrollbar-width: thin دارد؛ رنگ را هم ست می‌کنیم */
+.ar-shell .ar-mapsec,
+.ar-shell .ar-pbody {
+  scrollbar-color: rgba(255, 255, 255, .16) transparent;
+}
+
+.ar-shell .ar-gridq {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.ar-shell .ar-dot {
+  /* مربع، به اندازهٔ ستون شبکه — نه بزرگ‌تر */
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 34px;
+  min-height: 24px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ar-line-2);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ar-fg-3);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    transform .3s var(--ar-spring),
+    border-color .16s ease,
+    color .16s ease,
+    background-color .16s ease;
+}
+.ar-shell .ar-dot:hover {
+  transform: translateY(-2px);
+  border-color: var(--ar-line-3);
+  color: var(--ar-fg-2);
+}
+.ar-shell .ar-dot.is-done {
+  border-color: var(--ar-line-3);
+  color: var(--ar-fg-2);
+  background: rgba(255, 255, 255, .04);
+}
+.ar-shell .ar-dot.is-ok {
+  border-color: var(--ar-line-brand);
+  background: var(--ar-brand-soft);
+  color: var(--ar-brand);
+}
+.ar-shell .ar-dot.is-no {
+  border-color: rgba(240, 122, 114, .40);
+  background: var(--ar-bad-soft);
+  color: var(--ar-bad);
+}
+/* نشان‌شده — نقطهٔ کوچک بالای راست، فقط وقتی کاربر نشان کرده.
+   تصمیم مالک: هیچ لیست و متنی نمایش داده نمی‌شود؛ فقط همین علامت. */
+.ar-shell .ar-dot.is-bm {
+  position: relative;
+  border-color: rgba(255, 156, 126, .42);
+}
+.ar-shell .ar-dot.is-bm::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ar-brand-l);
+  box-shadow: 0 0 0 1.5px var(--ar-surf-1);
+}
+
+.ar-shell .ar-dot.is-cur {
+  border-color: var(--ar-brand);
+  color: var(--ar-brand);
+  box-shadow: 0 0 0 3px rgba(255, 113, 77, .14);
+}
+
+/* بدنهٔ پاسخ */
+.ar-shell .ar-pbody {
+  padding: 14px 15px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.ar-shell .ar-pbody.is-empty {
+  align-items: center;
+  justify-content: center;
+}
+
+.ar-shell .ar-empty {
+  display: grid;
+  place-items: center;
+  padding: 10px 0;
+  color: var(--ar-fg-3);
+}
+
+/* کارت پاسخ */
+.ar-shell .ar-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ar-shell .ar-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* تصمیم مالک: متن سبز نمی‌خواهد — برگشت به برند */
+  color: var(--ar-brand);
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 9px;
+}
+
+.ar-shell .ar-card-body { min-height: 0; }
+
+.ar-shell .ar-answer {
+  margin: 0 0 7px;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.65;
+  color: var(--ar-fg);
+}
+
+.ar-shell .ar-picked {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ar-fg-3);
+  padding-inline-start: 1px;
+}
+
+.ar-shell .ar-analysis {
+  margin: 0;
+  font-size: 13px;
+  line-height: 2.05;
+  color: var(--ar-fg-2);
+}
+
+.ar-shell .ar-legal {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--ar-line);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ar-fg-3);
+}
+
+/* نوار ناوبری — چسبیده به ته کادر */
+.ar-shell .ar-pfoot {
+  display: flex;
+  gap: 8px;
+  padding: 12px 15px;
+  border-top: 1px solid var(--ar-line);
+  flex: none;
+  margin-top: auto;
+}
+
+/* ═══════════ دکمه — فنر سایت ═══════════ */
+.ar-shell .ar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: var(--ar-r-sm);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+
+  /* همان btn-press سایت */
+  transition:
+    transform .35s var(--ar-spring),
+    box-shadow .3s ease,
+    background-color .18s ease,
+    border-color .18s ease,
+    color .18s ease;
+}
+
+.ar-shell .ar-btn:hover:not(:disabled) { transform: translateY(-2px); }
+.ar-shell .ar-btn:active:not(:disabled) {
+  transform: scale(.96);
+  transition: transform .1s ease;
+}
+.ar-shell .ar-btn:disabled { opacity: .34; cursor: not-allowed; }
+
+/* ثانویه — شبح */
+.ar-shell .ar-btn-ghost {
+  background: transparent;
+  border-color: var(--ar-line-2);
+  color: var(--ar-fg-2);
+}
+.ar-shell .ar-btn-ghost:hover:not(:disabled) {
+  background: var(--ar-surf-2);
+  border-color: var(--ar-line-3);
+  color: var(--ar-fg);
+}
+
+/* اصلی — مرجانی پر */
+.ar-shell .ar-btn-primary {
+  background: var(--ar-brand);
+  border-color: var(--ar-brand);
+  color: #14100E;
+  box-shadow: 0 4px 16px -6px rgba(255, 113, 77, .55);
+}
+.ar-shell .ar-btn-primary:hover:not(:disabled) {
+  background: var(--ar-brand-l);
+  border-color: var(--ar-brand-l);
+  box-shadow: 0 10px 26px -8px rgba(255, 113, 77, .7);
+}
+/* نرم وقتی هنوز پاسخ نداده — ناوبری آزاد ولی کم‌تاکید */
+.ar-shell .ar-btn-primary.is-soft {
+  background: rgba(255, 113, 77, .16);
+  border-color: var(--ar-line-brand);
+  color: var(--ar-brand-l);
+  box-shadow: none;
+}
+.ar-shell .ar-btn-primary.is-soft:hover:not(:disabled) {
+  background: rgba(255, 113, 77, .24);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   باگ دکمهٔ ناوبری — کشف ۲۰۲۶-۱۲-۰۹
+   ───────────────────────────────────────────────────────────────────
+   AnswerRunner از <Button> (shadcn) استفاده می‌کند. آن کامپوننت کلاس‌های
+   tailwind خودش (h-9, px-4, bg-primary…) را تولید می‌کند و .ar-btn هرگز
+   روی دکمه نمی‌نشیند. نتیجه: دکمهٔ «بعدی» بدون ارتفاع ۴۲px، بدون
+   border-radius، بدون font-weight ۸۰۰، و مهم‌تر بدون پس‌زمینهٔ مرجانی.
+   ───────────────────────────────────────────────────────────────────
+   راه‌حل: .ar-nav-prev / .ar-nav-next خودشان کامل استایل می‌شوند —
+   بدون تکیه بر .ar-btn. (بازگشت‌پذیر: حذف این بلوک کافی است.)
+   ═══════════════════════════════════════════════════════════════════ */
+
+.ar-shell .ar-nav-prev,
+.ar-shell .ar-nav-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: var(--ar-r-sm);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    transform .35s var(--ar-spring),
+    box-shadow .3s ease,
+    background-color .18s ease,
+    border-color .18s ease,
+    color .18s ease;
+}
+
+.ar-shell .ar-nav { flex: 1; }
+.ar-shell .ar-nav-next { flex: 1.35; }
+
+/* رنگ‌ها — همان مقادیر .ar-btn-primary / .ar-btn-ghost اصلی */
+.ar-shell .ar-nav-next {
+  background: var(--ar-brand);
+  border-color: var(--ar-brand);
+  color: #14100E;
+  box-shadow: 0 4px 16px -6px rgba(255, 113, 77, .55);
+}
+.ar-shell .ar-nav-next:hover:not(:disabled) {
+  background: var(--ar-brand-l);
+  border-color: var(--ar-brand-l);
+  box-shadow: 0 10px 26px -8px rgba(255, 113, 77, .7);
+}
+.ar-shell .ar-nav-next.is-soft {
+  background: rgba(255, 113, 77, .16);
+  border-color: var(--ar-line-brand);
+  color: var(--ar-brand-l);
+  box-shadow: none;
+}
+.ar-shell .ar-nav-next.is-soft:hover:not(:disabled) {
+  background: rgba(255, 113, 77, .24);
+}
+.ar-shell .ar-nav-prev {
+  background: transparent;
+  border-color: var(--ar-line-2);
+  color: var(--ar-fg-2);
+}
+.ar-shell .ar-nav-prev:hover:not(:disabled) {
+  background: var(--ar-surf-3);
+  color: var(--ar-fg);
+}
+
+
+/* ═══════════ موبایل — فقط پدینگ/لمس ═══════════
+   ⚠️ چیدمان (ترتیب/ستون) فقط در @container arw پایین فایل تعریف می‌شود.
+   اینجا هیچ grid-template-columns یا order نباشد — منبع تناقض بود. */
+@media (max-width: 1050px) {
+  .ar-shell .ar-qcard { padding: 18px 16px 20px; }
+  .ar-shell .ar-btn { height: 44px; }
+}
+
+/* ═══════════ تم روشن ═══════════ */
+:where(html.light) .ar-shell {
+  --ar-bg:      #FAF8F6;
+  --ar-surf-1:  #FFFFFF;
+  --ar-surf-2:  #F5F2EF;
+  --ar-surf-3:  #EDE9E4;
+  --ar-line:    rgba(20, 16, 14, .07);
+  --ar-line-2:  rgba(20, 16, 14, .11);
+  --ar-line-3:  rgba(20, 16, 14, .17);
+  --ar-fg:      #201C1A;
+  --ar-fg-2:    #57524D;
+  --ar-fg-3:    #8B847E;
+  --ar-brand:   #E85E3A;
+  --ar-brand-l: #C94A28;
+  --ar-brand-soft: rgba(232, 94, 58, .10);
+  --ar-line-brand: rgba(232, 94, 58, .34);
+}
+:where(html.light) .ar-shell .ar-btn-primary { color: #FFFFFF; }
+:where(html.light) .ar-shell .ar-opt.is-correct .ar-num,
+:where(html.light) .ar-shell .ar-opt.is-wrong .ar-num,
+:where(html.light) .ar-shell .ar-opt.is-picked .ar-num { color: #FFFFFF; }
+
+/* ═══════════════ درس‌نامه: داخل checkpoint-block ═══════════════ */
+.cp-body-shared { display: block; }
+
+@media (min-width: 1051px) {
+  .cp-body-shared .ar-shell {
+    grid-template-columns: minmax(0, 1fr) 276px;
+    gap: 12px;
+  }
+  .cp-body-shared .ar-qcard { padding: 16px 16px 18px; }
+  .cp-body-shared .ar-phead,
+  .cp-body-shared .ar-mapsec,
+  .cp-body-shared .ar-pbody,
+  .cp-body-shared .ar-pfoot { padding-left: 11px; padding-right: 11px; }
+  .cp-body-shared .ar-gridq { grid-template-columns: repeat(5, 1fr); }
+  .cp-body-shared .ar-btn { padding: 0 10px; font-size: 13px; }
+  .cp-body-shared .ar-stem { font-size: 15px; }
+}
+
+/* ═══════════════ همرنگ‌سازی هدر نقطهٔ کنترلی ═══════════════ */
+.cp-block:has(.ar-shell) {
+  background: linear-gradient(180deg, rgba(255, 113, 77, .06), rgba(255, 113, 77, .015) 42%, transparent);
+  border-color: rgba(255, 113, 77, .28);
+  box-shadow: 0 10px 34px -16px rgba(255, 113, 77, .22);
+}
+.cp-block:has(.ar-shell)::before {
+  background: linear-gradient(135deg, rgba(255, 156, 126, .08), transparent 55%);
+}
+.cp-block:has(.ar-shell) .cp-badge {
+  background: linear-gradient(135deg, #FF9C7E, #FF714D, #D4532F);
+  color: #14100E;
+  box-shadow: 0 3px 12px -3px rgba(255, 113, 77, .45), inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+.cp-block:has(.ar-shell) .cp-counter {
+  color: #FF9C7E;
+  background: rgba(255, 113, 77, .09);
+  border-color: rgba(255, 113, 77, .26);
+}
+.cp-block:has(.ar-shell) .cp-counter.cp-pass {
+  color: #3FB950; border-color: rgba(63, 185, 80, .35); background: rgba(63, 185, 80, .08);
+}
+.cp-block:has(.ar-shell) .cp-counter.cp-fail {
+  color: #F07A72; border-color: rgba(240, 122, 114, .35); background: rgba(240, 122, 114, .08);
+}
+.cp-block:has(.ar-shell) .cp-progress-fill {
+  background: linear-gradient(90deg, #D4532F, #FF9C7E, #D4532F);
+  box-shadow: 0 0 10px rgba(255, 113, 77, .38);
+}
+.cp-block:has(.ar-shell) .cp-title { color: #EDEAE7; }
+
+/* ═══════════ مودال گزارش ═══════════ */
+.ar-modal-wrap {
+  --ar-bg: #101014;
+  --ar-surf-1: #17171C;
+  --ar-surf-2: #1D1D23;
+  --ar-line: rgba(255, 255, 255, .075);
+  --ar-line-2: rgba(255, 255, 255, .115);
+  --ar-line-3: rgba(255, 255, 255, .16);
+  --ar-fg: #EDEAE7;
+  --ar-fg-2: #B6B0AC;
+  --ar-fg-3: #7E7874;
+  --ar-brand: #FF714D;
+  --ar-brand-l: #FF9C7E;
+  --ar-brand-soft: rgba(255, 113, 77, .13);
+  --ar-line-brand: rgba(255, 113, 77, .40);
+  --ar-bad: #F07A72;
+  --ar-spring: cubic-bezier(.34, 1.56, .64, 1);
+
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(8, 8, 10, .68);
+  backdrop-filter: blur(7px);
+}
+
+.ar-modal-wrap .ar-modal {
+  width: 100%;
+  max-width: 384px;
+  background: var(--ar-surf-1);
+  border: 1px solid var(--ar-line-2);
+  border-radius: 16px;
+  padding: 17px;
+  box-shadow: 0 26px 64px -20px rgba(0, 0, 0, .85);
+}
+
+.ar-modal-wrap .ar-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 13px;
+}
+.ar-modal-wrap .ar-modal-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ar-fg);
+}
+
+.ar-modal-wrap .ar-modal-x {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--ar-line-2);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ar-fg-3);
+  cursor: pointer;
+  transition: transform .35s var(--ar-spring), color .18s ease, background-color .18s ease;
+}
+.ar-modal-wrap .ar-modal-x:hover { transform: translateY(-2px); color: var(--ar-fg); background: var(--ar-surf-2); }
+.ar-modal-wrap .ar-modal-x:active { transform: scale(.92); }
+
+.ar-modal-wrap .ar-reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 11px;
+}
+
+.ar-modal-wrap .ar-reason {
+  width: 100%;
+  text-align: right;
+  padding: 10px 12px;
+  border: 1px solid var(--ar-line-2);
+  border-radius: var(--ar-r-sm, 10px);
+  background: transparent;
+  color: var(--ar-fg-2);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .35s var(--ar-spring), border-color .16s ease, background-color .16s ease, color .16s ease;
+}
+.ar-modal-wrap .ar-reason:hover {
+  transform: translateY(-2px);
+  border-color: var(--ar-line-3);
+  color: var(--ar-fg);
+  background: var(--ar-surf-2);
+}
+.ar-modal-wrap .ar-reason:active { transform: scale(.985); transition: transform .1s ease; }
+.ar-modal-wrap .ar-reason.is-on {
+  border-color: var(--ar-line-brand);
+  background: var(--ar-brand-soft);
+  color: var(--ar-brand-l);
+}
+
+.ar-modal-wrap .ar-ta {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--ar-line-2);
+  border-radius: var(--ar-r-sm, 10px);
+  background: var(--ar-bg);
+  color: var(--ar-fg-2);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.75;
+  resize: vertical;
+  outline: none;
+  margin-bottom: 11px;
+  transition: border-color .16s ease;
+}
+.ar-modal-wrap .ar-ta:focus { border-color: var(--ar-line-brand); }
+.ar-modal-wrap .ar-ta::placeholder { color: var(--ar-fg-3); }
+
+.ar-modal-wrap .ar-err {
+  margin: 0 0 9px;
+  font-size: 12px;
+  color: var(--ar-bad);
+}
+
+.ar-modal-wrap .ar-send {
+  width: 100%;
+  height: 42px;
+  border: 1px solid var(--ar-brand);
+  border-radius: var(--ar-r-sm, 10px);
+  background: var(--ar-brand);
+  color: #14100E;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 16px -6px rgba(255, 113, 77, .55);
+  transition: transform .35s var(--ar-spring), background-color .18s ease, box-shadow .3s ease;
+}
+.ar-modal-wrap .ar-send:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: var(--ar-brand-l);
+  box-shadow: 0 10px 26px -8px rgba(255, 113, 77, .7);
+}
+.ar-modal-wrap .ar-send:active:not(:disabled) { transform: scale(.96); transition: transform .1s ease; }
+.ar-modal-wrap .ar-send:disabled { opacity: .38; cursor: not-allowed; }
+
+.ar-modal-wrap .ar-modal-ok {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 15px 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ar-brand-l);
+}
+
+/* احترام به کاهش حرکت */
+/* ════════════════════════════════════════════════════════════
+   انیمیشن فنری واقعی — تصمیم مالک ۲۰۲۶-۱۲-۰۹
+   «انیمیشن فنری هم داشته باشه»
+
+   تا حالا transition با cubic-bezier(.34,1.56,.64,1) بود، ولی
+   transition فقط از A به B می‌رود و «فنر» فقط در شتاب دیده
+   می‌شود — نه در خودِ حرکت. برای فنر واقعی باید keyframes
+   با scale > 1 داشته باشیم تا جسم «بپرد» و برگردد.
+   ════════════════════════════════════════════════════════════ */
+
+/* ─── ۱) انتخاب گزینه — جهش ─── */
+@keyframes ar-pop-in {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.035); }
+  65%  { transform: scale(.988); }
+  100% { transform: scale(1); }
+}
+.ar-shell .ar-opt.is-picked {
+  animation: ar-pop-in .42s var(--ar-spring) both;
+}
+
+/* ─── ۲) گزینهٔ درست — تپش سبز ─── */
+@keyframes ar-ok-pulse {
+  0%   { box-shadow: 0 0 0 0 var(--ar-ok-line); }
+  55%  { box-shadow: 0 0 0 7px rgba(63, 191, 143, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(63, 191, 143, 0); }
+}
+.ar-shell .ar-opt.is-correct {
+  animation: ar-ok-pulse .62s var(--ar-spring) both;
+}
+
+/* ─── ۳) کارت پاسخ — از پایین بالا می‌آید ─── */
+@keyframes ar-card-in {
+  0%   { opacity: 0; transform: translateY(9px) scale(.985); }
+  60%  { opacity: 1; transform: translateY(-2px) scale(1.004); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.ar-shell .ar-card {
+  animation: ar-card-in .5s var(--ar-spring) both;
+}
+
+/* ─── ۴) نقطه‌های شبکهٔ جدول — یکی‌یکی ظاهر شوند ─── */
+@keyframes ar-cell-in {
+  0%   { opacity: 0; transform: scale(.82); }
+  70%  { opacity: 1; transform: scale(1.03); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.ar-qtable-wrap.is-open .ar-qcell {
+  animation: ar-cell-in .34s var(--ar-spring) both;
+  /* موج‌وار — هر ۸ سلول یک ردیف */
+  animation-delay: calc(var(--i, 0) * 8ms);
+}
+
+/* ─── ۵) پرش نوار پیشرفت ─── */
+@keyframes ar-fill-pop {
+  0%   { transform: scaleY(1); }
+  40%  { transform: scaleY(1.7); }
+  100% { transform: scaleY(1); }
+}
+.ar-progbar-fill {
+  animation: ar-fill-pop .5s var(--ar-spring);
+}
+
+/* ─── ۶) مودال — فنر ورودی (به‌جای slide ساده) ─── */
+@keyframes ar-sheet-spring {
+  0%   { transform: translateY(30px) scale(.97); opacity: 0; }
+  60%  { transform: translateY(-4px) scale(1.006); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.ar-qtable {
+  animation: ar-sheet-spring .42s var(--ar-spring) both;
+}
+
+/* ─── ۷) آیکون نشان — چرخش فنری ─── */
+/* ═══════════════════════════════════════════════════════════════
+   انیمیشن باز شدن کارت پاسخ — بازبینی ۲۰۲۶-۱۲-۰۹
+   خواستهٔ مالک: «وقتی روی گزینه کلیک کردی، پایین پاسخ سؤال
+                  نمایش داده بشه با یک انیمیشنی»
+   ───────────────────────────────────────────────────────────────
+   فنر، نه fade ساده: کارت از بالا باز می‌شود با کشش خفیف
+   (همان زبان حرکت بقیهٔ قالب — cubic-bezier(.34,1.56,.64,1)).
+   ارتفاع از ۰ به مقدار طبیعی می‌رود → چیدمان پایین نمی‌پرد.
+   ═══════════════════════════════════════════════════════════════ */
+@keyframes ar-reveal {
+  0%   { opacity: 0; transform: translateY(-10px) scale(.97); }
+  55%  { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes ar-bm-pop {
+  0%   { transform: scale(1) rotate(0deg); }
+  40%  { transform: scale(1.22) rotate(-9deg); }
+  70%  { transform: scale(.96) rotate(3deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.ar-shell .ar-icon.is-on {
+  animation: ar-bm-pop .48s var(--ar-spring);
+}
+
+/* ─── ۸) نقطهٔ نقشه / سلول — کلیک فنری ─── */
+.ar-shell .ar-dot:active,
+.ar-qcell:active {
+  animation: ar-pop-in .28s var(--ar-spring);
+}
+
+/* ─── احترام به کاهش حرکت ─── */
+@media (prefers-reduced-motion: reduce) {
+  .ar-shell .ar-opt.is-picked,
+  .ar-shell .ar-opt.is-correct,
+  .ar-shell .ar-card,
+  .ar-qtable-wrap.is-open .ar-qcell,
+  .ar-progbar-fill,
+  .ar-qtable,
+  .ar-shell .ar-icon.is-on,
+  .ar-shell .ar-dot:active,
+  .ar-qcell:active {
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-shell *,
+  .ar-modal-wrap * {
+    transition-duration: .01ms !important;
+  }
+  .ar-shell .ar-btn:hover:not(:disabled),
+  .ar-shell .ar-opt:hover:not(:disabled),
+  .ar-shell .ar-icon:hover,
+  .ar-shell .ar-dot:hover,
+  .ar-modal-wrap .ar-send:hover:not(:disabled),
+  .ar-modal-wrap .ar-reason:hover {
+    transform: none !important;
+  }
+}
+
+/* ═══════════ موبایل — تصمیم مالک ۲۰۲۶-۱۲-۰۹ ═══════════
+   «دکمه‌های قبل و بعد و جواب درست پایین سؤال قرار بگیرد»
+   ترتیب: ۱) سؤال  ۲) پاسخ + نقشه  ۳) دکمه‌ها (ته صفحه)
+   یعنی پنل به دو نیمه شکسته می‌شود: بدنه زیر سؤال می‌رود،
+   پاورقی می‌چسبد به انتها. */
+@container arw (max-width: 720px) {
+  .ar-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* ۱) سؤال — اولین */
+  .ar-shell .ar-qcard { order: 1; }
+
+  /* ۲) پنل — به flex column تبدیل تا اجزایش جدا شوند.
+     gap: 0 حیاتی است: هدر/نقشه/بدنه باید یک کادر یکپارچه بمانند. */
+  .ar-shell .ar-panel {
+    display: flex;
+    flex-direction: column;
+    position: static;
+    max-height: none;
+    order: 2;
+    border: 0;
+    background: transparent;
+    border-radius: 0;
+    padding: 0;
+    gap: 0;
+  }
+
+  /* ۲-الف) نقشه + پاسخ — زیر سؤال، در یک کادر مثل قبل */
+  .ar-shell .ar-phead,
+  .ar-shell .ar-mapsec,
+  .ar-shell .ar-pbody {
+    background: var(--ar-surf-1);
+    border: 1px solid var(--ar-line-2);
+    border-radius: var(--ar-r);
+  }
+  .ar-shell .ar-phead {
+    border-radius: var(--ar-r) var(--ar-r) 0 0;
+    border-bottom: 0;
+  }
+  .ar-shell .ar-mapsec { border-top: 0; border-bottom: 0; border-radius: 0; }
+
+  .ar-shell .ar-pbody {
+    border-top: 0;
+    border-radius: 0 0 var(--ar-r) var(--ar-r);
+    flex: none;
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* اگر نقشه نبود، هدر باید گردی کامل داشته باشد */
+  .ar-shell .ar-phead:has(+ .ar-pbody) {
+    border-radius: var(--ar-r) var(--ar-r) 0 0;
+  }
+  .ar-shell .ar-phead:has(+ .ar-pbody) { border-bottom: 0; }
+
+  /* ۳) دکمه‌ها — آخرین، تمام‌عرض، ته صفحه */
+  .ar-shell .ar-pfoot {
+    order: 3;
+    position: sticky;
+    bottom: 0;
+    background: var(--ar-bg);
+    border: 0;
+    border-top: 1px solid var(--ar-line);
+    padding: 10px 0 4px;
+    z-index: 5;
+  }
+
+  /* ═══ بازبینی ۲۰۲۶-۱۲-۰۹ (سوم) — خواستهٔ مالک ═══
+     «چرا توی بخش بی‌پاسخ ما پاسخ سؤال رو داریم می‌بینیم؟ پاسخ سؤال نباید
+      نمایش داده بشه؛ وقتی که کاربر کلیک می‌کنه و پاسخ می‌ده، باید پاسخ
+      نمایش داده بشه با یک انیمیشنی.»
+
+     ─────────────────────────────────────────────────────────────
+     ریشهٔ خطای قبلی من (صادقانه):
+     به کلاس .is-empty وصل شده بودم. ولی is-empty یعنی «کارت پاسخی
+     برای نشان دادن نیست» — نه «کاربر پاسخ نداده».
+     در آزمون revealCorrect=false است → is-empty همیشه true →
+     با آن هیچ‌وقت نمی‌شد فهمید کاربر پاسخ داده یا نه.
+     رفع: prop «answered» روی ar-shell → کلاس .is-answered / .is-blank.
+     ─────────────────────────────────────────────────────────────
+     رفتار تازه روی موبایل:
+     • بی‌پاسخ (.is-blank): کل پنل «پاسخ سؤال» غایب — نه هدر، نه آیکون،
+       نه کادر خالی، نه فاصله. فقط سؤال + دکمه‌های قبلی/بعدی.
+     • پاسخ‌داده (.is-answered): پنل با فنر ar-reveal باز می‌شود.
+     • دسکتاپ: دست‌نخورده (نقشه و آیکون‌ها سر جایشان).
+     ───────────────────────────────────────────────────────── */
+
+  /* ۱) بی‌پاسخ → بخش پاسخ غایب
+     ⚠️ چرا فقط phead/mapsec/pbody و نه کل .ar-panel؟
+     چون <footer class="ar-pfoot"> داخل <aside class="ar-panel"> است
+     (AnswerRunner.tsx:300 در برابر :323). اگر کل پنل را پنهان کنیم،
+     دکمه‌های قبلی/بعدی هم غیب می‌شوند — همان خطای قبلی.
+     در موبایل، .ar-panel از قبل به flex-column شفاف تبدیل شده،
+     پس مخفی‌کردن سه فرزند کافی است و pfoot می‌ماند. */
+  .ar-shell.is-blank .ar-phead,
+  .ar-shell.is-blank .ar-mapsec,
+  .ar-shell.is-blank .ar-pbody {
+    display: none;
+  }
+  /* پنلِ بی‌پاسخ نباید قاب بگیرد — فقط دکمه‌ها */
+  .ar-shell.is-blank .ar-panel {
+    border: 0;
+    background: transparent;
+    padding: 0;
+  }
+  /* دکمه‌ها تنها — بدون مرز بالا */
+  .ar-shell.is-blank .ar-pfoot { border-top: 0; }
+
+  /* ۲) پاسخ‌داده → باز شدن با فنر، آبشاری */
+  .ar-shell.is-answered .ar-panel {
+    animation: ar-reveal .42s var(--ar-spring) both;
+    transform-origin: top center;
+  }
+  .ar-shell.is-answered .ar-panel > * {
+    animation: ar-reveal .46s var(--ar-spring) both;
+    animation-delay: .05s;
+  }
+  .ar-shell.is-answered .ar-panel > *:nth-child(2) { animation-delay: .10s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ar-shell.is-answered .ar-panel,
+    .ar-shell.is-answered .ar-panel > * {
+      animation: none;
+    }
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   نوار پیشرفت + جدول سؤالات — تصمیم مالک ۲۰۲۶-۱۲-۰۹
+   «میخوام یک نوار پیشرفت بزار بالا صفحه و یک دکمه بزار که کاربر بزنه
+    و یک جدول از سوالات واسش باز بشه»
+   فقط موبایل فعال است. دسکتاپ نقشهٔ پنل خودش را دارد.
+   ════════════════════════════════════════════════════════════ */
+
+/* پیش‌فرض: پنهان (دسکتاپ) */
+.ar-progbar { display: none; }
+
+.ar-qtable-wrap { display: none; }
+
+/* ─── نوار پیشرفت ───
+   ⚠️ بیرون از .ar-shell است → متغیرها را باید خودش تعریف کند. */
+.ar-wrap .ar-progbar {
+  font-family: var(--font-modam, 'Modam'), Tahoma, ui-sans-serif, system-ui, sans-serif;
+  --ar-bg:        #101014;
+  --ar-surf-2:    #1D1D23;
+  --ar-surf-3:    #24242B;
+  --ar-line:      rgba(255, 255, 255, .085);
+  --ar-line-2:    rgba(255, 255, 255, .132);
+  --ar-line-3:    rgba(255, 255, 255, .187);
+  --ar-fg:        #EDEAE7;
+  --ar-fg-2:      #B6B0AC;
+  --ar-fg-3:      #7E7874;
+  --ar-brand:     #FF714D;
+  --ar-brand-d:   #D4532F;
+  --ar-spring:    cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.ar-progbar {
+  align-items: center;
+  gap: 10px;
+  /* چسبیده به بالای صفحه — هنگام اسکرول می‌ماند */
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 9px 2px 10px;
+  background: var(--ar-bg);
+  border-bottom: 1px solid var(--ar-line);
+}
+
+.ar-progbar-track {
+  flex: 1;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--ar-surf-3);
+  overflow: hidden;
+  /* جهت RTL: پر شدن از راست به چپ، طبیعی است */
+}
+
+.ar-progbar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--ar-brand-d), var(--ar-brand));
+  transition: inline-size .45s var(--ar-spring);
+}
+
+.ar-progbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--ar-line-2);
+  border-radius: 99px;
+  background: var(--ar-surf-2);
+  color: var(--ar-fg-2);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    transform .3s var(--ar-spring),
+    border-color .16s ease,
+    color .16s ease,
+    background-color .16s ease;
+}
+.ar-progbar-btn svg { flex: 0 0 auto; opacity: .8; }
+.ar-progbar-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--ar-line-3);
+  color: var(--ar-fg);
+  background: var(--ar-surf-3);
+}
+.ar-progbar-btn:active { transform: scale(.96); }
+
+/* ⚠️ پیش‌فرض display:none — مودال نباید تا وقتی باز نشده روی صفحه باشد.
+   position:fixed فقط وقتی کامپوننت رندر شده باشد؛ در تیونر .stage
+   والد positioning است و fixed از آن فرار نمی‌کند — پس absolute هم می‌دهیم. */
+.ar-qtable-wrap {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(0, 0, 0, .62);
+  backdrop-filter: blur(3px);
+  animation: ar-fade .18s ease both;
+  padding: 0;
+  /* مودال از پایین می‌آید — sheet موبایلی */
+  align-items: end;
+  justify-items: center;
+}
+.ar-qtable-wrap.is-open {
+  display: grid;
+}
+
+@keyframes ar-fade { from { opacity: 0; } }
+@keyframes ar-slide-up {
+  from { transform: translateY(14px); opacity: 0; }
+}
+
+.ar-qtable {
+  width: 100%;
+  max-width: 470px;
+  /* شبکهٔ مربعی جای لیست را گرفت → مودال کوتاه‌تر هم می‌تواند باشد.
+     ~۳۸۰px به‌جای ۸۲vh. */
+  max-height: min(72vh, 480px);
+  display: flex;
+  flex-direction: column;
+  background: var(--ar-surf-1);
+  border: 1px solid var(--ar-line-2);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  animation: ar-slide-up .26s var(--ar-spring) both;
+  overflow: hidden;
+}
+
+.ar-qtable-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px 16px 12px;
+  border-bottom: 1px solid var(--ar-line);
+  flex: 0 0 auto;
+}
+
+.ar-qtable-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ar-fg);
+}
+
+.ar-qtable-sub {
+  margin: 3px 0 0;
+  font-size: 11px;
+  color: var(--ar-fg-3);
+  font-weight: 600;
+}
+.ar-qtable-sub b { font-weight: 800; }
+.ar-qtable-sub b.is-ok { color: var(--ar-brand); }
+.ar-qtable-sub b.is-no { color: var(--ar-bad); }
+
+.ar-qtable-x {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--ar-line-2);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ar-fg-3);
+  cursor: pointer;
+  transition: transform .25s var(--ar-spring), border-color .16s ease, color .16s ease;
+}
+.ar-qtable-x:hover { border-color: var(--ar-line-3); color: var(--ar-fg); transform: rotate(90deg); }
+
+/* ═══ شبکهٔ مربعی — تصمیم مالک ۲۰۲۶-۱۲-۰۹ ═══
+   «به صورت جدولی باشه و بلوک‌های مربعی تا فضا کمتری اشغال بکنه»
+   ۶ ستون روی موبایل → ۱۰۰ سؤال در ~۱۷ ردیف.
+   سلول ← ۴۰px ارتفاع مؤثر، بدون پدینگ اضافه. */
+/* ═══ شبکهٔ مربعی — بازبینی ۲۰۲۶-۱۲-۰۹ ═══
+   خواستهٔ مالک: «پس‌زمینه شفاف است و چند عدد خوانا نیست؛
+                    می‌خواهم خوانایی بیشتر شود و بلوک‌ها مربعی باشند»
+   ─────────────────────────────────────────────────
+   قبلاً: ۸ ستون · gap 5px · سلول ~۴۷px · عدد ۱۱px · رنگ --ar-fg-3 (کنتراست 4.1:1)
+   الان:  ۶ ستون · gap 8px  · سلول ~۵۸px · عدد ۱۳px ۸۰۰ · رنگ --ar-fg (کنتراست 14.9:1)
+          + پس‌زمینهٔ عینی روی هر سلول (نه شفاف)
+   ─────────────────────────────────────────────────
+   ۶ ستون روی ۴۴۰px → ۱۰۰ سؤال در ۱۷ ردیف. اسکرول می‌شود،
+   ولی هر مربع ۲۴٪ بزرگ‌تر و انگشت‌پذیرتر است (هدف لمسی ≥۴۴px ✓). */
+.ar-qgrid {
+  display: grid;
+  /* minmax(44px, 1fr): هیچ ستونی زیر ۴۴px نمی‌رود → هدف لمسی تضمینی.
+     اگر عرض کم آمد، اسکرول افقی — بهتر از سلول غیرقابل‌کلیک. */
+  grid-template-columns: repeat(6, minmax(44px, 1fr));
+  gap: 8px;
+  padding: 14px 14px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: min(58vh, 430px);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, .2) transparent;
+  flex: 1;
+  min-height: 0;
+  /* پس‌زمینهٔ عینی شبکه — عدد روی شفافیت گم نشود */
+  background: var(--ar-bg);
+}
+
+.ar-qgrid::-webkit-scrollbar { width: 5px; }
+.ar-qgrid::-webkit-scrollbar-track { background: transparent; }
+.ar-qgrid::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, .16);
+  border-radius: 99px;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+
+/* یک سلول — مربع کامل */
+.ar-qcell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  /* ⚠️ min-height اینجا ممنوع! روی grid item با aspect-ratio، ارتفاع ردیف
+     از content سایز می‌شود ولی خود سلول از aspect-ratio بزرگ‌تر می‌گردد
+     → همپوشانی ۱۸px هر ردیف. این باگ در بازبینی ۲۰۲۶-۱۲-۰۹ دیده شد.
+     ارتفاع لمسی از خودِ عرض ستون می‌آید (۶ ستون روی ۴۴۰px = ۶۲px ≥ ۴۴px). */
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--ar-line-3);
+  border-radius: 9px;
+  /* عینی، نه شفاف — خوانایی */
+  background: var(--ar-surf-2);
+  color: var(--ar-fg);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  position: relative;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform .3s var(--ar-spring),
+    border-color .16s ease,
+    color .16s ease,
+    background-color .16s ease;
+}
+.ar-qcell:hover {
+  transform: translateY(-2px);
+  border-color: var(--ar-line-3);
+  color: var(--ar-fg-2);
+  background: var(--ar-surf-2);
+}
+.ar-qcell:active { transform: scale(.94); }
+
+/* ─── حالت‌ها ─── */
+.ar-qcell.is-done {
+  border-color: var(--ar-line-3);
+  color: var(--ar-fg-2);
+  background: var(--ar-surf-3);
+}
+
+.ar-qcell.is-ok {
+  border-color: var(--ar-line-brand);
+  background: rgba(255, 113, 77, .22);
+  color: var(--ar-brand-l);
+}
+
+.ar-qcell.is-no {
+  border-color: rgba(240, 122, 114, .55);
+  background: rgba(240, 122, 114, .22);
+  color: #FF9D96;
+}
+
+.ar-qcell.is-cur {
+  border-color: var(--ar-brand);
+  background: var(--ar-brand);
+  color: #1b0f0a;
+  box-shadow: 0 0 0 3px rgba(255, 113, 77, .18);
+  font-weight: 800;
+}
+
+/* نشان‌شده — نقطهٔ ریز، همان زبان بصری نقشه */
+.ar-qcell.is-bm::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: var(--ar-brand-l);
+  box-shadow: 0 0 0 1.5px var(--ar-surf-1);
+}
+.ar-qcell.is-cur.is-bm::after {
+  background: #1b0f0a;
+  box-shadow: 0 0 0 1.5px var(--ar-brand);
+}
+
+/* ─── راهنمای رنگ‌ها — یک خط زیر شبکه ─── */
+.ar-qtable-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px calc(11px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--ar-line);
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ar-fg-3);
+}
+.ar-qleg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ar-qleg::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  border: 1px solid var(--ar-line-2);
+  background: transparent;
+}
+.ar-qleg.is-ok::before { border-color: var(--ar-line-brand); background: var(--ar-brand-soft); }
+.ar-qleg.is-no::before { border-color: rgba(240, 122, 114, .42); background: var(--ar-bad-soft); }
+.ar-qleg.is-cur::before { border-color: var(--ar-brand); background: var(--ar-brand); }
+.ar-qleg.is-idle::before { border-color: var(--ar-line-2); background: transparent; }
+
+/* ─── روشن در موبایل ─── */
+@container arw (max-width: 720px) {
+  /* نقشهٔ همیشه‌باز پنل حذف — تصمیم مالک */
+  .ar-shell .ar-mapsec { display: none; }
+
+  .ar-progbar { display: flex; }
+
+  .ar-qtable-wrap.is-open { display: grid; }
+
+  /* هدر پنل بدون نقشه — گردی کامل */
+  .ar-shell .ar-phead {
+    border-radius: var(--ar-r) var(--ar-r) 0 0;
+    border-bottom: 0;
+  }
+  .ar-shell .ar-pbody {
+    border-radius: 0 0 var(--ar-r) var(--ar-r);
+  }
+}

@@ -1,0 +1,92 @@
+/**
+ * exam-resume.ts — ذخیره و بازیابی «خروج موقت» آزمون
+ * تصمیم مالک ۲۰۲۶-۱۲-۱۰: گزینهٔ «ب» — تایمر در حین خروج می‌ایستد.
+ *
+ * چرا localStorage و نه API؟
+ *   چون `/api/exam/resume` وجودش معلوم نیست. اگر بنویسیم و نباشد،
+ *   دوباره همان باگ دروغ (`toast.success` بدون ذخیره) تکرار می‌شود.
+ *   localStorage همیشه هست، آفلاین هم کار می‌کند، و «خروج موقت»
+ *   در همین مرورگر انجام می‌شود — پس همین کافی است.
+ *
+ * اگر بعداً API سروری خواستیم، کافی است این فایل را عوض کنیم.
+ * بقیهٔ کد به این جزئیات کاری ندارد.
+ */
+
+const KEY = 'vakilay-exam-resume-v1';
+
+export interface ResumeSnapshot {
+  /** شناسهٔ آزمون در سرور؛ تا پاسخ‌ها به آزمون درست وصل شوند */
+  attemptId: string;
+  title: string;
+  mode: string;
+  /** شناسهٔ سؤال‌هایی که پاسخ داده شده: qid → ایندکس گزینه */
+  answers: Record<string, number>;
+  /** سؤال‌هایی که «نشان» خورده‌اند */
+  flagged: string[];
+  /** کدام سؤال باز بود */
+  currentIndex: number;
+  /**
+   * ═══ قلب گزینهٔ «ب» ═══
+   * ثانیه‌هایی که تا لحظهٔ خروج مصرف شده بود.
+   * با این عدد، وقتی کاربر برمی‌گردد تایمر از همان‌جا ادامه می‌دهد،
+   * نه از صفر و نه با احتساب زمان غیبت.
+   */
+  elapsedSec: number;
+  durationMin: number;
+  negativeScoreRatio: number;
+  correctScore: number;
+  savedAt: number;
+}
+
+/* ── نوشتن ── */
+export function saveResume(snap: ResumeSnapshot): boolean {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(snap));
+    return true;
+  } catch {
+    /* حالت خصوصی مرورگر یا پر بودن فضا */
+    return false;
+  }
+}
+
+/* ── خواندن ── */
+export function loadResume(): ResumeSnapshot | null {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw) as ResumeSnapshot;
+    /* اعتبارسنجی پایه — دادهٔ فاسد را دور بریز */
+    if (!s || typeof s.attemptId !== 'string' || !Array.isArray(s.flagged)) return null;
+    if (typeof s.elapsedSec !== 'number' || typeof s.durationMin !== 'number') return null;
+    /* ═══ محافظ دادهٔ فاسد ═══
+       اگر elapsedSec منفی یا بزرگ‌تر از کل آزمون باشد، داده دور ریخته می‌شود.
+       (باگ واقعی: خروج دوبار → Date.now()-0 = ۱.۷ تریلیون) */
+    if (!Number.isFinite(s.elapsedSec) || s.elapsedSec < 0) return null;
+    if (s.durationMin <= 0) return null;
+    if (s.elapsedSec > s.durationMin * 60 + 60) return null;
+    if (!s.answers || typeof s.answers !== 'object') return null;
+    return s;
+  } catch {
+    return null;
+  }
+}
+
+/* ── پاک کردن ── */
+export function clearResume(): void {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+/* ── آیا ذخیره‌ای هست؟ (بدون بارگذاری کامل) ── */
+export function hasResume(): boolean {
+  return loadResume() !== null;
+}
+
+/** آیا ذخیره از این آزمون (title) است؟ */
+export function loadResumeFor(title: string): ResumeSnapshot | null {
+  const s = loadResume();
+  return s && s.title === title ? s : null;
+}

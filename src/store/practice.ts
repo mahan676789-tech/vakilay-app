@@ -1,6 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
+import { loadPracticeResumeFor, clearPracticeResume, sanitizeAnswers } from '@/lib/practice-resume';
 
 export interface PracticeQuestion {
   id: string;
@@ -29,10 +30,16 @@ export interface PracticeQuestion {
 
 export type PracticeMode = 'subject' | 'random' | 'mistakes' | 'unlimited' | 'chapter' | 'truefalse' | 'blank' | 'flashcard-session';
 
+interface PracticeAnswer {
+  choice: number;
+  isCorrect: boolean;
+  timeMs: number;
+}
+
 interface PracticeState {
   questions: PracticeQuestion[];
   currentIndex: number;
-  answers: Record<string, { choice: number; isCorrect: boolean; timeMs: number }>;
+  answers: Record<string, PracticeAnswer>;
   bookmarks: Set<string>;
   startTime: number;
   mode: PracticeMode;
@@ -65,7 +72,79 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
   isActive: false,
   sessionResult: null,
 
-  startSession: (questions, mode, label) =>
+  /* ═══════════════════════════════════════════════════════════════════
+     ۲۰۲۶-۱۲-۱۰ — قابلیت «ادامهٔ تمرین»
+     تصمیم مالک: «خودکار ادامه بده» · «تمرین تایمر ندارد» · «همان مبحث»
+
+     چرا قلاب اینجاست؟ چون startSession نقطهٔ مشترک همهٔ راه‌های
+     شروع تمرین است:
+         practice-view.tsx        (۲ جا)
+         analytics-dashboard.tsx  (۱ جا)
+         bookmarks-view.tsx       (۱ جا)
+     اگر در هر فایل جداگانه می‌گذاشتم، ۴ جا می‌شد و ۳ تای آن
+     فراموش می‌شد. یک قلاب در نقطهٔ مشترک = همه پوشش داده می‌شوند.
+
+     تطبیق: label — دقیقاً همان رشته‌ای که modeLabel می‌شود.
+     مثال‌ها:
+       «جا خالی مدنی»            ← همان مبحث
+       «تمرین هدفمند: مدنی»      ← همان مبحث
+       «تمرین تصادفی»            ← کل تمرین تصادفی
+     اگر کاربر همان مبحث را باز کند → خودکار همان جلسه برمی‌گردد.
+     ═══════════════════════════════════════════════════════════════════ */
+  startSession: (questions, mode, label) => {
+    /* ── آیا برای همین مبحث، جلسهٔ نیمه‌تمام هست؟ ── */
+    let restored = null;
+    try {
+      restored = loadPracticeResumeFor(label);
+    } catch {
+      /* localStorage در حالت خصوصی — بی‌صدا نادیده بگیر */
+      restored = null;
+    }
+
+    if (restored) {
+      /* ═══ خودکار ادامه بده — بدون پرسیدن ═══
+         سؤال‌ها از snapshot می‌آیند، نه از درخواست تازه.
+         چرا؟ همان باگ بحرانی آزمون: اگر سؤال‌های تازه بیایند،
+         پاسخ‌های ذخیره‌شده به سؤال‌های اشتباه می‌چسبند. */
+      const snap = restored as {
+        questions: PracticeQuestion[];
+        answers: Record<string, PracticeAnswer>;
+        bookmarks: string[];
+        currentIndex: number;
+        mode?: string;
+      };
+
+      const bookmarksSet = new Set<string>();
+      for (const b of Array.isArray(snap.bookmarks) ? snap.bookmarks : []) {
+        if (typeof b === 'string' && b) bookmarksSet.add(b);
+      }
+
+      const answersSafe = sanitizeAnswers(snap.answers);
+
+      const snapQuestions = Array.isArray(snap.questions) && snap.questions.length > 0
+        ? snap.questions
+        : questions;
+
+      const maxIndex = Math.max(0, snapQuestions.length - 1);
+      const idx = Number.isFinite(snap.currentIndex)
+        ? Math.max(0, Math.min(Math.round(snap.currentIndex), maxIndex))
+        : 0;
+
+      set({
+        questions: snapQuestions,
+        currentIndex: idx,
+        answers: answersSafe,
+        bookmarks: bookmarksSet,
+        startTime: Date.now(),
+        mode: (snap.mode as PracticeMode) || mode,
+        modeLabel: label,
+        isActive: true,
+        sessionResult: null,
+      });
+      return;
+    }
+
+    /* ── شروع عادی ── */
     set({
       questions,
       currentIndex: 0,
@@ -76,7 +155,8 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       modeLabel: label,
       isActive: true,
       sessionResult: null,
-    }),
+    });
+  },
 
   answerQuestion: (questionId, choice, correctChoice) => {
     const isCorrect = choice === correctChoice;
@@ -159,10 +239,17 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
 
   finishSession: () => {
     const state = get();
-    const answered = Object.values(state.answers);
+    /* تایپ صریح لازم است — Object.values روی Record<string, Interface>
+       در نسخه‌های قدیم TS به unknown می‌رسد و isCorrect/timeMs گم می‌شوند. */
+    const answered = Object.values(state.answers) as PracticeAnswer[];
     const correct = answered.filter(a => a.isCorrect).length;
     const totalTimeMs = answered.reduce((sum, a) => sum + a.timeMs, 0);
     const xp = correct * 10 + (correct === state.questions.length ? 20 : 0);
+
+    /* ═══ ۲۰۲۶-۱۲-۱۰ — جلسهٔ تمام‌شده نباید ادامه پیشنهاد بدهد ═══
+       همان باگ آزمون: اگر ذخیره پاک نشود، جلسهٔ مرده دوباره
+       برمی‌گردد. حالا همان لحظه پاک می‌شود. */
+    try { clearPracticeResume(); } catch { /* ignore */ }
 
     set({
       sessionResult: {
@@ -186,3 +273,5 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       sessionResult: null,
     }),
 }));
+
+export type { PracticeAnswer };
