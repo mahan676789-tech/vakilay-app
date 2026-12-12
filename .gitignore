@@ -111,3 +111,13 @@ db/*.db-shm
 node_modules/
 .next/
 test-push.db
+
+# --- Vakilay: junk patterns, added 2026-12-11 ---
+*.bak-before-*
+*.bak-1.9
+VAKILAY-EXAM-*-report.txt
+VAKILAY-RUN-*.txt
+step-1.*-pack*.zip
+step-1.*//
+/commit
+/restore
