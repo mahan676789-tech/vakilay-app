@@ -4,23 +4,22 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePracticeStore } from '@/store/practice';
 import { useNav } from '@/store/nav';
-import { Card, CardContent } from '@/components/ui/card';
+
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+
 import { Progress } from '@/components/ui/progress';
 import { Confetti } from './confetti';
 import SpringCheck from '@/components/react-bits/SpringCheck';
-import { SpringCheckMark } from '@/components/react-bits/SpringCheckMark';
-import ShinyText from '@/components/react-bits/ShinyText';
-import StarBorder from '@/components/react-bits/StarBorder';
 import CountUp from '@/components/react-bits/CountUp';
-import ClickSpark from '@/components/react-bits/ClickSpark';
-import {
-  X, Check, ChevronLeft, Bookmark, Flag, Clock, Zap,
-  Target, Award, RotateCcw, AlertCircle, BookText, CheckCircle2, XCircle,
-} from 'lucide-react';
-import { toFaDigits, getIcon, getColor, DIFFICULTY_LABELS } from '@/lib/icons';
+import { X, Check, Clock, Zap, Target, Award, RotateCcw, AlertCircle, BookText, CheckCircle2, XCircle } from 'lucide-react';
+import { ExamFrame } from './_runner/ExamFrame';
+import type { RunnerQuestion } from './_runner/types';
+import { practiceToRunner } from './_runner/adapters';
+import './_runner/exam2.css';
+import { ReportModal } from './_runner/ReportModal';
+import { toFaDigits, getIcon, getColor } from '@/lib/icons';
 import { toast } from 'sonner';
+import { savePracticeResume, clearPracticeResume } from '@/lib/practice-resume';
 
 /**
  * BlankSentence — جمله با جای خالی برجسته‌شده (حالت جا خالی)
@@ -93,26 +92,60 @@ export function PracticePlayer() {
     questions, currentIndex, answers, bookmarks,
     mode, modeLabel, isActive, sessionResult,
     startSession, answerQuestion, toggleBookmark,
-    nextQuestion, finishSession, reset,
+    nextQuestion, prevQuestion, finishSession, reset,
   } = usePracticeStore();
   const setView = useNav((s) => s.setView);
-  const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportReason, setReportReason] = useState('');
   const [reportDesc, setReportDesc] = useState('');
   const [reporting, setReporting] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
+  // v2.28 (1.15ب): highlight the finish button once every question is answered
+  const allAnswered = questions.length > 0 && Object.keys(answers).length >= questions.length;
 
-  // Auto-finish when all answered
+  /* ═══════════════════════════════════════════════════════════════════
+     ۲۰۲۶-۱۲-۱۰ — ذخیرهٔ خودکار تمرین
+     تصمیم مالک: «خودکار ادامه بده» · «تمرین تایمر ندارد» · «همان مبحث»
+
+     هر تغییری در پاسخ، نشان، یا ایندکس → ذخیره در localStorage.
+     بعد وقتی کاربر همان مبحث را باز می‌کند، startSession در store
+     خودکار همان جلسه را برمی‌گرداند — بدون پرسیدن هیچ سؤالی.
+
+     چرا useEffect و نه دکمه؟ چون «خودکار» یعنی کاربر نباید هیچ
+     کاری بکند. حتی اگر مرورگر کرش کند یا برق برود، جلسه برمی‌گردد.
+
+     چرا وابستگی‌ها این‌ها هستند؟ چون فقط این‌ها تغییر می‌کنند.
+     questions در طول جلسه ثابت است، پس لازم نیست در وابستگی باشد —
+     ولی هست تا اگر جلسهٔ تازه شروع شد، بلافاصله ذخیره شود.
+     ═══════════════════════════════════════════════════════════════════ */
   useEffect(() => {
-    if (isActive && questions.length > 0 && Object.keys(answers).length >= questions.length) {
-      const t = setTimeout(() => {
-        finishSession();
-        setShowSummary(true);
-      }, 1500);
-      return () => clearTimeout(t);
-    }
-  }, [answers, questions, isActive, finishSession]);
+    if (!isActive || questions.length === 0) return;
+    if (!modeLabel) return;
+    const persist = () => {
+      try {
+        savePracticeResume({
+          label: modeLabel,
+          mode: String(mode),
+          questions: questions as any[],
+          answers: answers as any,
+          bookmarks: Array.from(bookmarks),
+          currentIndex,
+          savedAt: Date.now(),
+        });
+      } catch {
+        /* localStorage در حالت خصوصی — بی‌صدا نادیده بگیر */
+      }
+    };
+    persist();
+    const interval = setInterval(persist, 5000);
+    return () => clearInterval(interval);
+  }, [isActive, questions, answers, bookmarks, currentIndex, modeLabel, mode]);
+
+  // v2.28 (step 1.15ب): AUTOMATIC finish removed.
+  // Old behaviour: 1.5 s after the last answer the report card appeared by itself,
+  // so the student never got to read the explanation of the LAST question —
+  // which contradicts the rule "the answer is shown right there".
+  // Now the student presses «مشاهده نتیجه» (the effect below only nudges them).
 
   if (!isActive && !showSummary) return null;
 
@@ -122,7 +155,13 @@ export function PracticePlayer() {
       result={sessionResult}
       modeLabel={modeLabel}
       onRetry={() => { setShowSummary(false); reset(); setView({ name: 'subjects' }); }}
-      onReviewMistakes={() => { setShowSummary(false); reset(); setView({ name: 'subjects' }); }}
+      /* v2.28 (1.15ب): was a dead end - it opened "subjects" instead of the mistakes.
+         Now it opens the real mistakes practice mode.
+         باگ ۲۵: ولی هنوز mode: 'random' بود — یعنی «مرور اشتباه‌ها»
+         سؤال‌های تصادفی می‌آورد، نه اشتباه‌های خود دانش‌آموز.
+         مود 'mistakes' در PracticeMode تعریف شده و در
+         /api/practice/modes هم پیاده شده است. */
+      onReviewMistakes={() => { setShowSummary(false); reset(); setView({ name: 'practice', mode: 'mistakes' }); }}
       onExit={() => { setShowSummary(false); reset(); setView({ name: 'dashboard' }); }}
     />;
   }
@@ -173,290 +212,89 @@ export function PracticePlayer() {
     finally { setReporting(false); }
   };
 
+  /* ─── تبدیل به ExamFrame ─── */
+  const runnerQ: RunnerQuestion = practiceToRunner(q, currentIndex);
+
+  /* همهٔ سؤالات با correctChoice — ExamFrame خودش reveal را کنترل می‌کند */
+  const allRunnerQs: RunnerQuestion[] = questions.map((qq, i) => practiceToRunner(qq, i));
+
+  const answersByIndex: Record<number, number> = {};
+  questions.forEach((qq, i) => {
+    const a = answers[qq.id];
+    if (a && typeof a.choice === 'number') answersByIndex[i] = a.choice;
+  });
+
+  const bookmarkedIdx = new Set<number>();
+  questions.forEach((qq, i) => {
+    const bid = (qq as { realQuestionId?: string }).realQuestionId || qq.id;
+    if (bookmarks.has(bid)) bookmarkedIdx.add(i);
+  });
+
+  const isLastQ = currentIndex === questions.length - 1;
+  const allDone = Object.keys(answers).length >= questions.length;
+
   return (
-    <div data-lenis-prevent className="fixed inset-0 z-[100] bg-background overflow-y-auto">
+    <div className="fixed inset-0 z-[100] bg-background overflow-hidden">
       <Confetti trigger={showSummary ? 1 : 0} count={100} />
 
-      {/* Top bar */}
-      <div className="sticky top-0 z-10 bg-card/90 backdrop-blur-xl border-b border-border">
-        <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-          <button
-            onClick={() => setShowExitConfirm(true)}
-            className="p-2 rounded-lg hover:bg-muted text-muted-foreground shrink-0"
-            aria-label="خروج"
-          >
-            <X className="w-5 h-5" />
-          </button>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-1">
-              <span className="truncate">{modeLabel}</span>
-              <span className="font-bold text-foreground tabular-nums shrink-0">
-                {toFaDigits(currentIndex + 1)} از {toFaDigits(questions.length)}
-              </span>
-            </div>
-            <div className="h-2 bg-muted rounded-full overflow-hidden">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${progress}%` }}
-                transition={{ duration: 0.4 }}
-                className="h-full bg-gradient-to-r from-[var(--gold-dark)] to-[var(--gold)] rounded-full"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Question card */}
-      <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentIndex}
-            initial={{ x: 50, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: -50, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-          >
-            {/* Question header */}
-            <div className="flex items-center justify-between gap-2 mb-4">
-              <div className="flex items-center gap-2 flex-wrap">
-                {q.topic && (
-                  <>
-                    <Badge variant="outline" className="text-[10px] gap-1">
-                      <SubjectIcon className="w-3 h-3" />
-                      {q.topic.subject.title}
-                    </Badge>
-                  </>
-                )}
-                <Badge variant="secondary" className={`text-[10px] ${DIFFICULTY_LABELS[q.difficulty]?.class || ''}`}>
-                  {DIFFICULTY_LABELS[q.difficulty]?.label || q.difficulty}
-                </Badge>
-                {q.year && (
-                  <Badge variant="outline" className="text-[10px]">آزمون {q.year}</Badge>
-                )}
-              </div>
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => toggleBookmark(qid)}
-                  className={`p-1.5 rounded-lg transition-colors ${isBookmarked ? 'text-[var(--gold)]' : 'text-muted-foreground hover:bg-muted'}`}
-                  aria-label="نشان‌کردن"
-                >
-                  <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-current' : ''}`} />
-                </button>
-                <button
-                  onClick={() => setShowReportModal(true)}
-                  className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted hover:text-rose-500 transition-colors"
-                  aria-label="گزارش خطا"
-                >
-                  <Flag className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Question stem — با فرمت‌های درست‌وغلط و جا خالی */}
-            <Card className="glass-card mb-4">
-              <CardContent className="p-5 sm:p-7">
-                {q.format === 'blank' ? (
-                  <p className="text-base sm:text-lg leading-9 font-medium">
-                    <BlankSentence text={(q as { sentence?: string }).sentence || q.stem} />
-                  </p>
-                ) : (
-                  <p className="text-base sm:text-lg leading-8 font-medium">{q.stem}</p>
-                )}
-                {(q as { format?: string }).format === 'truefalse' && (
-                  <div
-                    className="mt-4 rounded-xl p-4"
-                    style={{ background: 'var(--grad-gold-soft)', border: '1px solid var(--border-gold)' }}
-                  >
-                    <p className="text-[10px] font-extrabold mb-1.5" style={{ color: 'var(--gold)' }}>گزاره</p>
-                    <p className="text-sm sm:text-base leading-7 font-bold">{(q as { claim?: string }).claim}</p>
-                  </div>
-                )}
-                {(q as { format?: string }).format === 'blank' && (
-                  <p className="text-[11px] text-muted-foreground mt-3">جای «......» را با گزینه درست پر کن</p>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Choices — v27: جرقهٔ ClickSpark ری‌اکت‌بیتس زیر لمس گزینه‌ها */}
-            <ClickSpark
-              sparkColor={['#e6ddff', '#B7A6F6', '#8f79ec']}
-              sparkSize={12}
-              sparkRadius={22}
-              sparkCount={8}
-              sparkWidth={2}
-              duration={480}
-            >
-            {(q as { format?: string }).format === 'truefalse' ? (
-              <div className="grid grid-cols-2 gap-3">
-                {(['درست', 'غلط'] as const).map((label, idx) => {
-                  const choiceNum = idx + 1;
-                  const isSelected = answered?.choice === choiceNum;
-                  const isCorrect = choiceNum === q.correctChoice;
-                  const showCorrect = answered && isCorrect;
-                  const showWrong = answered && isSelected && !isCorrect;
-                  return (
-                    <button
-                      key={label}
-                      onClick={() => handleAnswer(choiceNum)}
-                      disabled={!!answered}
-                      className={`py-6 rounded-2xl border-2 transition-all flex flex-col items-center justify-center gap-2 active:scale-[0.97] ${
-                        showCorrect
-                          ? 'border-emerald-500 bg-emerald-500/10'
-                          : showWrong
-                            ? 'border-rose-500 bg-rose-500/10'
-                            : isSelected
-                              ? 'border-[var(--gold)] bg-[var(--gold)]/5'
-                              : 'border-border glass-card hover:border-[var(--gold)]/40'
-                      } ${answered ? 'cursor-default' : 'cursor-pointer'}`}
-                    >
-                      {showCorrect ? <SpringCheckMark size={36} color="#10b981" strokeWidth={2.4} />
-                        : showWrong ? <X className="w-8 h-8 text-rose-500" />
-                        : label === 'درست'
-                          ? <CheckCircle2 className="w-8 h-8 text-emerald-500" />
-                          : <XCircle className="w-8 h-8 text-rose-500" />}
-                      <span className="text-base font-extrabold">{label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-            <div className="space-y-2.5">
-              {q.choices.map((choice, idx) => {
-                const isSelected = answered?.choice === idx + 1;
-                const isCorrect = idx + 1 === q.correctChoice;
-                const showCorrect = answered && isCorrect;
-                const showWrong = answered && isSelected && !isCorrect;
-
-                return (
-                  <button
-                    key={idx}
-                    onClick={() => handleAnswer(idx + 1)}
-                    disabled={!!answered}
-                    className={`w-full text-right p-4 rounded-2xl border-2 transition-all flex items-center gap-3 active:scale-[0.98] ${
-                      showCorrect
-                        ? 'border-emerald-500 bg-emerald-500/10'
-                        : showWrong
-                          ? 'border-rose-500 bg-rose-500/10'
-                          : isSelected
-                            ? 'border-[var(--gold)] bg-[var(--gold)]/5'
-                            : 'border-border glass-card hover:border-[var(--gold)]/40'
-                    } ${answered ? 'cursor-default' : 'cursor-pointer'}`}
-                  >
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${
-                      showCorrect ? 'bg-emerald-500 text-white'
-                        : showWrong ? 'bg-rose-500 text-white'
-                        : isSelected ? 'bg-[var(--gold)] text-[var(--navy)]'
-                        : 'bg-muted text-muted-foreground'
-                    }`}>
-                      {showCorrect ? <SpringCheckMark size={18} color="#ffffff" strokeWidth={3} />
-                        : showWrong ? <X className="w-4 h-4" />
-                        : toFaDigits(idx + 1)}
-                    </div>
-                    <span className="flex-1 text-sm sm:text-base leading-7">{choice}</span>
-                  </button>
-                );
-              })}
-            </div>
-            )}
-            </ClickSpark>
-
-            {/* Explanation */}
-            <AnimatePresence>
-              {answered && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  transition={{ duration: 0.3 }}
-                  className="overflow-hidden"
-                >
-                  <Card className="mt-4 glass-card">
-                    <CardContent className="p-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        {answered.isCorrect ? (
-                          <RevealSpringCheck />
-                        ) : (
-                          <>
-                            <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-rose-500/20 text-rose-400">
-                              <AlertCircle className="w-4 h-4" />
-                            </div>
-                            <p className="text-sm font-bold">پاسخ نادرست</p>
-                          </>
-                        )}
-                      </div>
-                      <p className="text-sm leading-7 text-muted-foreground mb-3">{q.explanation}</p>
-                      {/* Legal article chip - clickable to open modal */}
-                      <LegalArticleChip questionId={qid} />
-                    </CardContent>
-                  </Card>
-
-                  {/* Next button */}
-                  {currentIndex < questions.length - 1 ? (
-                    <Button
-                      onClick={nextQuestion}
-                      className="w-full mt-4 h-12 bg-[var(--gold)] hover:bg-[var(--gold-dark)] text-[var(--navy)] font-bold btn-press"
-                    >
-                      {/* v26: درخشش ShinyText ری‌اکت‌بیتس روی CTA اصلی تمرین */}
-                      <ShinyText text="سوال بعدی" color="#0f0f12" shineColor="#e9e4ff" speed={1.6} />
-                      <ChevronLeft className="w-5 h-5 mr-1" />
-                    </Button>
-                  ) : Object.keys(answers).length >= questions.length ? (
-                    /* v26: دکمهٔ مشاهدهٔ نتیجه با StarBorder ری‌اکت‌بیتس (حاشیهٔ ستاره‌ای بنفش) */
-                    <StarBorder
-                      as="button"
-                      onClick={() => { finishSession(); setShowSummary(true); }}
-                      color="#e6ddff"
-                      trailColor="#8f79ec"
-                      backgroundColor="#6D28D9"
-                      textColor="#ffffff"
-                      borderColor="rgba(255,255,255,0.22)"
-                      duration={4}
-                      thickness={1.2}
-                      radius={12}
-                      glow={0.8}
-                      className="w-full mt-4 h-12 rounded-xl text-base font-bold !px-4 btn-press"
-                    >
-                      مشاهده نتیجه
-                      <Award className="w-5 h-5 mr-1" />
-                    </StarBorder>
-                  ) : null}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      {/* Exit confirmation modal */}
-      {showExitConfirm && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="bg-card border border-border rounded-2xl p-5 max-w-sm w-full shadow-2xl"
-          >
-            <AlertCircle className="w-10 h-10 text-amber-400 mx-auto mb-3" />
-            <p className="text-center text-sm font-bold mb-1">از تمرین خارج می‌شوی؟</p>
-            <p className="text-center text-xs text-muted-foreground mb-4">
-              پیشرفت این دست ذخیره نمی‌شود. مطمئنی؟
-            </p>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                className="flex-1"
-                onClick={() => setShowExitConfirm(false)}
-              >
-                ادامه تمرین
-              </Button>
-              <Button
-                className="flex-1 bg-rose-600 hover:bg-rose-700"
-                onClick={() => { reset(); setShowExitConfirm(false); setView({ name: 'dashboard' }); }}
-              >
-                خروج
-              </Button>
-            </div>
-          </motion.div>
-        </div>
-      )}
+      <ExamFrame
+        questions={allRunnerQs}
+        currentIndex={currentIndex}
+        answers={answersByIndex}
+        flagged={bookmarkedIdx}
+        mode="practice"
+        subjectTitle={modeLabel}
+        /* ═══ باگ ۲۶ — تبدیل مبنای شماره‌گذاری ═══
+           ExamFrame ایندکس گزینه را ۰-مبنا می‌فرستد (idx از map).
+           اما PracticeQuestion.correctChoice در دیتابیس ۱-مبناست و
+           answerQuestion با choice === correctChoice مقایسه می‌کند.
+           بدون این +۱، هر پاسخ «غلط» ثبت می‌شد. */
+        onPick={(zeroBased) => { void handleAnswer(zeroBased + 1); }}
+        onPrev={prevQuestion}
+        onNext={() => {
+          if (currentIndex < questions.length - 1) nextQuestion();
+          else if (allDone) { finishSession(); setShowSummary(true); }
+        }}
+        onJump={(i) => {
+          const delta = i - currentIndex;
+          for (let k = 0; k < Math.abs(delta); k++) {
+            if (delta > 0) nextQuestion(); else prevQuestion();
+          }
+        }}
+        onBookmark={() => toggleBookmark(qid)}
+        onReport={() => setShowReportModal(true)}
+        onExitTemp={() => {
+          /* ═══ ۲۰۲۶-۱۲-۱۰ — قبلاً اینجا reset() بود و همه چیز می‌رفت ═══
+             حالا اول ذخیره می‌شود، بعد پاک. اگر ذخیره شکست بخورد،
+             جلسه باز می‌ماند تا کاربر چیزی از دست ندهد.
+             (همان الگویی که در آزمون با V10 جواب داد) */
+          const ok = savePracticeResume({
+            label: modeLabel,
+            mode: String(mode),
+            questions: questions as any[],
+            answers: answers as any,
+            bookmarks: Array.from(bookmarks),
+            currentIndex,
+            savedAt: Date.now(),
+          });
+          if (!ok) {
+            toast.error('ذخیره نشد — تمرین باز ماند');
+            return;
+          }
+          reset();
+          setView({ name: 'dashboard' });
+          toast.success('تمرین ذخیره شد — هر وقت خواستی ادامه بده');
+        }}
+        lastLabel={allDone ? 'مشاهدهٔ نتیجه' : 'بعد'}
+        onFinish={() => {
+          if (allDone) { finishSession(); setShowSummary(true); }
+        }}
+        onExitResult={() => {
+          /* مالک: «دکمهٔ دیدن کارنامه را ندارد» */
+          finishSession();
+          setShowSummary(true);
+        }}
+      />
 
       {/* Report modal */}
       {showReportModal && (
@@ -614,39 +452,4 @@ function SessionSummary({
 }
 
 // Legal Article Chip - shows article reference and opens modal
-function LegalArticleChip({ questionId }: { questionId: string }) {
-  const [articleData, setArticleData] = useState<any>(null);
-  const [showModal, setShowModal] = useState(false);
-
-  // For now, don't show the chip unless we have article data
-  // This will be properly implemented when legalDocId FK is populated
-  if (!articleData) return null;
-
-  return (
-    <>
-      <button
-        onClick={() => setShowModal(true)}
-        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted/50 border border-border hover:border-[var(--gold)]/30 transition-colors"
-      >
-        <BookText className="w-3.5 h-3.5 text-[var(--gold)]" />
-        <span className="text-xs text-muted-foreground">ماده مرتبط</span>
-      </button>
-      {showModal && articleData && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60">
-          <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="bg-card border border-border rounded-2xl p-5 max-w-lg w-full"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-sm font-bold">{articleData.lawTitle}</span>
-              <button onClick={() => setShowModal(false)} className="p-1 rounded-lg hover:bg-muted"><X className="w-4 h-4" /></button>
-            </div>
-            <p className="text-sm leading-7">{articleData.content}</p>
-          </motion.div>
-        </div>
-      )}
-    </>
-  );
-}
 

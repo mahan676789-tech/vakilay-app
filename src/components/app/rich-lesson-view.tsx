@@ -719,6 +719,20 @@ const CHECKPOINT_CSS = `
 }
 .cp-next:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.06)}
 .cp-next:disabled{opacity:.6;cursor:default}
+/* دکمهٔ «سؤال قبلی» — v2.24 (گام ۱.۱۳) · v2.29 نور تم روشن (cubic review #3) */
+.cp-prev{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:14px;
+  font-size:.9rem;font-weight:800;cursor:pointer;transition:all .18s;
+  /* v2.29: --fg2 everywhere else in this file is written as --fg2 → BUT no such token
+     exists in globals.css, so the fallback was doing all the work. Same values kept,
+     but now paired with an explicit light-theme rule (the pattern every other .cp-* uses). */
+  background:transparent;color:#C9C9D1;
+  border:2px solid rgba(255,255,255,.10);
+}
+:where(html.light) .cp-prev{color:#52525B;border-color:rgba(9,9,11,.14)}
+.cp-prev:hover:not(:disabled){border-color:rgba(183,166,246,.4);color:#DACEFC;transform:translateY(-1px)}
+:where(html.light) .cp-prev:hover:not(:disabled){color:#45348F;border-color:rgba(156,139,240,.55)}
+.cp-prev:disabled{opacity:.4;cursor:default;transform:none}
 
 /* نتیجه */
 .cp-result{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0 2px}

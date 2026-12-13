@@ -65,7 +65,16 @@ export default function Home() {
   const view = useNav((s) => s.view);
   const activeQuiz = useQuizStore((s) => s.attemptId);
   const practiceActive = usePracticeStore((s) => s.isActive || !!s.sessionResult);
-  const examActive = useExamStore((s) => s.isActive || !!s.result);
+  /* ═══ ۲۰۲۶-۱۲-۱۰ — رفع باگ «ادامهٔ آزمون کار نمی‌کند» ═══
+     pendingResumeChoice اینجا کم بود. startExam وقتی آزمون نیمه‌تمام
+     پیدا می‌کند، فقط pendingResumeChoice را پر می‌کند و isActive را
+     true نمی‌کند (چون هنوز نمی‌دانیم کاربر «ادامه» را می‌خواهد یا
+     «از اول»). پس این شرط false می‌شد، ExamPlayer رندر نمی‌شد و
+     مودال هرگز روی صفحه نمی‌آمد — مالک کلیک می‌کرد و هیچ اتفاقی
+     نمی‌افتاد. */
+  const examActive = useExamStore(
+    (s) => s.isActive || !!s.result || !!s.pendingResumeChoice
+  );
   const reduceMotion = useReducedMotion();
 
   // Exam player takes priority

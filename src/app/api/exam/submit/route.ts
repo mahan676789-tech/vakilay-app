@@ -89,8 +89,21 @@ export async function POST(req: Request) {
   const finalScore = Math.max(0, positiveScore - negativeScore);
 
   // Calculate duration
+  /* ═══ باگ ۳۱ — مدت واقعیِ فعال بودن، نه ساعت دیواری ═══
+     finishedAt − startedAt شامل زمان «خروج موقت» هم می‌شد.
+     کلاینت شمارندهٔ واقعی را می‌فرستد؛ اگر نبود، به همان روش قبلی
+     برمی‌گردیم. مقدار با سقف دیواری و کف ۱ ثانیه محدود می‌شود
+     تا یک عدد ساختگی نتواند آمار را خراب کند یا از سقف آزمون بگذرد. */
   const finishedAt = new Date();
-  const durationSec = Math.floor((finishedAt.getTime() - attempt.startedAt.getTime()) / 1000);
+  const wallSec = Math.max(1, Math.floor((finishedAt.getTime() - attempt.startedAt.getTime()) / 1000));
+  /* ExamAttempt فیلد durationMin ندارد (مدل طرح آزمون دارد).
+     پس سقف را از خودِ زمان دیواری می‌گیریم و عدد کلاینت را
+     بین ۱ ثانیه و آن سقف نگه می‌داریم — همیشه ≤ زمان دیواری،
+     چون زمان فعال هرگز نمی‌تواند از کل زمان از شروع بیشتر باشد. */
+  const rawClient = Number((body as { durationSec?: unknown })?.durationSec);
+  const durationSec = Number.isFinite(rawClient) && rawClient > 0
+    ? Math.min(Math.floor(rawClient), wallSec)
+    : wallSec;
 
   // Clear old answers and save new ones
   if (attempt.answers.length > 0) {

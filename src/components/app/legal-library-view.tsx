@@ -234,7 +234,6 @@ export function LegalLibraryView() {
                     <p className="text-xs font-medium line-clamp-1">{q.stem}</p>
                     <div className="flex items-center gap-2 mt-1">
                       <Badge variant="outline" className="text-[9px]">{q.topic.subject.title}</Badge>
-                      <span className="text-[9px] text-muted-foreground">{q.difficulty}</span>
                     </div>
                   </button>
                 ))}

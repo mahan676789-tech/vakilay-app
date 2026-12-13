@@ -11,7 +11,7 @@ import {
   Trophy, Zap, Target, Clock, CheckCircle2, XCircle, BookOpen,
   ArrowLeft, RefreshCw, Home, Crown, Sparkles, TrendingUp, Brain,
 } from 'lucide-react';
-import { DIFFICULTY_LABELS, toFaDigits, TIER_LABELS } from '@/lib/icons';
+import { toFaDigits, TIER_LABELS } from '@/lib/icons';
 import { Confetti } from './confetti';
 
 interface QuizResult {
@@ -234,11 +234,6 @@ export function QuizResultView({ attemptId }: { attemptId: string }) {
                     {d.isCorrect ? 'صحیح' : 'نادرست'}
                   </span>
                   <div className="flex items-center gap-2">
-                    {d.difficulty && (
-                      <Badge variant="outline" className={`text-[10px] ${DIFFICULTY_LABELS[d.difficulty]?.class || ''}`}>
-                        {DIFFICULTY_LABELS[d.difficulty]?.label || d.difficulty}
-                      </Badge>
-                    )}
                     <span className="text-muted-foreground">سوال {toFaDigits(d.index + 1)}</span>
                   </div>
                 </div>
