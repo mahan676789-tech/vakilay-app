@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 
 /**
- * وکیلو - Custom 3D Subject Icons
+ * وکیلای - Custom 3D Subject Icons
  * Each icon is a unique SVG with depth, gradients, and subtle animation.
  * All subjects share the same blue+gold color family for brand cohesion.
  */
@@ -17,14 +17,14 @@ interface SubjectIconProps {
 
 const SUBJECT_COLORS = {
   // All subjects use a cohesive blue+gold palette with subtle hue variations
-  'civil-law':        { primary: '#9C8BF0', secondary: '#6C56C9', accent: '#B7A6F6', hue: 255 },
-  'criminal-law':     { primary: '#A78BFA', secondary: '#7C63D8', accent: '#C4B5F9', hue: 250 },
-  'civil-procedure':  { primary: '#9489F2', secondary: '#6A5AC5', accent: '#B7A6F6', hue: 258 },
-  'criminal-procedure': { primary: '#A395F4', secondary: '#7461CE', accent: '#C4B5F9', hue: 252 },
-  'commercial-law':   { primary: '#9B8EF4', secondary: '#6E58CC', accent: '#B7A6F6', hue: 254 },
-  'constitutional-law': { primary: '#A98BF0', secondary: '#7A55CC', accent: '#C4B5F9', hue: 248 },
-  'international-law': { primary: '#9484EC', secondary: '#6756C4', accent: '#B7A6F6', hue: 256 },
-  'default':          { primary: '#9C8BF0', secondary: '#6C56C9', accent: '#B7A6F6', hue: 255 },
+  'civil-law':        { primary: '#E86747', secondary: '#C14E33', accent: '#E86747', hue: 255 },
+  'criminal-law':     { primary: '#F68656', secondary: '#C14E33', accent: '#F08050', hue: 250 },
+  'civil-procedure':  { primary: '#F68656', secondary: '#C14E33', accent: '#E86747', hue: 258 },
+  'criminal-procedure': { primary: '#F68656', secondary: '#C14E33', accent: '#F08050', hue: 252 },
+  'commercial-law':   { primary: '#F68656', secondary: '#C14E33', accent: '#E86747', hue: 254 },
+  'constitutional-law': { primary: '#F68656', secondary: '#C14E33', accent: '#F08050', hue: 248 },
+  'international-law': { primary: '#F68656', secondary: '#C14E33', accent: '#E86747', hue: 256 },
+  'default':          { primary: '#E86747', secondary: '#C14E33', accent: '#E86747', hue: 255 },
 };
 
 export function SubjectIcon({ subject, size = 48, className = '', animated = true }: SubjectIconProps) {
@@ -51,7 +51,7 @@ export function SubjectIcon({ subject, size = 48, className = '', animated = tru
           </linearGradient>
           <linearGradient id={`${gid}-accent`} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor={colors.accent} />
-            <stop offset="100%" stopColor="#6C56C9" />
+            <stop offset="100%" stopColor="#C14E33" />
           </linearGradient>
           <radialGradient id={`${gid}-glow`} cx="50%" cy="30%" r="50%">
             <stop offset="0%" stopColor={colors.primary} stopOpacity="0.4" />
@@ -250,17 +250,17 @@ export function OwlHeadLogo({ size = 48, mood = 'idle', className = '' }: { size
       <svg viewBox="0 0 100 100" className="w-full h-full" style={{ filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.3))' }}>
         <defs>
           <radialGradient id="owlHead-grad" cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stopColor="#9C8BF0" />
-            <stop offset="60%" stopColor="#9C8BF0" />
-            <stop offset="100%" stopColor="#6C56C9" />
+            <stop offset="0%" stopColor="#E86747" />
+            <stop offset="60%" stopColor="#E86747" />
+            <stop offset="100%" stopColor="#C14E33" />
           </radialGradient>
           <radialGradient id="owlHead-face" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#F4F4F5" />
             <stop offset="100%" stopColor="#D4D4D8" />
           </radialGradient>
           <linearGradient id="owlHead-beak" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#DACEFC" />
-            <stop offset="100%" stopColor="#6C56C9" />
+            <stop offset="0%" stopColor="#F68656" />
+            <stop offset="100%" stopColor="#C14E33" />
           </linearGradient>
         </defs>
 
@@ -275,16 +275,16 @@ export function OwlHeadLogo({ size = 48, mood = 'idle', className = '' }: { size
         <ellipse cx="50" cy="54" rx="30" ry="32" fill="url(#owlHead-face)" opacity="0.95" />
 
         {/* Left eye */}
-        <circle cx="37" cy="46" r="12" fill="#09090B" />
+        <circle cx="37" cy="46" r="12" fill="#141416" />
         <circle cx="37" cy="46" r="9" fill="url(#owlHead-grad)" opacity="0.3" />
-        <circle cx="37" cy="46" r="7" fill="#09090B" />
+        <circle cx="37" cy="46" r="7" fill="#141416" />
         <circle cx="39" cy="44" r="2.5" fill="white" />
         <circle cx="35" cy="48" r="1" fill="white" opacity="0.6" />
 
         {/* Right eye */}
-        <circle cx="63" cy="46" r="12" fill="#09090B" />
+        <circle cx="63" cy="46" r="12" fill="#141416" />
         <circle cx="63" cy="46" r="9" fill="url(#owlHead-grad)" opacity="0.3" />
-        <circle cx="63" cy="46" r="7" fill="#09090B" />
+        <circle cx="63" cy="46" r="7" fill="#141416" />
         <circle cx="65" cy="44" r="2.5" fill="white" />
         <circle cx="61" cy="48" r="1" fill="white" opacity="0.6" />
 

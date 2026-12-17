@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { motion, useReducedMotion } from 'framer-motion';
 
 export type DockSide = 'bottom' | 'top' | 'left' | 'right';
 
@@ -655,6 +656,7 @@ export default function Dock({
   className = '',
   style
 }: DockProps) {
+  const reduceMotion = useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const wakeRef = useRef<(() => void) | null>(null);
@@ -1164,6 +1166,7 @@ export default function Dock({
             type="button"
             className={`${ITEM}${item.className ? ` ${item.className}` : ''}`}
             aria-label={item.label}
+            aria-current={item.active ? 'page' : undefined}
             aria-haspopup={item.menu?.length ? 'menu' : undefined}
             aria-expanded={item.menu?.length ? openIndex === index : undefined}
             data-open={openIndex === index ? '' : undefined}
@@ -1206,7 +1209,10 @@ export default function Dock({
                 </span>
               ) : null}
             </span>
-            {showIndicators && item.active ? <span className={`${DOT} ${DOT_SIDES[side]}`} aria-hidden="true" /> : null}
+            {showIndicators && item.active ? (
+              <motion.span layoutId="mobile-dock-active-dot" initial={false} className={`${DOT} ${DOT_SIDES[side]}`}
+                transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 30, mass: 0.8 }} aria-hidden="true" />
+            ) : null}
             {showLabels && item.label && !menu ? (
               <span className={`${LABEL} ${LABEL_SIDES[side]}`} aria-hidden="true">
                 {item.label}

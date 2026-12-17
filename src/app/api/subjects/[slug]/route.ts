@@ -19,7 +19,7 @@ export async function GET(
       topics: {
         orderBy: { order: 'asc' },
         include: {
-          lesson: { select: { duration: true } },
+          lesson: { select: { duration: true, isUserCreated: true } },
           _count: { select: { questions: true } },
         },
       },
@@ -34,7 +34,7 @@ export async function GET(
   });
   const progressMap = new Map(progress.map((p) => [p.topicId, p]));
 
-  const topics = subject.topics.map((t) => {
+  const topics = subject.topics.filter((t) => t.title !== 'درس‌نامه‌های من' && !t.lesson?.isUserCreated).map((t) => {
     const p = progressMap.get(t.id);
     return {
       id: t.id,

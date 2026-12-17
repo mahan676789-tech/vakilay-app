@@ -22,7 +22,7 @@ export async function GET(req: Request) {
       topics: {
         orderBy: { order: 'asc' },
         include: {
-          lesson: { select: { id: true, content: true, duration: true, legalArticleIds: true } },
+          lesson: { select: { id: true, content: true, duration: true, legalArticleIds: true, isUserCreated: true } },
         },
       },
     },
@@ -41,7 +41,7 @@ export async function GET(req: Request) {
   }
 
   const lessons = subject.topics
-    .filter(t => t.lesson)
+    .filter(t => t.lesson && !t.lesson.isUserCreated)
     .map(t => ({
       topicId: t.id,
       topicTitle: t.title,

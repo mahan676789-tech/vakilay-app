@@ -11,6 +11,8 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const { topicId } = body;
   if (!topicId) return NextResponse.json({ error: 'topicId required' }, { status: 400 });
+  const allowedLesson = await db.lesson.findUnique({ where: { topicId }, select: { isUserCreated: true } });
+  if (!allowedLesson || allowedLesson.isUserCreated) return NextResponse.json({ error: 'lesson not found' }, { status: 404 });
 
   const existing = await db.topicProgress.findUnique({
     where: { userId_topicId: { userId: user.id, topicId } },
@@ -88,6 +90,7 @@ export async function POST(req: Request) {
       where: {
         subjectId: currentTopic.subjectId,
         order: { gt: currentTopic.order },
+        lesson: { is: { isUserCreated: false } },
       },
       orderBy: { order: 'asc' },
       select: { id: true, title: true, lesson: { select: { id: true } } },

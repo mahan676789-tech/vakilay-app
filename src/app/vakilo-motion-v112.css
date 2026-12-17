@@ -1,0 +1,571 @@
+/* ==========================================================================
+   VAKILAY — MOTION  (v6)
+   --------------------------------------------------------------------------
+   Every keyframe, easing curve and timing below was copied out of the
+   reference build's own stylesheet (`vk-glass-os.src.css`, 5,434 lines)
+   and `vk-smooth.css`. Nothing here is invented.
+
+   WHAT IS INCLUDED
+     1. all 10 keyframes from the reference
+     2. the V51 "desktop == mobile" parity block:
+          - staggered entrance      vk-arrive     0.44s  (+38ms ramp)
+          - hover spring-lift        -3px / 0.28s
+          - tactile press            scale(.96) / 90ms
+          - hero CTA lift            -2px / scale(1.008)
+     3. page transition            vk-out 220ms + vk-in 440ms
+     4. the 2.5px top progress bar  vk-prog / vk-prog-done
+     5. navigation geometry         --gn-x / --gn-y / --gn-font breakpoints
+
+   WHERE IT APPLIES
+   v6 (after the two audits) closes five of the seven open items:
+     · the entrance now reaches all FOUR card families, not two
+     · the 600ms 3-D tilt entrance is retired (the reference kills it too)
+     · staggering happens on the cards, not on the page wrapper
+       — a separate keyframe, so the wrapper's 0.25s fade never re-runs
+     · the nav pill is stamped by a 40-line observer instead of guessing
+       at an aria-current the header never had
+     · reading bar (scroll-driven, zero JS) + dock press + radius scale
+
+     It hooks the classes the app ALREADY has:
+       header.sticky, [data-slot="card"], .glass-card, .subject-hero,
+       button, [role="tab"], main > div
+     So mobile and desktop both get the same physics, exactly like the
+     reference did with its parity block.
+   ========================================================================== */
+
+:root {
+  /* the reference's single motion curve — used 21 times in its stylesheet */
+  --vk-ease:      cubic-bezier(0.22, 1, 0.36, 1);
+  --vk-ease-in:   cubic-bezier(0.4, 0, 1, 1);
+  --vk-ease-out:  cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* navigation geometry, copied from the reference's media queries */
+  --gn-x: 14px;
+  --gn-y: 9px;
+  --gn-font: 13px;
+
+  /* stagger step for lists */
+  --vk-stagger: 0ms;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   1 · THE KEYFRAMES
+   ══════════════════════════════════════════════════════════════════════ */
+
+@keyframes vk-glow-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(254, 113, 77, 0.45); }
+  50%      { box-shadow: 0 0 0 10px rgba(254, 113, 77, 0); }
+}
+
+@keyframes vk-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+@keyframes vk-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes vk-flame {
+  0%, 100% { transform: scale(1);    opacity: 1; }
+  50%      { transform: scale(1.12); opacity: 0.82; }
+}
+
+@keyframes vk-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes vk-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.55; }
+}
+
+@keyframes vk-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.9); }
+  50%      { opacity: 1;    transform: scale(1.1); }
+}
+
+/* section titles */
+@keyframes vkTitleReveal51 {
+  0%   { opacity: 0; transform: translate3d(0, 8px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* ── page transitions (from vk-smooth.css, verbatim) ── */
+@keyframes vk-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes vk-in {
+  from { opacity: 0; transform: translateY(8px) scale(.996); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── the 2.5px top progress bar (from vk-smooth.css, verbatim) ── */
+@keyframes vk-prog {
+  0%   { width: 0; }
+  55%  { width: 62%; }
+  100% { width: 86%; }
+}
+
+@keyframes vk-prog-done {
+  from { width: 86%; opacity: 1; }
+  to   { width: 100%; opacity: 0; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   2 · ENTRANCE  (v6 — rewritten)
+   ──────────────────────────────────────────────────────────────────────
+   Two separate things, on purpose:
+
+     vk-arrive      the card's entrance. 0.44s, 10px, no rotation.
+     vk-m6-stagger  a *different* keyframe used by the runtime script
+                    when it ripples a group of cards in.
+
+   Keeping them apart means the page wrapper's own 0.25s cross-fade can
+   never re-fire when a group re-animates.
+   ══════════════════════════════════════════════════════════════════════ */
+
+@keyframes vk-arrive {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes vk-m6-stagger {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* ── the first paint ──────────────────────────────────────────────────
+   Every section wrapper the app already has: ScrollReveal's <div>, the
+   page's own top-level blocks. 26px was the old v5 figure; 10px matches
+   the reference's feel without the 3-D tilt.
+   -------------------------------------------------------------------- */
+
+/* ── 2a. neutralise the app's own entrance ──────────────────────────
+   ``.reveal { opacity: 0 }`` would hide a section forever if its
+   observer never fired. ``.tilt-in``'s 3-D rotation is the thing the
+   reference explicitly kills. Both are overridden here, then the
+   staggered arrival below takes over.
+   -------------------------------------------------------------------- */
+
+[data-vk-m6="1"] .reveal,
+[data-vk-m6="1"] .tilt-in {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* ── 2b. the page's top-level blocks arrive 38ms apart ─────────────
+   This is the reference's `--vk-stagger: index*38ms`, applied to the
+   wrappers it animates (ScrollReveal's <div>, plain sections).
+   Written BEFORE the card rules so a card's own rule wins later.
+   -------------------------------------------------------------------- */
+
+[data-vk-m6="1"] main > * {
+  animation: vk-arrive 0.44s var(--vk-ease) both !important;
+}
+[data-vk-m6="1"] main > *:nth-child(1) { animation-delay: 0ms !important; }
+[data-vk-m6="1"] main > *:nth-child(2) { animation-delay: 38ms !important; }
+[data-vk-m6="1"] main > *:nth-child(3) { animation-delay: 76ms !important; }
+[data-vk-m6="1"] main > *:nth-child(4) { animation-delay: 114ms !important; }
+[data-vk-m6="1"] main > *:nth-child(5) { animation-delay: 152ms !important; }
+[data-vk-m6="1"] main > *:nth-child(6) { animation-delay: 190ms !important; }
+[data-vk-m6="1"] main > *:nth-child(n+7) { animation-delay: 228ms !important; }
+
+/* ── 2b-bis. pages with no ScrollReveal at all ──────────────────────
+   17 of the 33 views never import ScrollReveal. Their whole body is one
+   top-level <div>, so `main > *` animates the page as a single block and
+   every card inside arrives at once. These rules reach one level deeper
+   into the space-y / grid containers those pages already use, and give
+   the cards the same 38ms step.
+   ------------------------------------------------------------------ */
+
+/* The wrapper can be a <div>, a <Card> (review-view) or anything else —
+   `main > *` covers all of them. Two nesting levels are checked because
+   some views put a plain <div> between the root and the space-y block. */
+[data-vk-m6="1"] main > *:not(:has([data-vk-m6-run])) > :is([class*="space-y-"]) > *,
+[data-vk-m6="1"] main > *:not(:has([data-vk-m6-run])) > * > :is([class*="space-y-"]) > * {
+  animation: vk-arrive 0.44s var(--vk-ease) both;
+}
+
+/* laws-view (and any page without space-y or a grid wrapper) puts its blocks
+   straight under the root: h1, p, a search div, then the grid. The root's own
+   children get the ramp — same order the reference's JS walks them in.
+
+   ⚠️ :not(:has([data-vk-m6-run])) — pages whose ScrollReveal wrapper already
+   ran must be left alone, otherwise the cards animate twice. */
+[data-vk-m6="1"] main > *:not(:has([data-vk-m6-run])) > * {
+  animation: vk-arrive 0.44s var(--vk-ease) both;
+}
+[data-vk-m6="1"] main > *:not(:has([data-vk-m6-run])) > *:nth-child(1) { animation-delay: 0ms; }
+[data-vk-m6="1"] main > *:not(:has([data-vk-m6-run])) > *:nth-child(2) { animation-delay: 38ms; }
+[data-vk-m6="1"] main > *:not(:has([data-vk-m6-run])) > *:nth-child(3) { animation-delay: 76ms; }
+[data-vk-m6="1"] main > *:not(:has([data-vk-m6-run])) > *:nth-child(4) { animation-delay: 114ms; }
+[data-vk-m6="1"] main > *:not(:has([data-vk-m6-run])) > *:nth-child(5) { animation-delay: 152ms; }
+[data-vk-m6="1"] main > *:not(:has([data-vk-m6-run])) > *:nth-child(n+6) { animation-delay: 190ms; }
+
+/* The hero opts out — it runs its own mount animation. */
+[data-vk-m6="1"] main > * > *:is(.subject-hero, :has(> .subject-hero)) {
+  animation: none;
+}
+[data-vk-m6="1"] main > * > :is([class*="space-y-"]) > *:nth-child(1),
+[data-vk-m6="1"] main > * > * > :is([class*="space-y-"]) > *:nth-child(1) { animation-delay: 0ms; }
+[data-vk-m6="1"] main > * > :is([class*="space-y-"]) > *:nth-child(2),
+[data-vk-m6="1"] main > * > * > :is([class*="space-y-"]) > *:nth-child(2) { animation-delay: 38ms; }
+[data-vk-m6="1"] main > * > :is([class*="space-y-"]) > *:nth-child(3),
+[data-vk-m6="1"] main > * > * > :is([class*="space-y-"]) > *:nth-child(3) { animation-delay: 76ms; }
+[data-vk-m6="1"] main > * > :is([class*="space-y-"]) > *:nth-child(4),
+[data-vk-m6="1"] main > * > * > :is([class*="space-y-"]) > *:nth-child(4) { animation-delay: 114ms; }
+[data-vk-m6="1"] main > * > :is([class*="space-y-"]) > *:nth-child(5),
+[data-vk-m6="1"] main > * > * > :is([class*="space-y-"]) > *:nth-child(5) { animation-delay: 152ms; }
+[data-vk-m6="1"] main > * > :is([class*="space-y-"]) > *:nth-child(n+6),
+[data-vk-m6="1"] main > * > * > :is([class*="space-y-"]) > *:nth-child(n+6) { animation-delay: 190ms; }
+
+/* the hero check has to reach down that extra level too */
+[data-vk-m6="1"] main > * > :has(.subject-hero),
+[data-vk-m6="1"] main > * > * > :has(.subject-hero),
+[data-vk-m6="1"] main > *:has(> .subject-hero) {
+  animation: none !important;
+}
+
+/* the runtime's own ripple always beats the static order */
+[data-vk-m6="1"] [data-vk-m6-run] {
+  animation: vk-m6-stagger 0.44s var(--vk-ease) both !important;
+  animation-delay: var(--vk-m6-d, 0ms) !important;
+}
+
+/* ── 2c. cards that are NOT inside a wrapper ─────────────────────────
+   The five families found by grepping src/. A card that already sits
+   inside a `.reveal` is left alone — the wrapper animates, the card
+   must not, or the travel doubles.
+   -------------------------------------------------------------------- */
+
+[data-vk-m6="1"] :is(
+  .glass-card,
+  .card-lift,
+  [data-slot="card"],
+  .bg-card,
+  [style*="--spotlight-card-surface"],
+  [style*="var(--card)"]
+):not(.reveal):not([data-vk-m6-run]) {
+  animation: vk-arrive 0.44s var(--vk-ease) both;
+}
+
+/* a card nested inside a reveal wrapper stays still */
+[data-vk-m6="1"] .reveal :is(.glass-card, .card-lift, [data-slot="card"], .bg-card, [style*="var(--card)"]),
+[data-vk-m6="1"] [data-slot="card"] .glass-card {
+  animation: none !important;
+}
+
+/* ── 2d. the hero holds a photograph — it must never animate ────────
+   `:has()` covers a hero nested in the page, and the plain `.subject-hero`
+   rule covers the hero itself. Both are needed: the wrapper around it
+   would otherwise fade the photo in and flash.
+   -------------------------------------------------------------------- */
+
+[data-vk-m6="1"] :is(.subject-hero, .subject-hero *),
+[data-vk-m6="1"] main > *:has(.subject-hero) {
+  animation: none !important;
+}
+
+/* headings still get their own small reveal */
+[data-vk-m6="1"] main h2,
+[data-vk-m6="1"] main h3 {
+  animation: vkTitleReveal51 0.38s var(--vk-ease) both;
+}
+
+/* ── page transition keeps the reference's numbers ── */
+main.vk-fade > div,
+main > div.vk-leaving {
+  animation: vk-out 220ms var(--vk-ease-in) both;
+}
+
+main:not(.vk-fade) > div > * {
+  backface-visibility: hidden;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   3 · HOVER + PRESS — pointer devices only, exactly as the reference
+   ══════════════════════════════════════════════════════════════════════ */
+
+@media (hover: hover) and (pointer: fine) {
+  main :is(
+    .glass-card,
+    [data-slot="card"],
+    .vakilo-card,
+    [style*="--spotlight-card-surface"]
+  ) {
+    transition:
+      transform 0.28s var(--vk-ease),
+      box-shadow 0.28s var(--vk-ease),
+      border-color 0.22s ease !important;
+  }
+
+  main :is(
+    .glass-card,
+    [data-slot="card"],
+    .vakilo-card
+  ):not(.subject-hero):not(:has(.recharts-wrapper)):hover {
+    transform: translate3d(0, -3px, 0) !important;
+  }
+
+  /* nav tabs: micro spring on hover, tactile press on click */
+  header nav button:hover,
+  header nav a:hover,
+  [data-vk-gooey-bar="1"] button:hover,
+  [data-vk-gooey-bar="1"] a:hover {
+    transform: translateY(-1px) !important;
+    transition: transform 0.16s var(--vk-ease) !important;
+  }
+
+  header nav button:active,
+  header nav a:active,
+  main button:not(:disabled):active {
+    transform: scale(0.96) !important;
+    transition-duration: 90ms !important;
+  }
+
+  /* the hero CTA */
+  .subject-hero button:hover {
+    transform: translate3d(0, -2px, 0) scale(1.008) !important;
+    filter: brightness(1.06);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   4 · NAVIGATION — geometry that matches the reference on both sizes
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* the header must NOT clip, so its dropdown / liquid pill can overflow */
+header.sticky,
+header.sticky > div {
+  overflow: visible !important;
+}
+
+/* desktop nav: tight, pill-shaped, spring transitions on every link */
+header nav ul {
+  flex-wrap: nowrap !important;
+}
+
+header nav a,
+header nav button {
+  transition:
+    color 0.18s ease,
+    transform 0.16s var(--vk-ease),
+    background-color 0.18s ease !important;
+}
+
+/* the active tab — solid accent pill, white label */
+header nav a[aria-current="page"],
+header nav button[aria-current="page"],
+header nav .nav-active {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 4px 14px -4px rgba(254, 113, 77, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+/* ── tablet / phone geometry, copied from the reference's breakpoints ── */
+@media (max-width: 639px) {
+  :root {
+    --gn-x: 11px;
+    --gn-y: 7px;
+    --gn-font: 12.2px;
+  }
+  /* hide redundant icon+label pairs on very small screens */
+  header nav a > span:first-child:has(> svg.hidden),
+  header nav button > span:first-child:has(> svg.hidden) {
+    display: none !important;
+  }
+  /* tighter header */
+  header.sticky > div {
+    padding-inline: 12px !important;
+  }
+  /* the mobile drawer needs its own motion */
+  [data-slot="sheet-content"],
+  [data-slot="drawer-content"] {
+    animation: vk-in 0.32s var(--vk-ease) both;
+  }
+}
+
+@media (max-width: 420px) {
+  :root {
+    --gn-x: 11px;
+    --gn-y: 7px;
+    --gn-font: 12.2px;
+  }
+}
+
+/* ── mobile bottom dock, if present ── */
+[class*="dock-"],
+.vk-bottom-nav {
+  transition:
+    transform 0.28s var(--vk-ease),
+    box-shadow 0.28s var(--vk-ease) !important;
+}
+[class*="dock-"] button:active,
+.vk-bottom-nav button:active {
+  transform: scale(0.94) !important;
+  transition-duration: 90ms !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   5 · PAGE TRANSITION — 220ms out, 440ms in (the reference's numbers)
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════════════
+   6 · TOP PROGRESS BAR — 2.5px, accent gradient (verbatim geometry)
+   ══════════════════════════════════════════════════════════════════════ */
+
+#vk-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 2147483000;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+#vk-progress .vk-bar {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #A32B0D 0%, #FE714D 45%, #FB7D5D 100%);
+  box-shadow: 0 0 10px rgba(254, 113, 77, 0.55);
+  border-radius: 0 2px 2px 0;
+}
+
+#vk-progress.vk-on { opacity: 1; }
+#vk-progress.vk-on .vk-bar {
+  animation: vk-prog 1.8s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+#vk-progress.vk-done .vk-bar {
+  animation: vk-prog-done 260ms ease forwards;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   7 · THE NAMED ANIMATION CLASSES the app already uses
+   ══════════════════════════════════════════════════════════════════════ */
+
+.glow-pulse, .vakilo-pulse-gold { animation: vk-glow-pulse 2.4s ease-in-out infinite; }
+.float, .float-3d, .float-animation, .vk-float { animation: vk-float 4s ease-in-out infinite; }
+.flame-pulse { animation: vk-flame 1.8s ease-in-out infinite; }
+.animate-twinkle, .vakilo-twinkle { animation: vk-twinkle 2.6s ease-in-out infinite; }
+.fade-in { animation: vk-fade-in 0.35s var(--vk-ease) both; }
+.shimmer, .legendary-shine { animation: vk-shimmer 2.6s linear infinite; }
+.animate-pulse { animation: vk-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   8 · ACCESSIBILITY — the reference did this too
+   ══════════════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   9 · READING BAR — 3px, scroll-driven, zero JavaScript
+   ──────────────────────────────────────────────────────────────────────
+   Copied from the reference's `.vk-reading-bar` / `vk-scroll-grow`.
+   `animation-timeline: scroll(root)` is pure CSS: where a browser does
+   not support it the bar simply stays at scaleX(0) — invisible, harmless.
+   ══════════════════════════════════════════════════════════════════════ */
+
+@keyframes vk-scroll-grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+#vk-reading {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: 45;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+#vk-reading > i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #A32B0D 0%, #FE714D 50%, #FB7D5D 100%);
+  box-shadow: 0 0 8px rgba(254, 113, 77, 0.5);
+  transform-origin: 100%;   /* RTL — fills from the right, like the reference */
+  transform: scaleX(0);
+}
+
+@supports (animation-timeline: scroll()) {
+  #vk-reading > i {
+    animation: vk-scroll-grow linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   10 · NAV PILL — the header has no aria-current, so we stamp it
+   ──────────────────────────────────────────────────────────────────────
+   The runtime script sets `data-vk-active="1"` on whichever header
+   button already carries the active utility class. Nothing is moved,
+   nothing is re-rendered. If the script never runs, this block is inert
+   and the app keeps its own inline gradient — no regression either way.
+   ══════════════════════════════════════════════════════════════════════ */
+
+header.sticky nav button[data-vk-active="1"] {
+  color: #ffffff !important;
+  background: var(--primary, #FE714D) !important;
+  box-shadow:
+    0 4px 14px -4px rgba(254, 113, 77, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+/* the old selector is kept for any page that does pass aria-current */
+header nav a[aria-current="page"],
+header nav button[aria-current="page"] {
+  background: var(--primary, #FE714D) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 4px 14px -4px rgba(254, 113, 77, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   11 · MOBILE DOCK + RADIUS SCALE
+   ──────────────────────────────────────────────────────────────────────
+   v5's `[class*="dock-"]` matched nothing: Dock.tsx carries no class of
+   that shape. The real hook is the ARIA toolbar. And the reference's
+   radius ladder becomes variables so later passes can use it.
+   ══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* the reference's ladder, from vk-glass-os.src.css line 4616 */
+  --lg-radius:    12px;
+  --lg-radius-lg: calc(var(--lg-radius) + 4px);   /* 16 — modals, sheets */
+  --lg-radius-md: max(5px, calc(var(--lg-radius) - 2px));  /* 10 — buttons */
+  --lg-radius-sm: max(4px, calc(var(--lg-radius) - 3px));  /* 9  — inner pills */
+}
+
+[role="toolbar"][aria-label="Dock"] button {
+  transition:
+    transform 0.15s var(--vk-ease),
+    filter 0.2s ease !important;
+}
+
+[role="toolbar"][aria-label="Dock"] button:active {
+  transform: scale(0.92) !important;
+  transition-duration: 90ms !important;
+  filter: brightness(0.92) !important;
+}

@@ -129,7 +129,7 @@ export function practiceToRunner(
     id: raw.id,
     index: index + 1,
     stem: modeText || raw.stem,
-    stemContext: modeText ? raw.stem : undefined,
+    stemContext: modeText && raw.stem !== modeText ? raw.stem : undefined,
     choices: raw.choices ?? [],
     correctChoice: raw.correctChoice,
     explanation: raw.explanation,

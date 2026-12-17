@@ -180,9 +180,9 @@ export async function GET() {
     activityMinutesTotal.review;
 
   const timeDistribution = [
-    { type: 'lesson', label: 'درس‌نامه', minutes: Math.round(activityMinutesTotal.lesson / 60), color: '#6C56C9', seconds: activityMinutesTotal.lesson },
-    { type: 'quiz', label: 'تمرین سوال', minutes: Math.round(activityMinutesTotal.quiz / 60), color: '#B7A6F6', seconds: activityMinutesTotal.quiz },
-    { type: 'flashcard', label: 'فلش‌کارت', minutes: Math.round(activityMinutesTotal.flashcard / 60), color: '#DACEFC', seconds: activityMinutesTotal.flashcard },
+    { type: 'lesson', label: 'درس‌نامه', minutes: Math.round(activityMinutesTotal.lesson / 60), color: '#C14E33', seconds: activityMinutesTotal.lesson },
+    { type: 'quiz', label: 'تمرین سوال', minutes: Math.round(activityMinutesTotal.quiz / 60), color: '#E86747', seconds: activityMinutesTotal.quiz },
+    { type: 'flashcard', label: 'فلش‌کارت', minutes: Math.round(activityMinutesTotal.flashcard / 60), color: '#F68656', seconds: activityMinutesTotal.flashcard },
     { type: 'exam', label: 'آزمون', minutes: Math.round(activityMinutesTotal.exam / 60), color: '#A1A1AA', seconds: activityMinutesTotal.exam },
   ].filter((d) => d.seconds > 0);
 

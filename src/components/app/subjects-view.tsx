@@ -13,8 +13,9 @@ import {
   CheckCircle2, Zap, GraduationCap, Landmark, BookText,
   Copy, Check, Bookmark,
 } from 'lucide-react';
-import { getIcon, getColor, toFaDigits } from '@/lib/icons';
+import { getIcon, getSubjectIcon, getColor, toFaDigits } from '@/lib/icons';
 import { VakiloScaleIcon } from './vakilo-scale-icon';
+import { StudyLaws } from './study-laws';
 import { ScrollReveal } from './scroll-reveal';
 import GooeyNav from '@/components/react-bits/GooeyNav';
 import BlurText from '@/components/react-bits/BlurText';
@@ -60,6 +61,7 @@ const TAB_KEYS = Object.keys(TAB_META) as Tab[];
 export function SubjectsView() {
   const setView = useNav((s) => s.setView);
   const [tab, setTab] = useState<Tab>('deep');
+  const [legacyLaws, setLegacyLaws] = useState(false);
   const [subjects, setSubjects] = useState<SubjectItem[]>([]);
   const [loading, setLoading] = useState(true);
   const appTheme = useAppTheme();
@@ -82,7 +84,6 @@ export function SubjectsView() {
             <BookOpen className="w-5 h-5" strokeWidth={2.5} />
           </div>
           <div className="flex-1">
-            <span className="kicker">کتابخانه درسی</span>
             {/* v30 — تیتر با BlurText ری‌اکت‌بیتس (بلور-به-واضح واژه‌به‌واژه، سازگار با اتصال حروف فارسی) */}
             <BlurText
               as="h1"
@@ -92,7 +93,6 @@ export function SubjectsView() {
               distance={30}
               delay={170}
             />
-            <p className="text-xs sm:text-sm text-muted-foreground">{toFaDigits(subjects.length)} درس · درس‌نامه، مرور سریع و قوانین</p>
           </div>
         </header>
       </ScrollReveal>
@@ -108,9 +108,9 @@ export function SubjectsView() {
             })}
             activeIndex={TAB_KEYS.indexOf(tab)}
             onChange={(i) => setTab(TAB_KEYS[i])}
-            color="#6C56C9"
+            color="#C14E33"
             activeTextColor="#ffffff"
-            colors={['#B7A6F6', '#DACEFC', '#9C8BF0']}
+            colors={['#E86747', '#F68656', '#E86747']}
             size="sm"
             frame={false}
             theme={appTheme}
@@ -143,7 +143,7 @@ export function SubjectsView() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
           >
-            <LawsTab />
+            {legacyLaws ? <><button type="button" className="vk-push text-sm text-muted-foreground mb-3" onClick={() => setLegacyLaws(false)}>بازگشت به قوانین درسی</button><LawsTab /></> : <StudyLaws subjects={subjects} loadingSubjects={loading} onLegacy={() => setLegacyLaws(true)} />}
           </motion.div>
         ) : (
           <motion.div
@@ -191,7 +191,7 @@ function DeepStudyTab({ loading, subjects, setView }: {
           ) : (
             <div className="space-y-2">
               {subjects.map((subject, idx) => {
-                const Icon = getIcon(subject.icon);
+                const Icon = getSubjectIcon(subject.icon, subject.slug);
                 const color = getColor(subject.color);
                 return (
                   <motion.div
@@ -201,7 +201,9 @@ function DeepStudyTab({ loading, subjects, setView }: {
                     transition={{ delay: idx * 0.05 }}
                   >
                     <Card
-                      className="glass-card card-lift cursor-pointer hover:border-[var(--gold)]/30 overflow-hidden"
+                      className="glass-card card-lift cursor-pointer overflow-hidden"
+                      role="button" tabIndex={0} aria-label={`ورود به ${subject.title}`}
+                      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setView({ name: 'subject', slug: subject.slug }); } }}
                       onClick={() => setView({ name: 'subject', slug: subject.slug })}
                     >
                       <CardContent className="p-4 relative">
@@ -409,7 +411,7 @@ function LawsTab() {
   const renderSubjectCards = () => (
     <div className="space-y-2">
       {subjects.map((s, idx) => {
-        const Icon = getIcon(s.icon);
+        const Icon = getSubjectIcon(s.icon, s.slug);
         const totalArticles = s.laws.reduce((sum, l) => sum + l.total, 0);
         const hasLaw = s.laws.length > 0;
         return (
@@ -420,7 +422,7 @@ function LawsTab() {
             transition={{ delay: idx * 0.04 }}
           >
             <Card
-              className={`glass-card overflow-hidden ${hasLaw ? 'card-lift cursor-pointer hover:border-[var(--gold)]/30' : 'opacity-55'}`}
+              className={`glass-card overflow-hidden ${hasLaw ? 'card-lift cursor-pointer' : 'opacity-55'}`}
               onClick={hasLaw ? () => openSubject(s) : undefined}
             >
               <CardContent className="p-4">

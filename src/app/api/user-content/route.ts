@@ -16,11 +16,7 @@ export async function GET(req: Request) {
   let items: any[] = [];
 
   if (type === 'lessons') {
-    items = await db.lesson.findMany({
-      where: { isUserCreated: true, createdById: user.id },
-      orderBy: { updatedAt: 'desc' },
-      take: 50,
-    });
+    return NextResponse.json({ error: 'user lessons are unavailable' }, { status: 410 });
   } else if (type === 'questions') {
     items = await db.question.findMany({
       where: { isUserCreated: true, createdById: user.id },
@@ -45,25 +41,9 @@ export async function POST(req: Request) {
 
   const body = await req.json().catch(() => ({}));
   const { action, type, data, id } = body;
+  if (type === 'lessons') return NextResponse.json({ error: 'user lessons are unavailable' }, { status: 410 });
 
   if (action === 'save') {
-    if (type === 'lessons') {
-      if (id) {
-        const updated = await db.lesson.updateMany({ where: { id, createdById: user.id }, data: { title: data.title, content: data.content } });
-        return NextResponse.json({ success: true, id });
-      }
-      // Create - need a topic; find or create a "user lessons" topic
-      let topic = await db.topic.findFirst({ where: { title: 'درس‌نامه‌های من' } });
-      if (!topic) {
-        const firstSubject = await db.subject.findFirst();
-        if (!firstSubject) return NextResponse.json({ error: 'no subject' }, { status: 400 });
-        topic = await db.topic.create({ data: { subjectId: firstSubject.id, title: 'درس‌نامه‌های من', description: 'درس‌نامه‌های شخصی کاربر' } });
-      }
-      const created = await db.lesson.create({
-        data: { topicId: topic.id, title: data.title, content: data.content, isUserCreated: true, createdById: user.id, status: 'draft' } as any,
-      });
-      return NextResponse.json({ success: true, id: created.id });
-    }
     if (type === 'questions') {
       if (id) {
         await db.question.updateMany({ where: { id, createdById: user.id }, data: { stem: data.stem, choice1: data.choice1, choice2: data.choice2, choice3: data.choice3, choice4: data.choice4, correctChoice: data.correctChoice, explanation: data.explanation } });
@@ -94,9 +74,7 @@ export async function POST(req: Request) {
 
   if (action === 'submit') {
     // Mark as pending review
-    if (type === 'lessons') {
-      await db.lesson.updateMany({ where: { id, createdById: user.id }, data: { status: 'submitted' } as any });
-    } else if (type === 'questions') {
+    if (type === 'questions') {
       await db.question.updateMany({ where: { id, createdById: user.id }, data: { status: 'submitted' } as any });
     } else if (type === 'flashcards') {
       await db.flashcard.updateMany({ where: { id, userId: user.id }, data: { status: 'submitted' } as any });
@@ -119,9 +97,8 @@ export async function DELETE(req: Request) {
   const body = await req.json().catch(() => ({}));
   const { id, type } = body;
 
-  if (type === 'lessons') {
-    await db.lesson.deleteMany({ where: { id, createdById: user.id } });
-  } else if (type === 'questions') {
+  if (type === 'lessons') return NextResponse.json({ error: 'user lessons are unavailable' }, { status: 410 });
+  if (type === 'questions') {
     await db.question.deleteMany({ where: { id, createdById: user.id } });
   } else if (type === 'flashcards') {
     await db.flashcard.deleteMany({ where: { id, userId: user.id } });

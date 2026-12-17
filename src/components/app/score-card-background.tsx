@@ -76,7 +76,7 @@ export function ScoreCardBackground({ className = '' }: { className?: string }) 
           <circle cx="-12" cy="6" r="11" opacity="0.9" />
           <circle cx="8" cy="10" r="11" opacity="0.7" />
           <circle cx="-2" cy="-8" r="11" opacity="0.55" />
-          <text x="-12" y="10" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#09090B">س</text>
+          <text x="-12" y="10" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#141416">س</text>
         </g>
 
         {/* ===== Small stars / sparks filler ===== */}

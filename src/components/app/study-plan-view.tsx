@@ -101,7 +101,7 @@ export function StudyPlanView() {
   const week = weekData;
 
   return (
-    <div className="space-y-4">
+    <div className="analysis-matte space-y-4">
 
       {/* Header */}
       <ScrollReveal type="fade">
@@ -113,7 +113,7 @@ export function StudyPlanView() {
             <div>
               <h1 className="text-xl sm:text-2xl font-bold">برنامه امروز</h1>
               <p className="text-xs sm:text-sm text-muted-foreground flex items-center gap-1.5 flex-wrap">
-                <span>مطالعه هوشمند وکیلو</span>
+                <span>مطالعه هوشمند وکیلای</span>
                 {wizardData?.examTarget && EXAM_TYPE_LABELS[wizardData.examTarget] && (
                   <span
                     className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold"
@@ -188,7 +188,7 @@ export function StudyPlanView() {
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-2">
                 <Sparkles className="w-4 h-4 text-[var(--gold)]" />
-                <span className="text-xs font-bold text-[var(--gold)]">پیشنهاد وکیلو</span>
+                <span className="text-xs font-bold text-[var(--gold)]">پیشنهاد وکیلای</span>
               </div>
               <p className="text-sm font-medium mb-3">{today.suggestion.title}</p>
               <Button
@@ -224,21 +224,21 @@ export function StudyPlanView() {
                   /* v27 — SwipeRow ری‌اکت‌بیتس: کشیدن برای تکمیل (سواپ کامل = بنفش) */
                   <SwipeRow
                     key={item.id}
-                    height={78}
+                    height={88}
                     radius={16}
                     direction="left"
                     fullSwipe
                     rowColor="var(--card)"
                     drawerColor="#18181b"
-                    actionColor="#6C56C9"
+                    actionColor="#C14E33"
                     textColor="var(--foreground)"
                     label={item.title || 'کار برنامه'}
                     disabled={item.isCompleted}
                     actions={[{ id: 'complete', label: 'انجام شد', icon: <Check className="w-4 h-4" /> }]}
                     onCommit={() => completeItem(item.id)}
                   >
-                    <Card className={`glass-card w-full h-full ${item.isCompleted ? 'opacity-60' : ''}`}>
-                      <CardContent className="p-3 flex items-center gap-3">
+                    <Card className={`glass-card w-full h-full py-0 gap-0 justify-center ${item.isCompleted ? 'opacity-60' : ''}`}>
+                      <CardContent className="p-3 flex items-center gap-3 min-w-0">
                       <button
                         onClick={() => !item.isCompleted && completeItem(item.id)}
                         disabled={item.isCompleted}

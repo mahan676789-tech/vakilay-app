@@ -626,7 +626,7 @@ const LEAGUE_COLORS: Record<string, { bg: string; text: string; gradient: string
   gold: { bg: 'bg-amber-400/15', text: 'text-amber-300', gradient: 'from-amber-300 to-yellow-600' },
   platinum: { bg: 'bg-cyan-400/15', text: 'text-cyan-300', gradient: 'from-cyan-300 to-teal-500' },
   diamond: { bg: 'bg-sky-400/15', text: 'text-sky-300', gradient: 'from-sky-300 to-blue-500' },
-  champion: { bg: 'bg-fuchsia-400/15', text: 'text-fuchsia-300', gradient: 'from-fuchsia-400 to-purple-600' },
+  champion: { bg: 'bg-fuchsia-400/15', text: 'text-orange-300', gradient: 'from-orange-400 to-orange-600' },
 };
 
 export function getLeagueLabel(tier: string): string {

@@ -125,7 +125,7 @@ export function AnalyticsView() {
     }));
 
   const difficultyData = [
-    { name: 'آسان', value: data.difficultyStats.easy.total, correct: data.difficultyStats.easy.correct, fill: '#B7A6F6' },
+    { name: 'آسان', value: data.difficultyStats.easy.total, correct: data.difficultyStats.easy.correct, fill: '#E86747' },
     { name: 'متوسط', value: data.difficultyStats.medium.total, correct: data.difficultyStats.medium.correct, fill: '#f59e0b' },
     { name: 'دشوار', value: data.difficultyStats.hard.total, correct: data.difficultyStats.hard.correct, fill: '#ef4444' },
   ];
@@ -139,7 +139,6 @@ export function AnalyticsView() {
         </div>
         <div>
           <h1 className="text-2xl font-bold">تحلیل عملکرد</h1>
-          <p className="text-sm text-muted-foreground">بررسی پیشرفت و نقاط ضعف</p>
         </div>
       </header>
 
@@ -195,8 +194,8 @@ export function AnalyticsView() {
             <LineChart data={weeklyXpData} margin={{ top: 5, right: 5, bottom: 5, left: -20 }}>
               <defs>
                 <linearGradient id="xpGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#9C8BF0" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="#9C8BF0" stopOpacity={0} />
+                  <stop offset="0%" stopColor="#E86747" stopOpacity={0.3} />
+                  <stop offset="100%" stopColor="#E86747" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
@@ -213,10 +212,10 @@ export function AnalyticsView() {
               <Line
                 type="monotone"
                 dataKey="امتیاز"
-                stroke="#9C8BF0"
+                stroke="#E86747"
                 strokeWidth={3}
-                dot={{ fill: '#9C8BF0', r: 3 }}
-                activeDot={{ r: 6, fill: '#9C8BF0' }}
+                dot={{ fill: '#E86747', r: 3 }}
+                activeDot={{ r: 6, fill: '#E86747' }}
               />
             </LineChart>
           </ResponsiveContainer>

@@ -48,7 +48,7 @@ export default function AdminDashboardPage() {
   return (
     <AdminPage
       title="داشبورد مدیریت"
-      description="نمای کلی پلتفرم وکیلو"
+      description="نمای کلی پلتفرم وکیلای"
       actions={
         <Link href="/admin/backup" className="admin-btn admin-btn-secondary">
           <Database /> پشتیبان‌گیری

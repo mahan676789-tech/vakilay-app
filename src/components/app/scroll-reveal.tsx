@@ -60,8 +60,8 @@ export function ScrollReveal({
   return (
     <div
       ref={ref}
-      className={cn(TYPE_CLASS[type], delayClass, revealed && 'revealed', 'tilt-in', className)}
-      style={{ ...(delay > 0 ? { animationDelay: `${delay}ms` } : {}), transformStyle: 'preserve-3d' }}
+      className={cn(TYPE_CLASS[type], delayClass, revealed && 'revealed', className)}
+      style={delay > 0 ? { animationDelay: `${delay}ms` } : undefined}
     >
       {children}
     </div>

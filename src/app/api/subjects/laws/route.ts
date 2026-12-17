@@ -25,8 +25,37 @@ const SUBJECT_LAWS: Record<string, string[]> = {
   'usul-fiqh': [],
 };
 
+const STUDY_RANGES: Record<string, number[][]> = {
+  'اهلیت و احوال شخصیه': [[956,975],[1207,1217]], 'اشخاص': [[956,1030]],
+  'حجر': [[1207,1217]], 'قیمومت': [[1218,1256]], 'اموال': [[11,182]],
+  'قواعد عمومی اثر معاملات': [[183,231]], 'سقوط تعهدات': [[264,300]],
+  'عقود و شروط خاص': [[232,246]], 'ادله اثبات دعوا و آثار حقوقی': [[1257,1335]],
+  'الزامات خارج از قرارداد': [[301,337]], 'نکاح و مهریه': [[1034,1119]],
+  'فسخ، طلاق و بذل مدت': [[1120,1157]], 'عقود معین ج۱: بیع، اجاره و قرض': [[338,463],[466,517],[648,652]],
+  'عقود معین ج۲: ودیعه، وکالت و ضمان': [[607,634],[656,683],[684,723]], 'شفعه، وصیت و ارث': [[808,949]],
+};
+
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
+
+  // v167 study-topic links are explicitly curated, not inferred from keywords.
+  if (searchParams.has('studyTopic')) {
+    const id = searchParams.get('studyTopic') || '';
+    if (!/^[\w-]{1,100}$/.test(id)) return NextResponse.json({ error: 'شناسه نامعتبر' }, { status: 400 });
+    const topic = await db.topic.findFirst({ where: { id, subject: { slug: 'civil-law' } }, select: { id: true, title: true } });
+    if (!topic) return NextResponse.json({ error: 'مبحث یافت نشد' }, { status: 404 });
+    const spans = STUDY_RANGES[topic.title];
+    if (!spans) return NextResponse.json({ topic: topic.title, mapped: false, articles: [], total: 0, hasMore: false });
+    const parsed = Number.parseInt(searchParams.get('offset') || '0', 10);
+    const offset = Number.isFinite(parsed) ? Math.max(0, Math.min(10000, parsed)) : 0;
+    const where = { lawSlug: 'civil-code', OR: spans.map(([lo, hi]) => ({ sortOrder: { gte: lo, lte: hi } })) };
+    const [total, articles] = await Promise.all([
+      db.legalDocument.count({ where }),
+      db.legalDocument.findMany({ where, orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }], skip: offset, take: 40,
+        select: { id: true, lawTitle: true, articleNumber: true, title: true, content: true, category: true } }),
+    ]);
+    return NextResponse.json({ topic: topic.title, mapped: true, law: 'قانون مدنی', articles, total, hasMore: offset + articles.length < total });
+  }
 
   // ============ سطح ۱: درس‌ها + قوانین هر درس ============
   if (!searchParams.get('law')) {

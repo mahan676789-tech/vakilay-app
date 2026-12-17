@@ -4,6 +4,8 @@ import {
   Sparkles, Flame, Trophy, Star, Medal, Crown, Compass, Target, CheckCircle2,
   Zap, BookMarked, GraduationCap, Gem, Award, Brain, Clock,
 } from 'lucide-react';
+import { CivilProcedureIcon, CommercialIcon, CriminalIcon, CriminalProcedureIcon, ConstitutionIcon, InternationalIcon, UsulIcon } from '@/components/app/subject-art';
+import { CivilFamilyIcon } from '@/components/app/requested-icons';
 import { VakiloScaleIcon } from '@/components/app/vakilo-scale-icon';
 
 /** نوع مشترک آیکون‌ها — هم‌سطح API لوسیید (className/size/strokeWidth) */
@@ -47,6 +49,12 @@ export function getIcon(name?: string | null): VakiloIcon {
   return ICON_MAP[name] || Sparkles;
 }
 
+/** Preserve all existing icon mappings; only civil law gets the requested icon. */
+export function getSubjectIcon(name?: string | null, slug?: string | null): VakiloIcon {
+  const icons: Record<string, VakiloIcon> = { 'civil-law': CivilFamilyIcon, 'civil-procedure': CivilProcedureIcon, 'commercial-law': CommercialIcon, 'criminal-law': CriminalIcon, 'criminal-procedure': CriminalProcedureIcon, 'constitutional-law': ConstitutionIcon, 'private-international-law': InternationalIcon, 'usul-fiqh': UsulIcon };
+  return (slug && icons[slug]) || getIcon(name);
+}
+
 /* ============================================================
    Single-accent discipline (v2 — الگوی Claude):
    طلایی تنها رنگ برند است؛ تنوع درسی فقط با سه تُنِ هم‌خانواده:
@@ -63,12 +71,12 @@ const BRAND_GOLD = {
 };
 
 const BRAND_BRONZE = {
-  bg: 'bg-[#6C56C9]',
-  bgLight: 'bg-[#6C56C9]/15 dark:bg-[#6C56C9]/25',
-  text: 'text-[#45348F] dark:text-[#B7A6F6]',
-  border: 'border-[#6C56C9]/30',
-  gradient: 'from-[#B7A6F6] to-[#45348F]',
-  ring: 'ring-[#6C56C9]/30',
+  bg: 'bg-[#C14E33]',
+  bgLight: 'bg-[#C14E33]/15 dark:bg-[#C14E33]/25',
+  text: 'text-[#C14E33] dark:text-[#E86747]',
+  border: 'border-[#C14E33]/30',
+  gradient: 'from-[#E86747] to-[#C14E33]',
+  ring: 'ring-[#C14E33]/30',
 };
 
 const BRAND_STEEL = {

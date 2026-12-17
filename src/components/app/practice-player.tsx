@@ -161,7 +161,26 @@ export function PracticePlayer() {
          سؤال‌های تصادفی می‌آورد، نه اشتباه‌های خود دانش‌آموز.
          مود 'mistakes' در PracticeMode تعریف شده و در
          /api/practice/modes هم پیاده شده است. */
-      onReviewMistakes={() => { setShowSummary(false); reset(); setView({ name: 'practice', mode: 'mistakes' }); }}
+      /* S34: ویو «practice» دیگر mode نمی‌پذیرد (حذف تمرین نامحدود/تصادفی)،
+         ولی «مرور اشتباهات» باید سؤال‌های اشتباه را بیاورد نه صفحهٔ تمرین.
+         راه‌حل: مستقیم همان API را می‌خوانیم و جلسه را از نو می‌زنیم. */
+      onReviewMistakes={async () => {
+        setShowSummary(false);
+        reset();
+        try {
+          const r = await fetch('/api/practice/mistakes');
+          const d = await r.json();
+          if (!d.questions || d.questions.length === 0) {
+            toast.info('تبریک! هیچ اشتباهی برای مرور نداری');
+            setView({ name: 'practice' });
+            return;
+          }
+          startSession(d.questions, 'mistakes', 'اشتباهات من');
+        } catch {
+          toast.error('خطا در بارگذاری اشتباهات');
+          setView({ name: 'practice' });
+        }
+      }}
       onExit={() => { setShowSummary(false); reset(); setView({ name: 'dashboard' }); }}
     />;
   }
@@ -200,14 +219,14 @@ export function PracticePlayer() {
       const r = await fetch('/api/practice/report', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ questionId: q.id, reason: reportReason, description: reportDesc }),
+        body: JSON.stringify({ questionId: qid, reason: reportReason, description: reportDesc }),
       });
       if (r.ok) {
         toast.success('گزارش شما ثبت شد. سپاس از همراهی شما!');
         setShowReportModal(false);
         setReportReason('');
         setReportDesc('');
-      }
+      } else { toast.error('ثبت گزارش انجام نشد؛ دوباره تلاش کن'); }
     } catch { toast.error('خطا در ثبت گزارش'); }
     finally { setReporting(false); }
   };
@@ -221,7 +240,7 @@ export function PracticePlayer() {
   const answersByIndex: Record<number, number> = {};
   questions.forEach((qq, i) => {
     const a = answers[qq.id];
-    if (a && typeof a.choice === 'number') answersByIndex[i] = a.choice;
+    if (a && typeof a.choice === 'number') answersByIndex[i] = a.choice - 1;
   });
 
   const bookmarkedIdx = new Set<number>();
@@ -318,7 +337,7 @@ export function PracticePlayer() {
                   className={`w-full text-right p-2.5 rounded-lg text-sm border-2 transition-all spring-lift ${
                     reportReason === r.value
                       ? 'border-[var(--gold)] bg-[var(--gold)]/5'
-                      : 'border-border hover:border-[var(--gold)]/30'
+                      : 'border-border'
                   }`}
                 >
                   {r.label}

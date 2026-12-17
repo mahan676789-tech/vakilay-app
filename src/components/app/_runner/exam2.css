@@ -232,7 +232,7 @@
 .xk .opt:hover:not(.locked){
   border-color:var(--line3);background:var(--s3);
   transform:translateY(-2.8px) scale(1.004);
-  box-shadow:0 14px 30px -14px rgba(0,0,0,.8);
+  box-shadow:0 8px 20px -14px rgba(0,0,0,.32);
 }
 .xk .opt:active:not(.locked){transform:translateY(-.7px) scale(.9965)}
 .xk .opt .num{
@@ -240,7 +240,7 @@
   display:grid;place-items:center;font-size:12.5px;font-weight:800;color:var(--txt2);
   transition:background .22s var(--spring),color .22s var(--spring),transform .4s var(--spring-fast);margin-top:1px;
 }
-.xk .opt:hover:not(.locked) .num{transform:scale(1.07)}
+.xk .opt:hover:not(.locked) .num{transform:translateY(-3px) scale(1.07)}
 .xk .opt .txt{font-size:15px;line-height:1.9;color:var(--txt2);padding-top:2px;flex:1}
 .xk .opt .mark{flex-shrink:0;opacity:0;transform:scale(.6);transition:opacity .2s,transform .45s var(--spring-fast);margin-top:3px}
 .xk .opt.sel{border-color:var(--brand);background:var(--brand-08);box-shadow:0 0 0 1px var(--brand-20) inset}
@@ -271,7 +271,7 @@
 .xk .ncell:hover{
   border-color:var(--line3);color:var(--txt);background:var(--s4);
   transform:translateY(-1.75px) scale(1.063);z-index:2;
-  box-shadow:0 6px 14px -6px rgba(0,0,0,.85);
+  box-shadow:0 6px 14px -6px rgba(0,0,0,.425);
 }
 .xk .ncell:active{transform:translateY(0) scale(.972)}
 .xk .ncell.done{background:var(--s4);border-color:var(--line2);color:var(--txt2)}
@@ -318,11 +318,11 @@
 }
 .xk .btn.primary{background:var(--brand);color:#180A06}
 .xk .btn.primary:hover{transform:translateY(-2.45px) scale(1.0175);filter:brightness(1.1);
-  box-shadow:0 14px 28px -12px rgba(255,113,77,.55)}
+  box-shadow:0 14px 28px -12px rgba(255,113,77,.275)}
 .xk .btn.primary:active{transform:translateY(0) scale(.97)}
 .xk .btn.ghost{background:var(--s2);border:1px solid var(--line);color:var(--txt2)}
 .xk .btn.ghost:hover{transform:translateY(-2.1px) scale(1.014);border-color:var(--line2);color:var(--txt);
-  box-shadow:0 12px 24px -14px rgba(0,0,0,.9)}
+  box-shadow:0 12px 24px -14px rgba(0,0,0,.45)}
 .xk .btn.ghost:active{transform:translateY(0) scale(.97)}
 .xk .btn.ghost:disabled{opacity:.3;cursor:not-allowed;transform:none;box-shadow:none}
 
@@ -411,3 +411,8 @@
   transition:color .2s var(--spring);
 }
 .xk .resume-cancel:hover{color:var(--xk-txt2)}
+
+@media (prefers-reduced-motion: reduce) {
+  .xk .opt:hover:not(.locked), .xk .opt:hover:not(.locked) .num { transform: none; }
+  .xk .opt, .xk .opt .num { transition-duration: .01ms; }
+}

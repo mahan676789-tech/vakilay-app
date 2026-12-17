@@ -7,13 +7,10 @@ import { useExamStore } from '@/store/exam';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
+
 import { toast } from 'sonner';
-import {
-  FileText, Clock, Target, AlertCircle, ChevronLeft, Play,
-  Shield, BookOpen, Zap, Check, Minus, Plus, FileEdit, History, Users, Brain, Loader2,
-} from 'lucide-react';
-import { getIcon, getColor, toFaDigits } from '@/lib/icons';
+import { FileText, Clock, Target, AlertCircle, ChevronLeft, Play, Shield, BookOpen, Check, Minus, Plus, FileEdit, History, Loader2 } from 'lucide-react';
+import { getIcon, getSubjectIcon, getColor, toFaDigits } from '@/lib/icons';
 import { ScrollReveal } from './scroll-reveal';
 
 interface SubjectItem {
@@ -61,8 +58,7 @@ export function ExamConfigView() {
       const r = await fetch('/api/exam/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+        body: JSON.stringify(payload) });
       const result = await r.json();
       if (!r.ok) throw new Error(result.error);
       startExam(result);
@@ -180,23 +176,21 @@ export function ExamConfigView() {
         <ScrollReveal type="up" delay={100}>
           <div>
             <h3 className="text-sm font-bold mb-2">درس‌ها</h3>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-3">
               {subjects.map(s => {
-                const Icon = getIcon(s.icon);
+                const Icon = getSubjectIcon(s.icon, s.slug);
                 const color = getColor(s.color);
                 const isSelected = selectedSubjects.has(s.id);
                 return (
-                  <motion.button
+                  <button
                     key={s.id}
-                    whileHover={{ y: -4 }}
-                    transition={{ type: 'spring', stiffness: 300 }}
                     onClick={() => {
                       const next = new Set(selectedSubjects);
                       if (next.has(s.id)) next.delete(s.id);
                       else next.add(s.id);
                       setSelectedSubjects(next);
                     }}
-                    className={`p-3 rounded-xl border-2 transition-all text-right ${
+                    className={`s36-card p-3 rounded-xl border-2 transition-all text-right ${
                       isSelected ? 'border-[var(--gold)] bg-[var(--gold)]/5' : 'border-border glass-card'
                     }`}
                   >
@@ -208,7 +202,7 @@ export function ExamConfigView() {
                     </div>
                     <p className="text-xs font-bold truncate">{s.title}</p>
                     <p className="text-[10px] text-muted-foreground">{toFaDigits(s.totalQuestions)} سوال</p>
-                  </motion.button>
+                  </button>
                 );
               })}
             </div>
@@ -292,16 +286,14 @@ export function ExamConfigView() {
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-bold">آزمون</h1>
-            <p className="text-xs sm:text-sm text-muted-foreground">شبیه‌ساز آزمون وکالت</p>
           </div>
         </header>
       </ScrollReveal>
 
-      <div className="grid sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3">
         {/* Full exam */}
         <ScrollReveal type="up" delay={100}>
-          <motion.div whileHover={{ y: -4 }} transition={{ type: 'spring', stiffness: 300 }}>
-            <Card className="glass-card cursor-pointer hover:border-[var(--gold)]/30 overflow-hidden" onClick={() => { setExamData({ mode: 'full' }); setMode('ready'); }}>
+            <Card className="glass-card cursor-pointer overflow-hidden" onClick={() => { setExamData({ mode: 'full' }); setMode('ready'); }}>
               <CardContent className="p-5">
                 <div className="w-12 h-12 rounded-xl bg-[var(--gold)] text-[var(--navy)] flex items-center justify-center mb-3">
                   <Shield className="w-6 h-6" />
@@ -316,13 +308,11 @@ export function ExamConfigView() {
                 </div>
               </CardContent>
             </Card>
-          </motion.div>
         </ScrollReveal>
 
         {/* Custom exam */}
         <ScrollReveal type="up" delay={200}>
-          <motion.div whileHover={{ y: -4 }} transition={{ type: 'spring', stiffness: 300 }}>
-            <Card className="glass-card cursor-pointer hover:border-[var(--gold)]/30 overflow-hidden" onClick={() => setMode('custom')}>
+            <Card className="glass-card cursor-pointer overflow-hidden" onClick={() => setMode('custom')}>
               <CardContent className="p-5">
                 <div className="w-12 h-12 rounded-xl bg-[var(--gold)] text-[var(--navy)] flex items-center justify-center mb-3">
                   <FileEdit className="w-6 h-6" />
@@ -337,13 +327,11 @@ export function ExamConfigView() {
                 </div>
               </CardContent>
             </Card>
-          </motion.div>
         </ScrollReveal>
 
         {/* Past exams — moved here from separate nav */}
         <ScrollReveal type="up" delay={300}>
-          <motion.div whileHover={{ y: -4 }} transition={{ type: 'spring', stiffness: 300 }}>
-            <Card className="glass-card cursor-pointer hover:border-[var(--gold)]/30 overflow-hidden" onClick={() => setView({ name: 'past-exams' })}>
+            <Card className="glass-card cursor-pointer overflow-hidden" onClick={() => setView({ name: 'past-exams' })}>
               <CardContent className="p-5">
                 <div className="w-12 h-12 rounded-xl bg-[var(--gold-dark)] text-white flex items-center justify-center mb-3">
                   <History className="w-6 h-6" />
@@ -358,47 +346,10 @@ export function ExamConfigView() {
                 </div>
               </CardContent>
             </Card>
-          </motion.div>
         </ScrollReveal>
 
-        {/* Question bank — moved here from separate nav */}
-        <ScrollReveal type="up" delay={400}>
-          <motion.div whileHover={{ y: -4 }} transition={{ type: 'spring', stiffness: 300 }}>
-            <Card className="glass-card cursor-pointer hover:border-[var(--gold)]/30 overflow-hidden" onClick={() => setView({ name: 'question-bank' })}>
-              <CardContent className="p-5">
-                <div className="w-12 h-12 rounded-xl bg-[var(--gold)] text-[var(--navy)] flex items-center justify-center mb-3">
-                  <Users className="w-6 h-6" />
-                </div>
-                <h3 className="font-bold text-base mb-1">بانک سوالات جامعه</h3>
-                <p className="text-xs text-muted-foreground mb-3 leading-5">
-                  سوالات ساخته‌شده توسط کاربران وکیلو
-                </p>
-                <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
-                  <Badge variant="outline"><Users className="w-3 h-3 ml-0.5" />سوالات کاربران</Badge>
-                  <Badge variant="outline"><Brain className="w-3 h-3 ml-0.5" />تنوع بالا</Badge>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        </ScrollReveal>
       </div>
 
-      {/* Negative score info */}
-      <ScrollReveal type="up" delay={300}>
-        <Card className="glass-card">
-          <CardContent className="p-4 flex items-start gap-3">
-            <div className="w-9 h-9 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center shrink-0">
-              <AlertCircle className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-sm font-bold mb-1">نمره منفی</p>
-              <p className="text-xs text-muted-foreground leading-5">
-                در آزمون وکالت، هر ۳ پاسخ اشتباه یک پاسخ درست را خنثی می‌کند. پاسخ‌های بی‌پاسخ تاثیری ندارند.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </ScrollReveal>
     </div>
   );
 }
