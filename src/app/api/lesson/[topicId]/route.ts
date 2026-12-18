@@ -103,11 +103,15 @@ async function extractLegalRefs(content: string): Promise<LegalRefOut[]> {
 /** پیشنهاد مبحث بعدی (مبحث بعدی در همان سرفصل، وگرنه اولین مبحث نخوانده) */
 async function computeNextLesson(topicId: string, userId: string): Promise<{ topicId: string; title: string } | null> {
   try {
-    const cur = await db.topic.findUnique({ where: { id: topicId }, select: { subjectId: true, order: true } });
+    const cur = await db.topic.findUnique({ where: { id: topicId }, select: { subjectId: true, chapterOrder: true, order: true } });
     if (!cur) return null;
     const next = await db.topic.findFirst({
-      where: { subjectId: cur.subjectId, order: { gt: cur.order } },
-      orderBy: { order: 'asc' },
+      where: { subjectId: cur.subjectId, lesson: { is: { isUserCreated: false } }, OR: [
+        { chapterOrder: { gt: cur.chapterOrder } },
+        { chapterOrder: cur.chapterOrder, order: { gt: cur.order } },
+        { chapterOrder: cur.chapterOrder, order: cur.order, id: { gt: topicId } },
+      ] },
+      orderBy: [{ chapterOrder: 'asc' }, { order: 'asc' }, { id: 'asc' }],
       select: { id: true, title: true },
     });
     if (next) return { topicId: next.id, title: next.title };
@@ -115,9 +119,11 @@ async function computeNextLesson(topicId: string, userId: string): Promise<{ top
     const firstUnread = await db.topic.findFirst({
       where: {
         subjectId: cur.subjectId,
+        id: { not: topicId },
+        lesson: { is: { isUserCreated: false } },
         progress: { none: { userId, isRead: true } },
       },
-      orderBy: { order: 'asc' },
+      orderBy: [{ chapterOrder: 'asc' }, { order: 'asc' }, { id: 'asc' }],
       select: { id: true, title: true },
     });
     return firstUnread ? { topicId: firstUnread.id, title: firstUnread.title } : null;
@@ -138,7 +144,7 @@ export async function GET(
       subject: { select: { id: true, title: true, slug: true, color: true, icon: true } },
     },
   });
-  if (!topic || !topic.lesson) {
+  if (!topic || !topic.lesson || topic.lesson.isUserCreated) {
     return NextResponse.json({ error: 'lesson not found' }, { status: 404 });
   }
   const user = await getDefaultUser();
@@ -162,6 +168,7 @@ export async function GET(
   ]);
 
   return NextResponse.json({
+    viewerId: user?.id || null,
     topic: {
       id: topic.id,
       title: topic.title,
@@ -193,6 +200,8 @@ export async function POST(
   const { topicId } = await params;
   const user = await getDefaultUser();
   if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  const allowedLesson = await db.lesson.findUnique({ where: { topicId }, select: { isUserCreated: true } });
+  if (!allowedLesson || allowedLesson.isUserCreated) return NextResponse.json({ error: 'lesson not found' }, { status: 404 });
 
   await bumpUserStreak(user.id);
 
@@ -253,7 +262,7 @@ export async function POST(
     });
 
     // Check for "all-read" badge
-    const allLessonsCount = await db.lesson.count();
+    const allLessonsCount = await db.lesson.count({ where: { isUserCreated: false } });
     const readLessonsCount = await db.topicProgress.count({
       where: { userId: user.id, isRead: true },
     });

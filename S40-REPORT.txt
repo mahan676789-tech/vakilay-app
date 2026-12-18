@@ -1,0 +1,10 @@
+Backup: D:\Vakilay\project\_backup-s40\s40-20261214-155226-310711.zip
+Applied and SHA256-verified:
+  OK src/app/api/home-target/route.ts
+  OK src/app/api/lesson/[topicId]/route.ts
+  OK src/app/page.tsx
+  OK src/components/app/dashboard-view.tsx
+  OK src/components/app/home-hero.module.css
+  OK src/components/app/lesson-view.tsx
+  OK src/components/app/shell.tsx
+VERDICT: PASS (7 files)

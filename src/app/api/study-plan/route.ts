@@ -17,7 +17,7 @@ export async function GET() {
       topics: {
         orderBy: { order: 'asc' },
         include: {
-          lesson: { select: { duration: true } },
+          lesson: { select: { duration: true, isUserCreated: true } },
           _count: { select: { questions: true } },
         },
       },
@@ -39,7 +39,7 @@ export async function GET() {
 
   // Build topic list with priorities
   const allTopics = subjects.map((s) => {
-    const topics = s.topics.map((t) => {
+    const topics = s.topics.filter((t) => t.title !== 'درس‌نامه‌های من' && !t.lesson?.isUserCreated).map((t) => {
       const p = progressMap.get(t.id);
       const mastery = p?.masteryLevel || 0;
       const isRead = p?.isRead || false;

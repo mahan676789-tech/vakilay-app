@@ -583,7 +583,6 @@ function AnnouncementsTab() {
 
   const examTypes = [
     { value: 'vekalat', label: 'آزمون وکالت' },
-    { value: 'sardaftari', label: 'آزمون سردفتری' },
     { value: 'sanjesh', label: 'آزمون‌های آزمایشی' },
     { value: 'general', label: 'عمومی / سایر' },
   ];

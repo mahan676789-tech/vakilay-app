@@ -7,10 +7,10 @@
   --admin-fg: #E4E4E7;
   --admin-muted: #8B8B93;
   --admin-border: rgba(255, 255, 255, 0.08);
-  --admin-primary: #B7A6F6;
-  --admin-primary-dark: #6C56C9;
-  --admin-primary-light: #DACEFC;
-  --admin-accent: #9C8BF0;
+  --admin-primary: #E86747;
+  --admin-primary-dark: #C14E33;
+  --admin-primary-light: #F68656;
+  --admin-accent: #E86747;
   --admin-success: #2ECC71;
   --admin-danger: #E74C3C;
   --admin-warning: #F59E0B;
@@ -221,7 +221,7 @@ html, body {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: rgba(183, 166, 246, 0.15);
+  background: rgba(232, 103, 71, 0.15);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -304,7 +304,7 @@ html, body {
 .admin-badge-success { background: rgba(46, 204, 113, 0.15); color: var(--admin-success); }
 .admin-badge-danger { background: rgba(231, 76, 60, 0.15); color: var(--admin-danger); }
 .admin-badge-warning { background: rgba(245, 158, 11, 0.15); color: var(--admin-warning); }
-.admin-badge-info { background: rgba(156, 139, 240, 0.15); color: var(--admin-accent); }
+.admin-badge-info { background: rgba(232, 103, 71, 0.15); color: var(--admin-accent); }
 .admin-badge-muted { background: rgba(138, 147, 168, 0.15); color: var(--admin-muted); }
 
 /* Buttons */
@@ -612,9 +612,9 @@ html, body {
   background: var(--admin-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(183, 166, 246, 0.2);
+  background: rgba(232, 103, 71, 0.2);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(183, 166, 246, 0.4);
+  background: rgba(232, 103, 71, 0.4);
 }

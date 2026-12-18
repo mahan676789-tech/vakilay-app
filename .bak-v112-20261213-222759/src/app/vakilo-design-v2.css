@@ -1,0 +1,871 @@
+/* ============================================================
+   وکیلو — Visual Design Evolution v2.0
+   "Persian Luxury × Duolingo Joy × Linear Modern"
+   Adds new design layers on top of globals.css without
+   breaking existing markup.
+   ============================================================ */
+
+/* ============================================================
+   DIMENSION 1 — REFINED COLOR SYSTEM
+   Higher contrast text, semantic clarity, signature gradients
+   ============================================================ */
+:root {
+  /* Text hierarchy — bump contrast for WCAG AA+ */
+  --foreground: #F4F4F5;          /* primary text — خنثی */
+  --foreground-secondary: #C9C9D1; /* secondary text — was implicit */
+  --foreground-muted: #8B8B93;     /* muted — unchanged, but now a named tier */
+  --foreground-disabled: #55555C;
+
+  /* Card elevation — clearer depth ladder */
+  --card: #111114;                 /* was #141417 — slightly lighter for better separation */
+  --card-2: #161619;               /* new: raised card */
+  --card-3: #1D1D21;               /* new: highest elevation */
+
+  /* Borders — slightly stronger for clearer edges */
+  --border: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --border-gold: rgba(183, 166, 246, 0.32);
+
+  /* Semantic colors — clearer meaning */
+  --success: #34D399;              /* was #2ECC71 — brighter, more distinct */
+  --success-soft: rgba(52, 211, 153, 0.12);
+  --warning: #FBBF24;              /* new named tier */
+  --warning-soft: rgba(251, 191, 36, 0.14);
+  --error: #F87171;                /* was #E74C3C — warmer, less aggressive */
+  --error-soft: rgba(248, 113, 113, 0.12);
+  --info: #9C8BF0;                 /* نام میراثی — از v25 بنفش */
+  --info-soft: rgba(156, 139, 240, 0.12);
+
+  /* Signature "Vakilo" gradients */
+  --grad-gold: linear-gradient(135deg, #DACEFC 0%, #B7A6F6 30%, #9C8BF0 60%, #6C56C9 100%);
+  --grad-gold-soft: linear-gradient(135deg, rgba(183,166,246,0.20) 0%, rgba(108,86,201,0.10) 100%);
+  --grad-xp: linear-gradient(90deg, #6C56C9 0%, #B7A6F6 35%, #DACEFC 50%, #B7A6F6 65%, #6C56C9 100%);
+  --grad-streak: linear-gradient(90deg, #F97316 0%, #EF4444 100%);
+  --grad-success: linear-gradient(135deg, #34D399 0%, #10B981 100%);
+  --grad-navy: linear-gradient(180deg, #141417 0%, #09090B 100%);
+
+  /* Persian accent palette */
+  --persian-turquoise: #9C8BF0;
+  --persian-pink: #C4B5F9;
+  --persian-violet: #A78BFA;
+  --persian-amber: #A1A1AA;   /* سری نمودار — از v25 خاکستری خنثی */
+
+  /* Refined brand tokens */
+  --gold: var(--green);
+  --gold-light: var(--green-light);           /* warmer light gold */
+  --gold-dark: var(--green-dark);
+  --gold-glow: rgba(183, 166, 246, 0.25);
+
+  /* Shadows — softer, more luxurious */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.20);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 6px 20px -4px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 36px -8px rgba(0, 0, 0, 0.45);
+  --shadow-xl: 0 24px 60px -12px rgba(0, 0, 0, 0.55);
+  --shadow-gold: 0 8px 24px -6px rgba(183, 166, 246, 0.28);
+  --shadow-gold-hover: 0 12px 36px -6px rgba(183, 166, 246, 0.42);
+
+  /* Radii — softer, more modern */
+  --radius: 1.25rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
+  --radius-pill: 999px;
+}
+
+/* Apply text hierarchy to common elements */
+@layer base {
+  body {
+    font-feature-settings: "ss01", "ss02", "cv01";  /* better Persian digits */
+    letter-spacing: -0.011em;                          /* tighter Latin, neutral Persian */
+    /* text-rendering حذف شد — optimizeLegibility در کروم دسکتاپ مسیر رندر متفاوتی
+       را فعال می‌کرد و متن فارسی را پیکسلی/بی‌کیفیت نشان می‌داد (گزارش کاربر) */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Headings — مقیاس وزن حرفه‌ای مودم (امضای v5 — انتخاب کاربر)
+     مودم ۶ وزن واقعی دارد؛ نویگیشن بصری با وزن، نه سایز.
+     letter-spacing منفی روی اتصال حروف فارسی اثر می‌گذارد → صفر. */
+  h1, h2, h3, h4 {
+    font-family: var(--font-modam), Tahoma, sans-serif;
+    font-synthesis-weight: none;
+    letter-spacing: 0;
+    line-height: 1.6;
+  }
+  h1 { font-weight: 800; }
+  h2 { font-weight: 800; }
+  h3 { font-weight: 700; }
+  h4 { font-weight: 600; }
+
+  /* Muted text — use named tier */
+  .text-muted-foreground { color: var(--foreground-muted); }
+  .text-muted-foreground-secondary { color: var(--foreground-secondary); }
+
+  /* Selection color — gold accent */
+  ::selection {
+    background: rgba(183, 166, 246, 0.30);
+    color: #fff;
+  }
+  ::-moz-selection {
+    background: rgba(183, 166, 246, 0.30);
+    color: #fff;
+  }
+}
+
+/* ============================================================
+   DIMENSION 2 — TYPOGRAPHY SYSTEM
+   Persian-first hierarchy with proper numerals
+   ============================================================ */
+
+/* Persian numerals everywhere via font feature
+   NOTE: روی عناصر سریفِ نمایشی feature-settings میراثی وزیرمتن اثر ندارد؛
+   ارقام فارسی در نسخ خود با گلیف‌های اصلی فارسی رندر می‌شوند. */
+.persian-num {
+  font-feature-settings: "ss01", "tnum";
+  font-variant-numeric: tabular-nums;
+}
+
+/* Display heading — for splash, level-up modal (مودم Black) */
+.text-display {
+  font-family: var(--font-modam), Tahoma, sans-serif;
+  font-size: 2.25rem;
+  font-weight: 900;
+  line-height: 1.5;
+  letter-spacing: 0;
+  font-synthesis-weight: none;
+}
+
+/* Display utility — برای تیترهای کارت‌های بزرگ (div-based) — مودم ExtraBold */
+.font-display {
+  font-family: var(--font-modam), Tahoma, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0;
+  font-synthesis-weight: none;
+}
+
+/* Legal text — نقل ماده‌های قانونی با مودم Medium
+   الگوی Claude: متن خواندنیِ محتوامحور؛ وزن ۵۰۰ رسمی و شکیل */
+.serif-legal {
+  font-family: var(--font-modam), Tahoma, sans-serif !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  font-synthesis-weight: none;
+}
+.serif-legal * {
+  font-family: var(--font-modam), Tahoma, sans-serif !important;
+  letter-spacing: 0 !important;
+}
+.serif-legal b,
+.serif-legal strong {
+  font-weight: 700 !important;
+}
+
+/* نقل‌قول‌های قانونی در درس‌نامه (بلاک‌کوت طلایی) */
+.lesson-content blockquote {
+  font-family: var(--font-modam), Tahoma, sans-serif;
+  font-weight: 500;
+  font-size: 1.02em;
+  line-height: 2.05;
+  font-synthesis-weight: none;
+}
+
+/* Section heading — for "دسترسی سریع", "دروس" etc. */
+.text-section {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--foreground-secondary);
+}
+
+/* Card title */
+.text-card-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* Body text */
+.text-body {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--foreground-secondary);
+}
+
+/* Persian text — improve line-height for readability */
+p, .text-body, [class*="text-"] {
+  line-height: 1.7;
+}
+
+/* Numbers — monospaced for alignment */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* ============================================================
+   DIMENSION 3 — SPACING & LAYOUT
+   8px rhythm, consistent card padding
+   ============================================================ */
+
+:root {
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.5rem;    /* 24px */
+  --space-6: 2rem;      /* 32px */
+  --space-7: 3rem;      /* 48px */
+  --space-8: 4rem;      /* 64px */
+}
+
+/* Section spacing — clear breathing room between dashboard sections */
+.section-spacing > * + * {
+  margin-top: var(--space-5);  /* 24px between sections */
+}
+
+/* Card padding — modern, generous */
+.card-padding-lg { padding: var(--space-5); }
+.card-padding-md { padding: var(--space-4); }
+.card-padding-sm { padding: var(--space-3); }
+
+/* ============================================================
+   DIMENSION 4 — VISUAL HIERARCHY & DEPTH
+   Clearer elevation ladder, gold accent rings
+   ============================================================ */
+
+/* Refined card system */
+.vakilo-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.3s ease,
+              border-color 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.vakilo-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255,255,255,0.025) 0%, transparent 30%);
+  pointer-events: none;
+}
+
+.vakilo-card:hover {
+  border-color: var(--border-gold);
+  box-shadow: var(--shadow-md), 0 0 0 1px var(--border-gold);
+  transform: translateY(-2px);
+}
+
+.vakilo-card-featured {
+  background: linear-gradient(135deg, var(--card) 0%, var(--card-2) 100%);
+  border: 1px solid var(--border-gold);
+  box-shadow: var(--shadow-md), inset 0 1px 0 rgba(183, 166, 246, 0.10);
+}
+
+/* Featured card — subtle gold top accent */
+.vakilo-card-featured::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--grad-gold);
+  opacity: 0.6;
+}
+
+/* Card with gold glow on hover */
+.vakilo-card-gold:hover {
+  box-shadow: var(--shadow-gold-hover), 0 0 0 1px var(--border-gold);
+  border-color: var(--border-gold);
+  transform: translateY(-3px);
+}
+
+/* Section header — clearer visual anchor */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.25rem;
+  margin-bottom: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--foreground-secondary);
+}
+
+.section-header::before {
+  content: '';
+  display: block;
+  width: 4px;
+  height: 18px;
+  background: var(--grad-gold);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   DIMENSION 5 — MICRO-INTERACTIONS
+   Juicy press states, focus rings, animated progress
+   ============================================================ */
+
+/* Button — refined press animation */
+.vakilo-btn {
+  position: relative;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.18s ease,
+              filter 0.18s ease;
+  will-change: transform;
+}
+
+.vakilo-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.vakilo-btn:active {
+  transform: translateY(1px) scale(0.97);
+  filter: brightness(0.95);
+}
+
+.vakilo-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Gold button — premium feel */
+.vakilo-btn-gold {
+  background: var(--grad-gold);
+  color: var(--navy);
+  font-weight: 700;
+  box-shadow: var(--shadow-gold), inset 0 1px 0 rgba(255,255,255,0.25);
+  position: relative;
+  overflow: hidden;
+}
+
+.vakilo-btn-gold::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.vakilo-btn-gold:hover {
+  box-shadow: var(--shadow-gold-hover), inset 0 1px 0 rgba(255,255,255,0.35);
+  filter: brightness(1.10);
+  transform: translateY(-2px);
+}
+
+.vakilo-btn-gold:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,0.20);
+}
+
+/* Animated progress bar — fill from right (RTL) */
+.vakilo-progress {
+  position: relative;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.vakilo-progress-bar {
+  position: relative;
+  border-radius: var(--radius-pill);
+  background: var(--grad-xp);
+  box-shadow: 0 0 12px rgba(183, 166, 246, 0.40);
+  transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vakilo-progress-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2.5s infinite;
+}
+
+/* Streak progress — orange-red */
+.vakilo-progress-bar-streak { background: var(--grad-streak); }
+.vakilo-progress-bar-success { background: var(--grad-success); }
+
+/* Soft pulse for "ready to claim" elements */
+@keyframes vakilo-pulse-gold {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(183, 166, 246, 0.40); }
+  50% { box-shadow: 0 0 0 8px rgba(183, 166, 246, 0); }
+}
+.vakilo-pulse-gold { animation: vakilo-pulse-gold 2s ease-in-out infinite; }
+
+/* Tab indicator — spring slide */
+.vakilo-tab-indicator {
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Input focus — gold ring */
+.vakilo-input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(183, 166, 246, 0.18);
+}
+
+/* Icon tile — softer background */
+.vakilo-icon-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  position: relative;
+  transition: transform 0.2s ease;
+}
+
+.vakilo-icon-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* ============================================================
+   DIMENSION 6 — PERSIAN CULTURAL MOTIFS
+   Subtle geometric accents, Safavid-inspired
+   ============================================================ */
+
+/* Persian geometric pattern overlay — very subtle */
+.persian-pattern-bg {
+  position: relative;
+}
+
+.persian-pattern-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 25% 25%, rgba(183, 166, 246, 0.03) 1px, transparent 1px),
+    radial-gradient(circle at 75% 75%, rgba(183, 166, 246, 0.03) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0.6;
+}
+
+/* Persian star accent — for special headers */
+.persian-star {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  background: var(--grad-gold);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z'/></svg>") center/contain no-repeat;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z'/></svg>") center/contain no-repeat;
+  flex-shrink: 0;
+}
+
+/* Decorative corner — for premium cards */
+.persian-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.persian-corner-tl { top: 8px; left: 8px; }
+.persian-corner-tr { top: 8px; right: 8px; transform: scaleX(-1); }
+.persian-corner-bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+.persian-corner-br { bottom: 8px; right: 8px; transform: scale(-1, -1); }
+
+/* ============================================================
+   COMPONENT ENHANCEMENTS — applied to existing markup
+   ============================================================ */
+
+/* Better default Card look */
+[class*="Card"] > div,
+[data-slot="card"] {
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.3s ease,
+              border-color 0.3s ease;
+}
+
+/* Card hover — spring lift (انیمیشن فنری نرم سایت — هم‌سبک بخش آزمون‌ها) */
+.card-lift {
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+              border-color 0.3s ease;
+  will-change: transform;
+}
+
+.card-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md), 0 0 0 1px var(--border-gold);
+  border-color: var(--border-gold) !important;
+}
+
+/* Spring lift فقط حرکت — برای دکمه‌ها/کارت‌هایی که استایل حاشیه اختصاصی دارند */
+.spring-lift {
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+}
+
+.spring-lift:hover {
+  transform: translateY(-4px);
+}
+
+/* نسخه کوچک برای آیکون‌دکمه‌های ریز — همان حس فنری با جهش کوتاه‌تر */
+.spring-lift-sm {
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+}
+
+.spring-lift-sm:hover {
+  transform: translateY(-2px) scale(1.08);
+}
+
+/* دکمه‌های اصلی (طلایی/سبز/پرایمری) بدون btn-press — همان برخاست فنری بخش آزمون */
+button[class*="bg-[var(--gold)]"]:not(:disabled):not([aria-disabled="true"]):not(.btn-press):hover,
+button[class*="bg-emerald-6"]:not(:disabled):not([aria-disabled="true"]):not(.btn-press):hover,
+button[class*="bg-primary"]:not(:disabled):not([aria-disabled="true"]):not(.btn-press):hover {
+  transform: translateY(-2px);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background-color 0.2s ease,
+              box-shadow 0.3s ease;
+}
+
+/* Section header with gold accent — auto-applied to h2.section-style */
+h2.flex.items-center.gap-2 {
+  position: relative;
+  padding-right: 12px;
+}
+
+h2.flex.items-center.gap-2::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 18px;
+  background: var(--grad-gold);
+  border-radius: 2px;
+}
+
+/* Button polish — refine existing shadcn buttons */
+[class*="Button"], button[class*="bg-"]:not(.btn-press) {
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.18s ease,
+              filter 0.18s ease,
+              background-color 0.2s ease;
+}
+
+button:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.97) !important;
+}
+
+/* Progress bar polish — better contrast & shimmer */
+[data-slot="progress-indicator"] {
+  background: var(--grad-xp) !important;
+  box-shadow: 0 0 8px rgba(183, 166, 246, 0.30);
+  position: relative;
+  overflow: hidden;
+}
+
+[data-slot="progress-indicator"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2.5s infinite;
+}
+
+/* Better Skeleton shimmer */
+[data-slot="skeleton"] {
+  background: linear-gradient(90deg, var(--card) 0%, var(--card-2) 50%, var(--card) 100%) !important;
+  background-size: 200% 100% !important;
+  animation: shimmer 2s infinite;
+  border-radius: var(--radius) !important;
+}
+
+/* Header — clearer separation */
+header.sticky {
+  background: rgba(9, 9, 11, 0.85) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 0 rgba(183, 166, 246, 0.05), var(--shadow-sm);
+}
+
+/* Mobile bottom nav — refined */
+nav.fixed.bottom-0 {
+  background: rgba(9, 9, 11, 0.92) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 24px -4px rgba(0, 0, 0, 0.5);
+}
+
+/* Tab indicator — gold spring (handled via inline styles in shell.tsx) */
+
+/* Top-level page transitions — smoother */
+main [class*="motion"] {
+  will-change: transform, opacity;
+}
+
+/* Scroll reveal — better easing */
+.reveal.revealed {
+  animation: reveal-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ============================================================
+   AMBIENT BACKGROUND — luxury depth
+   ============================================================ */
+
+.bg-depth {
+  background:
+    radial-gradient(ellipse 800px 600px at 15% -10%, rgba(156, 139, 240, 0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 600px 400px at 85% 110%, rgba(183, 166, 246, 0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 1000px 800px at 50% 50%, rgba(130, 130, 145, 0.30) 0%, transparent 70%),
+    var(--background);
+  position: relative;
+  /* v28 — حباب ترکیب (blend) محدود به خود پس‌زمینه: نویز فقط با گرادیان‌های همین لایه ترکیب می‌شود، نه محتوا */
+  isolation: isolate;
+}
+
+/* v28 — گِرِین «نویز دوربین» واقعی:
+   · absolute inset-0 داخل .bg-depth → به پس‌زمینه چسبیده و با اسکرول بالا/پایین میرود (fixed نیست)
+   · z-index:-1 + isolation → بالای گرادیان‌های پس‌زمینه، زیرِ تمام محتوا (کارت/متن/هدر اورلی نمی‌شود)
+   · mix-blend-mode: screen → جایی که پس‌زمینه تاریک است نویز واضح، جایی که روشن است محو
+     (دقیقاً مثل نویز حسور دوربین که در سایه‌ها بیشتر دیده می‌شود)
+   · دو لایه turbulence: دانهٔ ریز سنسور + لکهٔ درشت سیگنال، بدون هیچ rAF و جاوااسکریپت */
+.bg-depth::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='gf'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch' seed='7'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23gf)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='gc'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.28' numOctaves='2' stitchTiles='stitch' seed='11'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23gc)'/%3E%3C/svg%3E");
+  background-size: 180px 180px, 260px 260px;
+  opacity: 0.085;
+  mix-blend-mode: screen;
+  /* دانه‌ها را از هیزِ خاکستری به اسپکل مجزای سنسوری تبدیل می‌کند */
+  filter: contrast(140%);
+}
+
+/* ============================================================
+   SCROLLBAR — refined gold accent
+   ============================================================ */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(9, 9, 11, 0.30);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(183, 166, 246, 0.30), rgba(183, 166, 246, 0.18));
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(183, 166, 246, 0.50), rgba(183, 166, 246, 0.30));
+  background-clip: padding-box;
+}
+
+/* ============================================================
+   ACCESSIBILITY — focus rings everywhere
+   ============================================================ */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   RESPONSIVE — better mobile spacing
+   ============================================================ */
+
+@media (max-width: 640px) {
+  :root {
+    --radius: 1rem;
+    --radius-xl: 1.25rem;
+  }
+
+  main {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  /* Larger touch targets on mobile */
+  nav.fixed.bottom-0 button {
+    min-height: 44px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+}
+
+/* ============================================================
+   SUBJECT HERO HEADER — brand navy, readable in both themes
+   ============================================================ */
+.subject-hero {
+  background: linear-gradient(135deg, #1B1B1F 0%, #0C0C0E 100%);
+  border: 1px solid var(--border-gold);
+  box-shadow: var(--shadow-lg);
+}
+
+.subject-hero .subject-hero-icon {
+  background: rgba(183, 166, 246, 0.16);
+  border: 1px solid rgba(183, 166, 246, 0.40);
+  color: var(--gold-light);
+}
+
+.subject-hero .text-white\/90 {
+  color: rgba(255, 255, 255, 0.90);
+}
+
+.subject-hero .text-white\/80 {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.subject-hero .bg-white\/20 {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #fff !important;
+}
+
+.subject-hero .bg-white\/20:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+}
+
+/* ============================================================
+   Lesson inline icon tokens (:scale: :gavel: :book: :document:)
+   Rendered as gold inline SVG masks — no emojis anywhere.
+   ============================================================ */
+.lek-icon {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.18em;
+  margin: 0 0.15em;
+  background-color: var(--gold);
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+.lek-scale {
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z'/><path d='m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z'/><path d='M7 21h10'/><path d='M12 3v18'/><path d='M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z'/><path d='m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z'/><path d='M7 21h10'/><path d='M12 3v18'/><path d='M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2'/></svg>");
+}
+.lek-gavel {
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m14 13-7.5 7.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L11 10'/><path d='m16 16 6-6'/><path d='m8 8 6-6'/><path d='m9 7 8 8'/><path d='m21 11-8-8'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m14 13-7.5 7.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L11 10'/><path d='m16 16 6-6'/><path d='m8 8 6-6'/><path d='m9 7 8 8'/><path d='m21 11-8-8'/></svg>");
+}
+.lek-book {
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20'/></svg>");
+}
+.lek-document {
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/><path d='M14 2v4a2 2 0 0 0 2 2h4'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/><path d='M14 2v4a2 2 0 0 0 2 2h4'/></svg>");
+}
+
+/* ============================================================
+   v2.2 — KICKER LABELS (امضای Wealthsimple، بومی‌شده فارسی)
+   نکته: letter-spacing در خط فارسی اتصال حروف را می‌شکند؛
+   به‌جای آن: لیبل ریز طلایی + خط طلایی کوچک
+   ============================================================ */
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 5px;
+  line-height: 1;
+}
+
+.kicker::before {
+  content: '';
+  display: block;
+  width: 14px;
+  height: 2px;
+  background: var(--grad-gold);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   v2.3 — READING COLUMN COMFORT (امضای Claude)
+   ستون مطالعه باریک‌تر (~۴۶rem) با تنفس بیشتر
+   ============================================================ */
+.lesson-content {
+  font-size: 1.0625rem;  /* 17px — راحتی خواندن طولانی */
+  line-height: 2.05;
+}
+.lesson-content p {
+  margin-bottom: 1.1em;
+}
+
+/* ============================================================
+   v2.4 — DARK POLISH (امضای Mercury)
+   هاله شعاعی سرمه‌ای بالای صفحه + تنفس عمودی بیشتر
+   ============================================================ */
+html.dark .bg-depth {
+  background:
+    radial-gradient(ellipse 1000px 520px at 50% -10%, rgba(130, 130, 145, 0.28) 0%, transparent 62%),
+    radial-gradient(ellipse 800px 600px at 15% -10%, rgba(156, 139, 240, 0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 600px 400px at 85% 110%, rgba(183, 166, 246, 0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 1000px 800px at 50% 50%, rgba(130, 130, 145, 0.30) 0%, transparent 70%),
+    var(--background);
+}
+
+/* خط مویی روشن روی کارت‌های دارک — تفکیک سطح به سبک Mercury */
+html.dark [data-slot="card"],
+html.dark .glass-card {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html.dark [data-slot="card"]:hover,
+html.dark .glass-card:hover {
+  border-color: rgba(183, 166, 246, 0.30);
+}
+
+/* ============ درسنامه تعاملی — موبایل تمام‌عرض ============ */
+/* روی موبایل درسنامه از پدینگ کانتینر بیرون می‌زند تا تقریباً کل عرض صفحه را بگیرد */
+@media (max-width: 640px){
+  .rl-bleed{
+    margin-left: -12px;
+    margin-right: -12px;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}

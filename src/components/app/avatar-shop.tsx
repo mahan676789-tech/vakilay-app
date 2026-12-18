@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * وکیلو — فروشگاه ترازو (ترکیب دستاورد و فروشگاه)
+ * وکیلای — فروشگاه ترازو (ترکیب دستاورد و فروشگاه)
  * ---------------------------------------------------------------------------
  * دیگر خرید با سکه نیست: هر قلم (جنس ترازو / مدل / افکت / اکسسوری) با رسیدن
  * ایکس‌پی به آستانه‌ی خودش «به صورت خودکار» قفل‌گشایی می‌شود — عین یک دستاورد.
@@ -25,8 +25,6 @@ import {
   getEquipped, saveEquipped, normalizeEquipped, type EquippedScale,
 } from '@/lib/scale-unlocks';
 
-/** انیمیشن فنری نرم سایت — همه کارت‌های فروشگاه */
-const SPRING_LIFT = { whileHover: { y: -4 }, transition: { type: 'spring' as const, stiffness: 300 } };
 
 const ADDON_META: Record<string, { icon: string }> = {
   'judge-robe': { icon: 'robe' },
@@ -155,7 +153,7 @@ export function AvatarShop() {
       {/* Preview of equipped scale */}
       <ScrollReveal type="up" delay={100}>
         <Card className="relative overflow-hidden border-0 text-white" style={{
-          background: 'linear-gradient(135deg, #161619 0%, #09090B 100%)',
+          background: 'linear-gradient(135deg, #1A1A1C 0%, #141416 100%)',
           border: '1px solid var(--border-gold)',
         }}>
           <CardContent className="p-6 sm:p-8 text-center">
@@ -225,7 +223,7 @@ export function AvatarShop() {
         <ScrollReveal type="up" delay={150}>
           <div className="rounded-2xl p-4 text-center" style={{ background: 'var(--grad-gold-soft)', border: '1px solid var(--border-gold)' }}>
             <p className="text-xs font-extrabold" style={{ color: 'var(--gold-dark)' }}>
-              آفرین! همه اقلام ترازو قفل‌گشایی شد — تو ترازوی کامل وکیلو را داری
+              آفرین! همه اقلام ترازو قفل‌گشایی شد — تو ترازوی کامل وکیلای را داری
             </p>
           </div>
         </ScrollReveal>
@@ -248,10 +246,9 @@ export function AvatarShop() {
               const isUnlocked = unlocked(item.id);
               const isActive = equipped.tier === tier;
               return (
-                <motion.button
+                <button
+                  data-s36-card=""
                   key={tier}
-                  {...SPRING_LIFT}
-                  whileTap={{ scale: 0.96 }}
                   onClick={() => equipTier(tier)}
                   className="relative rounded-2xl p-3 sm:p-4"
                   style={{
@@ -280,7 +277,7 @@ export function AvatarShop() {
                   }}>
                     {isActive ? 'فعال' : isUnlocked ? 'انتخاب' : `${toFaDigits(item.xp)} XP`}
                   </p>
-                </motion.button>
+                </button>
               );
             })}
           </div>
@@ -301,10 +298,9 @@ export function AvatarShop() {
               const isUnlocked = unlocked(item.id);
               const isActive = equipped.shape === shape.id;
               return (
-                <motion.button
+                <button
+                  data-s36-card=""
                   key={shape.id}
-                  {...SPRING_LIFT}
-                  whileTap={{ scale: 0.96 }}
                   onClick={() => equipShape(shape.id)}
                   className="relative rounded-2xl p-3"
                   style={{
@@ -333,7 +329,7 @@ export function AvatarShop() {
                   }}>
                     {isActive ? 'فعال' : isUnlocked ? 'انتخاب' : `${toFaDigits(item.xp)} XP`}
                   </p>
-                </motion.button>
+                </button>
               );
             })}
           </div>
@@ -354,10 +350,9 @@ export function AvatarShop() {
               const isUnlocked = unlocked(item.id);
               const isActive = equipped.effect === effect.id;
               return (
-                <motion.button
+                <button
+                  data-s36-card=""
                   key={effect.id}
-                  {...SPRING_LIFT}
-                  whileTap={{ scale: 0.96 }}
                   onClick={() => equipEffect(effect.id)}
                   className="relative rounded-2xl p-2.5"
                   style={{
@@ -386,7 +381,7 @@ export function AvatarShop() {
                   }}>
                     {isActive ? 'فعال' : isUnlocked ? 'انتخاب' : `${toFaDigits(item.xp)} XP`}
                   </p>
-                </motion.button>
+                </button>
               );
             })}
           </div>
@@ -407,14 +402,13 @@ export function AvatarShop() {
               const isUnlocked = unlocked(item.id);
               const isActive = equipped.addons.includes(addonId);
               return (
-                <motion.button
+                <button
+                  data-s36-card=""
                   key={item.id}
-                  {...SPRING_LIFT}
-                  whileTap={{ scale: 0.96 }}
                   onClick={() => toggleAddon(addonId)}
                   className="relative text-right rounded-2xl p-3"
                   style={{
-                    background: isActive ? 'linear-gradient(135deg, rgba(183,166,246,0.14) 0%, rgba(108,86,201,0.08) 100%)' : 'var(--card)',
+                    background: isActive ? 'linear-gradient(135deg, rgba(232,103,71,0.14) 0%, rgba(193,78,51,0.08) 100%)' : 'var(--card)',
                     border: isActive ? '1px solid var(--border-gold)' : '1px solid var(--border)',
                     opacity: !isUnlocked ? 0.62 : 1,
                   }}
@@ -440,7 +434,7 @@ export function AvatarShop() {
                   }}>
                     {isActive ? 'فعال' : isUnlocked ? 'انتخاب' : `${toFaDigits(item.xp)} XP`}
                   </p>
-                </motion.button>
+                </button>
               );
             })}
           </div>

@@ -1,0 +1,18 @@
+Backup: D:\Vakilay\project\_backup-s46\s46-20261216-130551-074522.zip
+Applied and SHA256-verified:
+  OK src/app/api/subjects/laws/route.ts
+  OK src/app/vakilo-design-v2.css
+  OK src/components/app/analytics-dashboard.tsx
+  OK src/components/app/analytics-view.tsx
+  OK src/components/app/chapter-art.tsx
+  OK src/components/app/dashboard-view.tsx
+  OK src/components/app/exam-config-view.tsx
+  OK src/components/app/home-hero.module.css
+  OK src/components/app/practice-view.tsx
+  OK src/components/app/shell.tsx
+  OK src/components/app/study-laws.tsx
+  OK src/components/app/subject-art.tsx
+  OK src/components/app/subject-detail-view.tsx
+  OK src/components/app/subjects-view.tsx
+  OK src/lib/icons.tsx
+VERDICT: PASS (15 files)

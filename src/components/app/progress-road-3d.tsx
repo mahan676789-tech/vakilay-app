@@ -1,13 +1,13 @@
 'use client';
 
 /**
- * جاده پیشرفت و دستاوردها — نمای اول‌شخص سه‌بعدی هم‌راستا با هویت بصری وکیلو
+ * جاده پیشرفت و دستاوردها — نمای اول‌شخص سه‌بعدی هم‌راستا با هویت بصری وکیلای
  * ---------------------------------------------------------------------------
  * یکپارچگی با استایل وبسایت (سرمه‌ای + طلایی):
  *  - بدنه‌ی کارت دقیقاً با زبان طراحی سایت ساخته شده: نوار طلایی بالای کارت،
  *    هدر با آیکون‌باکس طلایی، وینیت محو‌شونده در رنگ کارت و نوار «پیشرفت مسیر»
  *    هم‌سبک نوار XP کارنامه امتیازی — دیگر حس بخش جدا از سایت ندارد.
- *  - شب = تم تیره سایت (سرمه‌ای #09090B با نورهای طلایی)
+ *  - شب = تم تیره سایت (سرمه‌ای #141416 با نورهای طلایی)
  *    روز = تم روشن سایت (کرم گرم #FAF8F3 + آسفالت سرمه‌ای) — نه آبی/سبز کارتونی
  *  - کوه‌های دوردست، شن‌های طلایی شناور در شب، ابرهای نرم در روز،
  *    هاله‌ی طلایی افق (جاده به نور گم می‌شود → هیچ پایانیده‌ای دیده نمی‌شود)
@@ -51,8 +51,8 @@ const TIER_RANK: Record<string, number> = { bronze: 0, silver: 1, gold: 2, plati
 const TIER_COLORS: Record<string, string> = {
   bronze: '#E08A2E',
   silver: '#A8A8B0',
-  gold: '#B7A6F6',
-  platinum: '#9C8BF0',
+  gold: '#E86747',
+  platinum: '#E86747',
 };
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -103,9 +103,9 @@ const CAR_D0 = 20;         // نقطه شروع دوربین
 const CAR_PASS = 32;       // فاصله عبور دوربین از تابلوی کسب‌شده
 
 /**
- * پالت صحنه — برگرفته از توکن‌های طراحی وکیلو:
- *   دارک:  background #09090B / card #0F0F12 / gold #B7A6F6
- *   لایت:  background #FAF8F3 (کرم گرم) / gold #6C56C9
+ * پالت صحنه — برگرفته از توکن‌های طراحی وکیلای:
+ *   دارک:  background #141416 / card #151314 / gold #E86747
+ *   لایت:  background #FAF8F3 (کرم گرم) / gold #C14E33
  * جاده آسفالتِ سرمه‌ای + خطوط طلایی در هر دو تم؛ تفاوت فقط در آسمان/زمین/نور است.
  */
 const THEME = {
@@ -126,7 +126,7 @@ const THEME = {
     hemiSky: '#33333A', hemiGnd: '#0E0E10', hemiI: 0.55,
     dirColor: '#A3A3AB', dirI: 0.4,
     ground: '#111113', shoulder: '#141417', road: '#9A9AA2',
-    dash: '#B7A6F6', asphalt: '#141417', edge: 'rgba(190,200,230,0.45)',
+    dash: '#E86747', asphalt: '#141417', edge: 'rgba(190,200,230,0.45)',
     postPole: '#46464E',
     mountNear: '#0E0E10', mountFar: '#131316',
     beacon: 0.5, firefly: 0.9,
@@ -158,7 +158,7 @@ function paintRoad(ctx: CanvasRenderingContext2D, day: boolean) {
     // ذرات طلایی ریز (بازتاب نور چراغ‌ها) — جزئیات هم‌رنگ برند
     for (let i = 0; i < 55; i++) {
       const x = Math.random() * 256, y = Math.random() * 256;
-      ctx.fillStyle = 'rgba(183,166,246,0.05)';
+      ctx.fillStyle = 'rgba(232,103,71,0.05)';
       ctx.fillRect(x, y, 2, 2);
     }
   }
@@ -171,7 +171,7 @@ function paintRoad(ctx: CanvasRenderingContext2D, day: boolean) {
     ctx.fillStyle = T.dash;
     ctx.fillRect(122, 6, 12, 142);
   } else {
-    ctx.shadowColor = 'rgba(183,166,246,0.8)';
+    ctx.shadowColor = 'rgba(232,103,71,0.8)';
     ctx.shadowBlur = 10;
     ctx.fillStyle = T.dash;
     ctx.fillRect(122, 6, 12, 142);
@@ -255,7 +255,7 @@ function paintSign(ctx: CanvasRenderingContext2D, b: BadgeItem, day: boolean) {
 
   if (b.isEarned) {
     const g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, '#DACEFC'); g.addColorStop(0.5, '#B7A6F6'); g.addColorStop(1, '#6C56C9');
+    g.addColorStop(0, '#F68656'); g.addColorStop(0.5, '#E86747'); g.addColorStop(1, '#C14E33');
     ctx.fillStyle = g;
   } else {
     ctx.fillStyle = day ? '#F4F4F5' : '#1E1E23';
@@ -269,7 +269,7 @@ function paintSign(ctx: CanvasRenderingContext2D, b: BadgeItem, day: boolean) {
   const mx = 104, my = H / 2, mr = 62;
   ctx.beginPath();
   ctx.arc(mx, my, mr, 0, Math.PI * 2);
-  ctx.fillStyle = b.isEarned ? '#09090B' : tier;
+  ctx.fillStyle = b.isEarned ? '#141416' : tier;
   ctx.fill();
   ctx.lineWidth = 5;
   ctx.strokeStyle = 'rgba(255,255,255,0.75)';
@@ -283,7 +283,7 @@ function paintSign(ctx: CanvasRenderingContext2D, b: BadgeItem, day: boolean) {
     ctx.lineWidth = 13;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#B7A6F6';
+    ctx.strokeStyle = '#E86747';
     ctx.stroke();
   } else {
     // قفل
@@ -326,7 +326,7 @@ function paintSign(ctx: CanvasRenderingContext2D, b: BadgeItem, day: boolean) {
   // برچسب وضعیت
   ctx.font = '700 27px ' + canvasFontFamily() + ', Tahoma, sans-serif';
   const label = b.isEarned ? 'کسب شد' : 'در مسیر پیشرفت';
-  ctx.fillStyle = b.isEarned ? '#09090B' : day ? 'rgba(26,40,72,0.62)' : 'rgba(234,240,255,0.6)';
+  ctx.fillStyle = b.isEarned ? '#141416' : day ? 'rgba(26,40,72,0.62)' : 'rgba(234,240,255,0.6)';
   ctx.fillText(label, W - 34, H / 2 + 42);
 }
 
@@ -512,14 +512,14 @@ function paintScaleStation(
   const S = 256;
   ctx.clearRect(0, 0, S, S);
   const cx = S / 2, cy = S / 2, R = 116;
-  const gold = '#B7A6F6';
+  const gold = '#E86747';
 
   // دیسک
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, Math.PI * 2);
   if (unlocked) {
     const g = ctx.createLinearGradient(0, 0, S, S);
-    g.addColorStop(0, '#DACEFC'); g.addColorStop(0.5, '#B7A6F6'); g.addColorStop(1, '#6C56C9');
+    g.addColorStop(0, '#F68656'); g.addColorStop(0.5, '#E86747'); g.addColorStop(1, '#C14E33');
     ctx.fillStyle = g;
   } else {
     ctx.fillStyle = day ? '#F4F4F5' : '#1E1E23';
@@ -534,7 +534,7 @@ function paintScaleStation(
   if (item.kind === 'tier') {
     const t = MASCOT_TIER_COLORS[item.refId];
     const main = unlocked ? (t?.primary ?? gold) : lockedColor;
-    const lite = unlocked ? (t?.light ?? '#DACEFC') : 'rgba(138,147,180,0.55)';
+    const lite = unlocked ? (t?.light ?? '#F68656') : 'rgba(138,147,180,0.55)';
     drawMiniScale(ctx, cx, cy - 22, 72, main, lite);
   } else if (item.kind === 'addon') {
     drawAddonGlyph(ctx, item.refId, cx, cy - 24, 52, unlocked ? gold : lockedColor);
@@ -749,7 +749,7 @@ export function ProgressRoad3D({ user }: { user: RoadUser }) {
     skyGroup.add(dome);
 
     const sunMat = new THREE.SpriteMaterial({
-      map: makeGlowTexture('rgba(218,206,252,1)', 'rgba(183,166,246,0.85)'),
+      map: makeGlowTexture('rgba(246,134,86,1)', 'rgba(232,103,71,0.85)'),
       transparent: true, fog: false, depthWrite: false,
     });
     const sun = new THREE.Sprite(sunMat);
@@ -758,7 +758,7 @@ export function ProgressRoad3D({ user }: { user: RoadUser }) {
     skyGroup.add(sun);
 
     const moonMat = new THREE.SpriteMaterial({
-      map: makeGlowTexture('rgba(220,240,228,1)', 'rgba(183,166,246,0.55)'),
+      map: makeGlowTexture('rgba(220,240,228,1)', 'rgba(232,103,71,0.55)'),
       transparent: true, fog: false, depthWrite: false,
     });
     const moon = new THREE.Sprite(moonMat);
@@ -819,7 +819,7 @@ export function ProgressRoad3D({ user }: { user: RoadUser }) {
 
     /* --- هاله‌ی طلایی افق؛ جاده به نور گم می‌شود --- */
     const horizonBeaconMat = new THREE.SpriteMaterial({
-      map: makeGlowTexture('rgba(200,235,210,1)', 'rgba(183,166,246,0.5)'),
+      map: makeGlowTexture('rgba(200,235,210,1)', 'rgba(232,103,71,0.5)'),
       transparent: true, opacity: 0,
       blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
     });
@@ -840,7 +840,7 @@ export function ProgressRoad3D({ user }: { user: RoadUser }) {
     }
     ffGeo.setAttribute('position', new THREE.Float32BufferAttribute(ffPos, 3));
     const ffMat = new THREE.PointsMaterial({
-      map: makeGlowTexture('rgba(180,225,195,1)', 'rgba(183,166,246,0.45)'),
+      map: makeGlowTexture('rgba(180,225,195,1)', 'rgba(232,103,71,0.45)'),
       size: 0.55, transparent: true, opacity: 0, sizeAttenuation: true,
       blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
     });
@@ -856,7 +856,7 @@ export function ProgressRoad3D({ user }: { user: RoadUser }) {
     dir.position.set(-60, 90, -120);
     scene.add(dir);
     // نور گرم جلو دوربین (شب) — مثل چراغ خودرو
-    const headlight = new THREE.PointLight('#B7A6F6', 0, 60, 1.7);
+    const headlight = new THREE.PointLight('#E86747', 0, 60, 1.7);
     scene.add(headlight);
 
     /* --- زمین --- */
@@ -924,10 +924,10 @@ export function ProgressRoad3D({ user }: { user: RoadUser }) {
     glowGeo.translate(0, 1.2, 0);
     const poleMat = new THREE.MeshLambertMaterial({ color: THEME.night.postPole });
     const capMat = new THREE.MeshLambertMaterial({
-      color: '#B7A6F6', emissive: '#B7A6F6', emissiveIntensity: 0,
+      color: '#E86747', emissive: '#E86747', emissiveIntensity: 0,
     });
     const glowMat = new THREE.MeshBasicMaterial({
-      color: '#B7A6F6', transparent: true, opacity: 0.12,
+      color: '#E86747', transparent: true, opacity: 0.12,
       blending: THREE.AdditiveBlending, depthWrite: false,
     });
     const poles = new THREE.InstancedMesh(poleGeo, poleMat, postCount);
@@ -982,7 +982,7 @@ export function ProgressRoad3D({ user }: { user: RoadUser }) {
       group.add(board);
 
       const ringMat = new THREE.MeshBasicMaterial({
-        color: b.isEarned ? '#B7A6F6' : '#6B6B74',
+        color: b.isEarned ? '#E86747' : '#6B6B74',
         transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide,
       });
       const ring = new THREE.Mesh(new THREE.CircleGeometry(2.4, 36), ringMat);
@@ -992,7 +992,7 @@ export function ProgressRoad3D({ user }: { user: RoadUser }) {
 
       // ستون نور نشان بعدی — از دور قابل مشاهده است
       const beaconMat = new THREE.MeshBasicMaterial({
-        color: '#B7A6F6', transparent: true, opacity: 0.13,
+        color: '#E86747', transparent: true, opacity: 0.13,
         blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false,
       });
       const beacon = new THREE.Mesh(beaconGeo, beaconMat);
@@ -1061,7 +1061,7 @@ export function ProgressRoad3D({ user }: { user: RoadUser }) {
       group.add(ring);
 
       const beaconMat = new THREE.MeshBasicMaterial({
-        color: '#B7A6F6', transparent: true, opacity: 0.11,
+        color: '#E86747', transparent: true, opacity: 0.11,
         blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false,
       });
       const beacon = new THREE.Mesh(stationBeaconGeo, beaconMat);
@@ -1263,14 +1263,14 @@ export function ProgressRoad3D({ user }: { user: RoadUser }) {
           const pulse = 0.5 + 0.5 * Math.sin(elapsed * 3.1);
           s.ring.scale.setScalar(1 + 0.22 * pulse);
           s.ringMat.opacity = 0.3 + 0.3 * pulse;
-          s.ringMat.color.set('#B7A6F6');
+          s.ringMat.color.set('#E86747');
           s.beaconMat.opacity = 0.1 + 0.08 * pulse;
         } else if (s.badge.isEarned) {
           // تپش ملایم طلایی برای نشان‌های کسب‌شده
           const soft = 0.5 + 0.5 * Math.sin(elapsed * 1.5 + si * 0.8);
           s.ring.scale.setScalar(1);
           s.ringMat.opacity = 0.2 + 0.12 * soft;
-          s.ringMat.color.set('#B7A6F6');
+          s.ringMat.color.set('#E86747');
         } else {
           s.ring.scale.setScalar(1);
           s.ringMat.opacity = 0.12;
@@ -1294,13 +1294,13 @@ export function ProgressRoad3D({ user }: { user: RoadUser }) {
           const pulse = 0.5 + 0.5 * Math.sin(elapsed * 3.1);
           st.ring.scale.setScalar(1 + 0.22 * pulse);
           st.ringMat.opacity = 0.3 + 0.3 * pulse;
-          st.ringMat.color.set('#B7A6F6');
+          st.ringMat.color.set('#E86747');
           st.beaconMat.opacity = 0.1 + 0.08 * pulse;
         } else if (unlocked) {
           const soft = 0.5 + 0.5 * Math.sin(elapsed * 1.5 + si * 0.8);
           st.ring.scale.setScalar(1);
           st.ringMat.opacity = 0.18 + 0.1 * soft;
-          st.ringMat.color.set('#B7A6F6');
+          st.ringMat.color.set('#E86747');
         } else {
           st.ring.scale.setScalar(1);
           st.ringMat.opacity = 0.1;

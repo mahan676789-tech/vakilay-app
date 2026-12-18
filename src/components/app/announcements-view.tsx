@@ -26,7 +26,6 @@ interface AnnouncementItem {
 const EXAM_TYPES = [
   { value: 'all', label: 'همه', icon: Globe },
   { value: 'vekalat', label: 'آزمون وکالت', icon: VakiloScaleIcon },
-  { value: 'sardaftari', label: 'سردفتری', icon: FileSignature },
   { value: 'sanjesh', label: 'آزمون‌های آزمایشی', icon: GraduationCap },
   { value: 'general', label: 'سایر', icon: Info },
 ];
@@ -41,7 +40,7 @@ const CATEGORIES = [
 ];
 
 const TYPE_BORDER: Record<string, string> = {
-  info: 'var(--info, #9C8BF0)',
+  info: 'var(--info, #E86747)',
   success: 'var(--success, #34D399)',
   warning: 'var(--warning, #FBBF24)',
   error: 'var(--error, #F87171)',
@@ -207,14 +206,14 @@ export function AnnouncementsView() {
                           </span>
                           <span
                             className="px-2 py-0.5 rounded-md text-[9px] font-bold"
-                            style={{ background: 'rgba(156, 139, 240,0.12)', color: '#9C8BF0', border: '1px solid rgba(156, 139, 240,0.25)' }}
+                            style={{ background: 'rgba(232, 103, 71,0.12)', color: '#E86747', border: '1px solid rgba(232, 103, 71,0.25)' }}
                           >
                             {a.category}
                           </span>
                           {a.year && (
                             <span
                               className="px-2 py-0.5 rounded-md text-[9px] font-bold tabular-nums"
-                              style={{ background: 'rgba(183,166,246,0.10)', color: 'var(--gold-light)', border: '1px solid var(--border-gold)' }}
+                              style={{ background: 'rgba(232,103,71,0.10)', color: 'var(--gold-light)', border: '1px solid var(--border-gold)' }}
                             >
                               دوره {toFaYear(a.year)}
                             </span>

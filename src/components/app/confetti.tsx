@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 
 const COLORS = [
-  '#B7A6F6', '#8b5cf6', '#f59e0b', '#9C8BF0', '#ef4444',
-  '#9C8BF0', '#9C8BF0', '#A1A1AA', '#eab308', '#DACEFC',
+  '#E86747', '#8b5cf6', '#f59e0b', '#E86747', '#ef4444',
+  '#E86747', '#E86747', '#A1A1AA', '#eab308', '#F68656',
 ];
 
 interface ConfettiProps {

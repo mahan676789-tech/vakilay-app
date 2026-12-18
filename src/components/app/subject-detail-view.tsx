@@ -10,10 +10,11 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
 import {
-  BookOpen, ChevronLeft, CheckCircle2, Circle, ArrowLeft,
-  GraduationCap, Zap, Clock, Brain, Trophy, ChevronDown,
+  BookOpen, ChevronLeft, CheckCircle2, Circle,
+  GraduationCap, Zap, Clock, Brain, ChevronDown,
 } from 'lucide-react';
-import {getIcon, toFaDigits } from '@/lib/icons'
+import {getIcon, getSubjectIcon, toFaDigits } from '@/lib/icons'
+import { getChapterIcon, getTopicIcon } from './chapter-art';
 import SloshGauge from '@/components/react-bits/SloshGauge';
 
 interface SubjectDetail {
@@ -79,7 +80,16 @@ export function SubjectDetailView({ slug }: { slug: string }) {
       }
       ch.topics.push(t);
     }
-    list.sort((a, b) => a.order - b.order);
+    const civilNumber = (name: string) => {
+      const normalized = name.replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+        .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+      const match = normalized.match(/مدنی\s*(\d+)/);
+      return match ? Number(match[1]) : null;
+    };
+    list.sort((a, b) => {
+      const an = civilNumber(a.title), bn = civilNumber(b.title);
+      return an !== null && bn !== null ? an - bn : a.order - b.order;
+    });
     return list;
   }, [data]);
 
@@ -97,35 +107,6 @@ export function SubjectDetailView({ slug }: { slug: string }) {
       else next.add(key);
       return next;
     });
-  };
-
-  const startSubjectQuiz = async () => {
-    if (!data) return;
-    setStartingQuiz('subject');
-    try {
-      const r = await fetch('/api/quiz/start', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          subjectId: data.subject.id,
-          mode: 'subject',
-          questionCount: 10,
-        }),
-      });
-      const result = await r.json();
-      if (!r.ok) throw new Error(result.error || 'خطا');
-      startQuiz({
-        attemptId: result.attemptId,
-        questions: result.questions,
-        mode: 'subject',
-        title: `آزمون جامع: ${data.subject.title}`,
-      });
-      setView({ name: 'dashboard' });
-    } catch (e: any) {
-      toast.error(e.message);
-    } finally {
-      setStartingQuiz(null);
-    }
   };
 
   const startTopicQuiz = async (topic: Topic) => {
@@ -169,12 +150,14 @@ export function SubjectDetailView({ slug }: { slug: string }) {
   }
 
   const s = data.subject;
-  const Icon = getIcon(s.icon);
+  const Icon = getSubjectIcon(s.icon, s.slug);
   const totalQuestions = s.topics.reduce((acc, t) => acc + t.questionCount, 0);
   const hasChapters = chapters.some((c) => c.title);
 
-  const renderTopicCard = (topic: Topic, idx: number) => (
-    <Card key={topic.id} className="card-lift hover:border-primary/30 overflow-hidden">
+  const renderTopicCard = (topic: Topic, idx: number) => {
+    const TopicIcon = getTopicIcon(topic.title);
+    return (
+    <Card key={topic.id} className="card-lift overflow-hidden">
       <CardContent className="p-0">
         <div className="flex items-stretch">
           {/* Order badge / read state — gold circle with checkmark when read */}
@@ -185,14 +168,12 @@ export function SubjectDetailView({ slug }: { slug: string }) {
               <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center"
                 style={{
                   background: 'var(--grad-gold)',
-                  boxShadow: '0 4px 12px -2px rgba(183,166,246,0.40), inset 0 1px 0 rgba(255,255,255,0.25)',
+                  boxShadow: '0 4px 12px -2px rgba(232,103,71,0.40), inset 0 1px 0 rgba(255,255,255,0.25)',
                 }}>
                 <CheckCircle2 className="w-6 h-6 text-[var(--navy)]" strokeWidth={2.5} />
               </div>
             ) : (
-              <span className="text-2xl font-bold text-muted-foreground">
-                {toFaDigits(idx + 1)}
-              </span>
+              <TopicIcon className="w-6 h-6 text-muted-foreground" aria-label={`مبحث ${toFaDigits(idx + 1)}`} />
             )}
           </div>
 
@@ -252,7 +233,8 @@ export function SubjectDetailView({ slug }: { slug: string }) {
         </div>
       </CardContent>
     </Card>
-  );
+    );
+  };
 
   return (
     <div className="space-y-5">
@@ -292,33 +274,12 @@ export function SubjectDetailView({ slug }: { slug: string }) {
               radius={16}
               ticks={4}
               unit="٪"
-              liquidColor="#B7A6F6"
+              liquidColor="#E86747"
               glassColor="rgba(255,255,255,0.14)"
               ariaLabel={`پیشرفت مطالعه ${s.title}`}
               className="shrink-0 hidden min-[400px]:block"
             />
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Subject-level test */}
-      <Card>
-        <CardContent className="p-5 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white shadow-lg shrink-0">
-            <Trophy className="w-6 h-6" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <h3 className="font-bold text-base">آزمون جامع درس</h3>
-            <p className="text-xs text-muted-foreground">۱۰ سوال از تمامی مباحث این درس، با احتساب امتیاز اضافی</p>
-          </div>
-          <Button
-            onClick={startSubjectQuiz}
-            disabled={startingQuiz === 'subject'}
-            className="bg-gradient-to-l from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700"
-          >
-            {startingQuiz === 'subject' ? 'در حال آماده‌سازی...' : 'شروع آزمون'}
-            {startingQuiz !== 'subject' && <ArrowLeft className="w-4 h-4 mr-1" />}
-          </Button>
         </CardContent>
       </Card>
 
@@ -335,18 +296,20 @@ export function SubjectDetailView({ slug }: { slug: string }) {
               const chRead = ch.topics.filter((t) => t.isRead).length;
               const chProgress = ch.topics.length > 0 ? Math.round((chRead / ch.topics.length) * 100) : 0;
               const isOpen = expandedChapters.has(ch.key);
+              const ChapterIcon = getChapterIcon(ch.title);
               return (
                 <div key={ch.key || 'misc'} className="rounded-2xl border border-border overflow-hidden bg-card/40">
                   {/* Chapter header — click to expand/collapse the مباحث */}
                   <button
                     onClick={() => toggleChapter(ch.key)}
-                    className="w-full flex items-center gap-3 p-4 text-right hover:bg-muted/40 transition-colors"
+                    aria-expanded={isOpen}
+                    className="vk-push w-full flex items-center gap-3 p-4 text-right hover:bg-muted/40 transition-colors"
                   >
                     <div
                       className="h-9 px-3 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0"
-                      style={{ background: 'var(--grad-gold)', color: 'var(--navy)', boxShadow: '0 3px 10px -2px rgba(183,166,246,0.45)' }}
+                      style={{ background: 'var(--grad-gold)', color: 'var(--navy)', boxShadow: '0 3px 10px -2px rgba(232,103,71,0.45)' }}
                     >
-                      {ch.title}
+                      <ChapterIcon className="w-4 h-4 ml-2" aria-hidden="true" />{ch.title}
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-bold truncate">{ch.desc || 'سرفصل'}</p>

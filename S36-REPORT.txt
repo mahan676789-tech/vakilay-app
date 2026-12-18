@@ -1,0 +1,15 @@
+Backup: D:\Vakilay\project\_backup-s36\s36-20261214-145646-744699.zip
+Applied and SHA256-verified:
+  OK src/app/globals.css
+  OK src/app/vakilo-design-v2.css
+  OK src/components/app/avatar-shop.tsx
+  OK src/components/app/card-motion.tsx
+  OK src/components/app/client-effects-wrapper.tsx
+  OK src/components/app/exam-config-view.tsx
+  OK src/components/app/legal-library-view.tsx
+  OK src/components/app/past-exams-view.tsx
+  OK src/components/app/practice-player.tsx
+  OK src/components/app/practice-view.tsx
+  OK src/components/app/subject-detail-view.tsx
+  OK src/components/app/subjects-view.tsx
+VERDICT: PASS (12 files)

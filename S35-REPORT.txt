@@ -1,0 +1,12 @@
+Backup: D:\Vakilay\project\_backup-s35\s35-20261214-143943-752938.zip
+Applied and SHA256-verified:
+  OK src/app/layout.tsx
+  OK src/app/vakilo-design-v2.css
+  OK src/components/app/analytics-dashboard.tsx
+  OK src/components/app/exam-config-view.tsx
+  OK src/components/app/shell.tsx
+  OK src/components/app/study-plan-view.tsx
+  OK src/components/app/subject-detail-view.tsx
+  OK src/components/app/subject-icons.tsx
+  OK src/lib/icons.tsx
+VERDICT: PASS (9 files)

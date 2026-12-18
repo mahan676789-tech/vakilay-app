@@ -1,7 +1,7 @@
 'use client';
 /**
  * CardSwap — از React Bits (reactbits.dev)
- * تطبیق وکیلو:
+ * تطبیق وکیلای:
  *  - حذف وابستگی hugeicons و تصاویر پیش‌فرض unsplash (آیتم پیش‌فرض فقط متن)
  *  - چیدمان استک به سمت چپ (مناسب RTL فارسی — کارت‌های بعدی سمت آیندهٔ خواندن)
  * لایسنس MIT + Commons Clause
@@ -474,7 +474,7 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
         delay: s0.delay
       };
 
-      /** وکیلو (RTL): استک به سمت چپ — کارت‌های بعدی سمت آیندهٔ خواندن فارسی */
+      /** وکیلای (RTL): استک به سمت چپ — کارت‌های بعدی سمت آیندهٔ خواندن فارسی */
       const slot = (position: number, s: Settings): Pose => {
         const q = Math.min(position, s.visible);
         const spread = 1 + state.spread;

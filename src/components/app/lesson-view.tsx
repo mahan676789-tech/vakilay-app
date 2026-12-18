@@ -156,7 +156,7 @@ function LegalArticleModal({ articleId, onClose }: LegalArticleModalProps) {
         showTimer={false}
         pattern="sweep"
         grid={4}
-        color="#B7A6F6"
+        color="#E86747"
         glow
         cellSize={7}
         fontSize={13}
@@ -301,6 +301,10 @@ export function LessonView({ topicId, focusMode: initialFocus = false }: { topic
           setData(null);
         } else {
           setData(d);
+          // A per-user, per-browser hint; the home API validates it against the database.
+          if (!d.isRead && d.viewerId && d.topic?.id) {
+            try { localStorage.setItem('vakilay-last-open:' + d.viewerId, d.topic.id); } catch { /* storage may be disabled */ }
+          }
           // درس قبلاً خوانده شده → کارت قدم بعدی بلافاصله نمایش داده شود
           if (d.isRead) setShowNextCard(true);
         }

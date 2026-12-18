@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 
 /**
- * وکیلو — Scale of Justice Mascot (v18)
+ * وکیلای — Scale of Justice Mascot (v18)
  * Features: دو نخ V شکل برای هر کاسه، کاسه‌های توپر، sway ملایم.
  * (درخواست کاربر: هر کاسه با دو نخ نگه داشته شود نه یک زنجیر تک؛ کاسه توپر باشد نه سوراخ)
  */
@@ -132,10 +132,10 @@ function ScaleSvg({ colors, tier, effect, shape, addons, animate, size }: any) {
       {/* Addon: golden base plinth */}
       {has('golden-base') && (
         <g>
-          <rect x="30" y="78.6" width="40" height="1.6" rx="0.8" fill="#DACEFC" />
-          <rect x="34" y="83.4" width="32" height="1.6" rx="0.8" fill="#DACEFC" opacity="0.9" />
-          <ellipse cx="50" cy="89.4" rx="17" ry="2.2" fill="#DACEFC" opacity="0.75" />
-          <ellipse cx="50" cy="78.6" rx="20" ry="1.2" fill="#DACEFC" opacity="0.45" />
+          <rect x="30" y="78.6" width="40" height="1.6" rx="0.8" fill="#F68656" />
+          <rect x="34" y="83.4" width="32" height="1.6" rx="0.8" fill="#F68656" opacity="0.9" />
+          <ellipse cx="50" cy="89.4" rx="17" ry="2.2" fill="#F68656" opacity="0.75" />
+          <ellipse cx="50" cy="78.6" rx="20" ry="1.2" fill="#F68656" opacity="0.45" />
         </g>
       )}
 
@@ -156,7 +156,7 @@ function ScaleSvg({ colors, tier, effect, shape, addons, animate, size }: any) {
           <rect x="60" y="73.5" width="13" height="6.5" rx="1" fill="#33333A" />
           <rect x="60" y="73.5" width="13" height="1.7" rx="0.8" fill={colors.primary} />
           <rect x="61.2" y="75.2" width="10.6" height="4.2" rx="0.5" fill="#F5F1E6" />
-          <line x1="66.5" y1="73.5" x2="66.5" y2="80" stroke="#DACEFC" strokeWidth="0.8" />
+          <line x1="66.5" y1="73.5" x2="66.5" y2="80" stroke="#F68656" strokeWidth="0.8" />
           <line x1="62.2" y1="76.6" x2="65" y2="76.6" stroke="#C9BC96" strokeWidth="0.4" />
           <line x1="62.2" y1="78" x2="65" y2="78" stroke="#C9BC96" strokeWidth="0.4" />
           <line x1="68" y1="76.6" x2="70.8" y2="76.6" stroke="#C9BC96" strokeWidth="0.4" />
@@ -173,9 +173,9 @@ function ScaleSvg({ colors, tier, effect, shape, addons, animate, size }: any) {
       {has('judge-robe') && (
         <g>
           <path d="M 46.5 34 C 43.5 48 45 62 41.5 79 L 58.5 79 C 55 62 56.5 48 53.5 34 Z" fill="#1E1E23" opacity="0.96" />
-          <path d="M 41.5 79 L 58.5 79 L 58.5 76.6 L 41.5 76.6 Z" fill="#B7A6F6" opacity="0.85" />
-          <path d="M 46.5 34 L 50 38 L 53.5 34 L 50 31.5 Z" fill="#B7A6F6" opacity="0.9" />
-          <path d="M 50 38 L 50 76.6" stroke="#6C56C9" strokeWidth="0.5" opacity="0.5" />
+          <path d="M 41.5 79 L 58.5 79 L 58.5 76.6 L 41.5 76.6 Z" fill="#E86747" opacity="0.85" />
+          <path d="M 46.5 34 L 50 38 L 53.5 34 L 50 31.5 Z" fill="#E86747" opacity="0.9" />
+          <path d="M 50 38 L 50 76.6" stroke="#C14E33" strokeWidth="0.5" opacity="0.5" />
         </g>
       )}
 
@@ -316,8 +316,8 @@ export const TIER_COLORS: Record<string, { primary: string; light: string; dark:
   bronze: { primary: '#CD7F32', light: '#E8A87C', dark: '#8B4513', label: 'برنزی' },
   iron: { primary: '#71797E', light: '#A4AAAE', dark: '#36454F', label: 'آهنی' },
   steel: { primary: '#B0B0B8', light: '#E4E4E7', dark: '#686878', label: 'فولادی' },
-  gold: { primary: '#B7A6F6', light: '#DACEFC', dark: '#5541AE', label: 'طلایی' },
-  diamond: { primary: '#DACEFC', light: '#F4F4F5', dark: '#9C8BF0', label: 'الماس' },
+  gold: { primary: '#E86747', light: '#F68656', dark: '#A33F27', label: 'طلایی' },
+  diamond: { primary: '#F68656', light: '#F4F4F5', dark: '#E86747', label: 'الماس' },
 };
 
 export const SCALE_TIERS = ['wood', 'bronze', 'iron', 'steel', 'gold', 'diamond'];

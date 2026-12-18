@@ -83,7 +83,7 @@ export async function GET(req: Request) {
 
   // Find lessons that reference this article
   const lessons = await db.lesson.findMany({
-    where: { legalArticleIds: { contains: article.id } },
+    where: { legalArticleIds: { contains: article.id }, isUserCreated: false },
     include: {
       topic: {
         select: {

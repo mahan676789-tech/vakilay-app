@@ -9,10 +9,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
 import {
-  Dumbbell, Layers, ListChecks, Edit3, CheckCircle2,
-  Target, ChevronLeft, ChevronDown, BookOpen,
-} from 'lucide-react';
-import { toFaDigits, getIcon, getColor } from '@/lib/icons';
+  Dumbbell, Layers, ListChecks, CheckCircle2,
+  Target, ChevronLeft, ChevronDown, BookOpen } from 'lucide-react';
+import { getChapterIcon } from './chapter-art';
+import { toFaDigits, getIcon, getSubjectIcon } from '@/lib/icons';
 import { ScrollReveal } from './scroll-reveal';
 import GooeyNav from '@/components/react-bits/GooeyNav';
 import LatticeLoader from '@/components/react-bits/LatticeLoader';
@@ -32,7 +32,7 @@ function useAppTheme(): 'dark' | 'light' {
 }
 
 /* ================= انواع ================= */
-type ModeKey = 'flashcard' | 'truefalse' | 'mcq' | 'blank';
+type ModeKey = 'flashcard' | 'truefalse' | 'mcq';
 
 interface ChapterMeta {
   name: string;
@@ -58,9 +58,7 @@ interface SubjectMeta {
 const MODE_META: Record<ModeKey, { title: string; desc: string; icon: React.ElementType }> = {
   flashcard: { title: 'فلش‌کارت', desc: 'مرور کارت‌های هر درس', icon: Layers },
   truefalse: { title: 'درست و غلط', desc: 'قضاوت سریع درباره گزاره‌ها', icon: CheckCircle2 },
-  mcq: { title: 'چهارگزینه‌ای', desc: 'سوالات استاندارد تستی', icon: ListChecks },
-  blank: { title: 'جا خالی', desc: 'پر کردن جای خالی جمله', icon: Edit3 },
-};
+  mcq: { title: 'چهارگزینه‌ای', desc: 'سوالات تستی و جای خالی', icon: ListChecks } };
 
 const SESSION_LENGTH = 10;
 
@@ -84,16 +82,6 @@ export function PracticeView() {
       .finally(() => setLoading(false));
   }, []);
 
-  /* اجرای خودکار حالت‌های منو — تمرین نامحدود / تصادفی از ابزارهای یادگیری */
-  useEffect(() => {
-    const v = view as { name: string; mode?: string };
-    if (v.name === 'practice' && (v.mode === 'unlimited' || v.mode === 'random')) {
-      if (v.mode === 'unlimited') startUnlimitedPractice();
-      else startRandomPractice();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view]);
-
   /* انتخاب درس — فلش‌کارت: شروع مستقیم؛ بقیه: باز شدن فصل‌ها زیر همان کارت */
   const selectSubject = (s: SubjectMeta) => {
     if (openMode === 'flashcard') {
@@ -110,7 +98,7 @@ export function PracticeView() {
   };
 
   /* ===== شروع جلسه‌ها ===== */
-  const fetchModeQuestions = async (mode: 'mcq' | 'truefalse' | 'blank', subjectId?: string, chapter?: string) => {
+  const fetchModeQuestions = async (mode: 'mcq' | 'truefalse', subjectId?: string, chapter?: string) => {
     const p = new URLSearchParams({ mode, limit: String(SESSION_LENGTH) });
     if (subjectId) p.set('subjectId', subjectId);
     if (chapter) p.set('chapter', chapter);
@@ -119,7 +107,7 @@ export function PracticeView() {
     return (d.questions || []) as any[];
   };
 
-  const startChapterSession = async (mode: 'mcq' | 'truefalse' | 'blank', subject: SubjectMeta, chapter?: string) => {
+  const startChapterSession = async (mode: 'mcq' | 'truefalse', subject: SubjectMeta, chapter?: string) => {
     setStarting(true);
     try {
       const questions = await fetchModeQuestions(mode, subject.id, chapter);
@@ -148,26 +136,6 @@ export function PracticeView() {
     setView({ name: 'flashcards' });
   };
 
-  const startUnlimitedPractice = async () => {
-    try {
-      const r = await fetch('/api/practice/search?limit=50');
-      const d = await r.json();
-      if (!d.questions || d.questions.length === 0) { toast.error('سوالی یافت نشد'); return; }
-      const shuffled = [...d.questions].sort(() => Math.random() - 0.5);
-      startPractice(shuffled, 'unlimited', 'تمرین نامحدود');
-    } catch { toast.error('خطا'); }
-  };
-
-  const startRandomPractice = async () => {
-    try {
-      const r = await fetch('/api/practice/search?limit=50');
-      const d = await r.json();
-      if (!d.questions || d.questions.length === 0) { toast.error('سوالی یافت نشد'); return; }
-      const shuffled = [...d.questions].sort(() => Math.random() - 0.5).slice(0, SESSION_LENGTH);
-      startPractice(shuffled, 'random', 'تمرین تصادفی');
-    } catch { toast.error('خطا'); }
-  };
-
   const startMistakesPractice = async () => {
     try {
       const r = await fetch('/api/practice/mistakes');
@@ -188,31 +156,27 @@ export function PracticeView() {
           </div>
           <div className="flex-1">
             <h1 className="text-xl sm:text-2xl font-extrabold">تمرین و سوالات</h1>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-              {toFaDigits(meta.length)} درس · {toFaDigits(SESSION_LENGTH)} سوال در هر جلسه
-            </p>
           </div>
         </header>
       </ScrollReveal>
 
       {/* ==== اشتباهات من — v16: به بالای صفحه منتقل شد (درخواست کاربر) ==== */}
       <ScrollReveal type="up" delay={60}>
-        <motion.button
-          whileTap={{ scale: 0.98 }}
+        <button
+          type="button"
           onClick={startMistakesPractice}
-          className="w-full rounded-2xl p-3.5 flex items-center gap-3 text-right transition-all btn-press"
-          style={{ background: 'var(--card)', border: '1px solid var(--border)' }}
+          className="glass-card card-lift w-full rounded-2xl p-4 flex items-center gap-3 text-right cursor-pointer"
         >
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+          <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
             style={{ background: 'var(--grad-gold-soft)', color: 'var(--gold)', border: '1px solid var(--border-gold)' }}>
-            <Target className="w-5 h-5" strokeWidth={2.4} />
+            <Target className="w-6 h-6" strokeWidth={2} />
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-bold text-sm">اشتباهات من</p>
             <p className="text-[10px] text-muted-foreground">فقط سوالاتی که غلط زدی — با اولویت بیشترین اشتباه</p>
           </div>
           <ChevronLeft className="w-4 h-4 text-muted-foreground shrink-0" />
-        </motion.button>
+        </button>
       </ScrollReveal>
 
       {/* ==== ۴ حالت تمرین — v27: سوییچ چسبناک GooeyNav ری‌اکت‌بیتس (حباب بنفش + ذرات گوئی) ==== */}
@@ -228,9 +192,9 @@ export function PracticeView() {
             })}
             activeIndex={(Object.keys(MODE_META) as ModeKey[]).indexOf(openMode)}
             onChange={(i) => switchMode((Object.keys(MODE_META) as ModeKey[])[i])}
-            color="#6C56C9"
+            color="#C14E33"
             activeTextColor="#ffffff"
-            colors={['#B7A6F6', '#DACEFC', '#9C8BF0', '#8f79ec']}
+            colors={['#E86747', '#F68656', '#E86747', '#8f79ec']}
             size="sm"
             frame={false}
             theme={appTheme}
@@ -260,7 +224,7 @@ export function PracticeView() {
           ) : (
             <div className="space-y-2">
               {meta.map((s, idx) => {
-                const Icon = getIcon(s.icon);
+                const Icon = getSubjectIcon(s.icon, s.slug);
                 const isFlashcard = openMode === 'flashcard';
                 const expanded = selectedSubject?.id === s.id;
                 const ModeIcon = MODE_META[openMode].icon;
@@ -272,7 +236,9 @@ export function PracticeView() {
                       transition={{ delay: idx * 0.04 }}
                     >
                       <Card
-                        className={`glass-card card-lift cursor-pointer hover:border-[var(--gold)]/30 overflow-hidden ${expanded ? 'border-[var(--gold)]/50' : ''}`}
+                        className={`glass-card card-lift cursor-pointer overflow-hidden ${expanded ? 'border-[var(--gold)]/50' : ''}`}
+                        role="button" tabIndex={0} aria-expanded={isFlashcard ? undefined : expanded}
+                        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectSubject(s); } }}
                         onClick={() => selectSubject(s)}
                       >
                         <CardContent className="p-4">
@@ -337,7 +303,7 @@ export function PracticeView() {
                                 label="همه فصل‌ها"
                                 sub={`${toFaDigits(s.questions)} سوال`}
                                 disabled={starting}
-                                onClick={() => startChapterSession(openMode as 'mcq' | 'truefalse' | 'blank', s)}
+                                onClick={() => startChapterSession(openMode as 'mcq' | 'truefalse', s)}
                               />
                               {s.chapters.map((c) => (
                                 <ChapterChip
@@ -345,7 +311,7 @@ export function PracticeView() {
                                   label={c.name}
                                   sub={c.questions > 0 ? `${toFaDigits(c.questions)} سوال` : 'بدون سوال'}
                                   disabled={starting || c.questions === 0}
-                                  onClick={() => startChapterSession(openMode as 'mcq' | 'truefalse' | 'blank', s, c.name)}
+                                  onClick={() => startChapterSession(openMode as 'mcq' | 'truefalse', s, c.name)}
                                 />
                               ))}
                             </div>
@@ -357,7 +323,7 @@ export function PracticeView() {
                                   showTimer={false}
                                   pattern="orbit"
                                   grid={3}
-                                  color="#B7A6F6"
+                                  color="#E86747"
                                   cellSize={5}
                                   gap={2}
                                   fontSize={12}
@@ -376,13 +342,6 @@ export function PracticeView() {
         </div>
       </ScrollReveal>
 
-      {/* ==== یادآوری ابزارها در منو ==== */}
-      <ScrollReveal type="up" delay={180}>
-        <p className="text-[11px] text-muted-foreground text-center px-4 leading-5">
-          تمرین نامحدود، تصادفی، سوالات نشان‌شده و جستجوی درس را از
-          منوی همبرگری ← «ابزارهای یادگیری» می‌بینی
-        </p>
-      </ScrollReveal>
     </div>
   );
 }
@@ -394,14 +353,15 @@ function ChapterChip({ label, sub, disabled, onClick }: {
   disabled?: boolean;
   onClick: () => void;
 }) {
+  const Icon = getChapterIcon(label);
   return (
     <button
       onClick={onClick}
       disabled={disabled}
-      className="px-3 py-2 rounded-xl text-right transition-all btn-press spring-lift-sm disabled:opacity-40 disabled:pointer-events-none"
+      className="vk-push px-3 py-2 rounded-xl text-right transition-all btn-press spring-lift-sm disabled:opacity-40 disabled:pointer-events-none"
       style={{ background: 'var(--grad-gold-soft)', border: '1px solid var(--border-gold)', color: 'var(--gold)' }}
     >
-      <span className="block text-xs font-extrabold">{label}</span>
+      <span className="flex items-center gap-1.5 text-xs font-extrabold"><Icon className="w-4 h-4" />{label}</span>
       {sub && <span className="block text-[9px] opacity-75 mt-0.5">{sub}</span>}
     </button>
   );

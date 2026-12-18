@@ -325,7 +325,7 @@ export function LegalLibraryView() {
             <div key={lawGroup.lawSlug} className="space-y-2">
               {!search && <h3 className="text-sm font-bold px-1 flex items-center gap-2"><BookText className="w-4 h-4 text-[var(--gold)]" />{lawGroup.lawTitle}<Badge variant="outline" className="text-[9px]">{toFaDigits(lawGroup.articles.length)}</Badge></h3>}
               {lawGroup.articles.map((article: any) => (
-                <Card key={article.id} className="glass-card card-lift cursor-pointer hover:border-[var(--gold)]/30" onClick={() => openArticle(article.id)}>
+                <Card key={article.id} className="glass-card card-lift cursor-pointer" onClick={() => openArticle(article.id)}>
                   <CardContent className="p-3">
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <Badge variant="outline" className="text-[10px] shrink-0">ماده {article.articleNumber}</Badge>

@@ -18,10 +18,10 @@ interface AboutData {
 }
 
 const DEFAULT_DATA: AboutData = {
-  mission: 'وکیلو با هدف ساده‌سازی و گیمیفیکیشن آمادگی برای آزمون وکالت ایران ساخته شده است. ما می‌خواهیم یادگیری حقوق را برای دانشجویان و داوطلبان جذاب، اثربخش و در دسترس قرار دهیم.',
+  mission: 'وکیلای با هدف ساده‌سازی و گیمیفیکیشن آمادگی برای آزمون وکالت ایران ساخته شده است. ما می‌خواهیم یادگیری حقوق را برای دانشجویان و داوطلبان جذاب، اثربخش و در دسترس قرار دهیم.',
   vision: 'جا‌ای برای یادگیری حقوق که هر داوطلب آزمون وکالت، فارغ از موقعیت مکانی و زمانی، بتواند به بهترین شکل آماده شود و با انگیزه در مسیر موفقیت قدم بردارد.',
   team: [
-    { name: 'تیم وکیلو', role: 'طراحی و توسعه', bio: 'گروهی از توسعه‌دهندگان و طراحان با علاقه به آموزش حقوق' },
+    { name: 'تیم وکیلای', role: 'طراحی و توسعه', bio: 'گروهی از توسعه‌دهندگان و طراحان با علاقه به آموزش حقوق' },
   ],
   features: [
     'بانک سوال گسترده با سوالات واقعی آزمون‌های گذشته',
@@ -71,7 +71,7 @@ export function AboutView() {
       {/* Hero */}
       <ScrollReveal type="fade">
         <Card className="relative overflow-hidden border-0 text-white" style={{
-          background: 'linear-gradient(135deg, #161619 0%, #09090B 100%)',
+          background: 'linear-gradient(135deg, #1A1A1C 0%, #141416 100%)',
           border: '1px solid var(--border-gold)',
           boxShadow: 'var(--shadow-lg)',
         }}>
@@ -79,7 +79,7 @@ export function AboutView() {
             <div className="flex justify-center mb-4">
               <ScaleMascot size={100} />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold mb-2 gold-shine">درباره وکیلو</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold mb-2 gold-shine">درباره وکیلای</h1>
             <p className="text-sm sm:text-base text-white/80 leading-7 max-w-xl mx-auto">
               {data.mission}
             </p>
@@ -124,7 +124,7 @@ export function AboutView() {
               <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'var(--grad-gold-soft)', color: 'var(--gold)' }}>
                 <Trophy className="w-4 h-4" />
               </div>
-              <h3 className="font-bold text-sm">امکانات وکیلو</h3>
+              <h3 className="font-bold text-sm">امکانات وکیلای</h3>
             </div>
             <div className="grid sm:grid-cols-2 gap-2">
               {data.features.map((f, i) => (
