@@ -2,14 +2,11 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Card, CardContent } from '@/components/ui/card';
+
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+
 import { toast } from 'sonner';
-import {
-  Calendar, Clock, Target, BookOpen, Check, ChevronLeft,
-  Sparkles, PartyPopper,
-} from 'lucide-react';
+import { Calendar, Clock, Target, BookOpen, Check, ChevronLeft, Sparkles } from 'lucide-react';
 import { toFaDigits, getIcon, getColor } from '@/lib/icons';
 
 const DAYS = [
@@ -26,19 +23,15 @@ const HOURS = [0.5, 1, 1.5, 2, 2.5, 3, 4];
 const START_TIMES = [6, 8, 10, 12, 14, 16, 18, 20, 22];
 
 // انواع آزمون هدف
+/* S34 — فقط دو آزمون هدف می‌ماند: کانون وکلا و اسکودا (دستور مالک) */
 const EXAM_TYPES = [
-  { id: 'qazaviat', label: 'قضاوت', desc: 'آزمون قضاییه' },
   { id: 'vekalat', label: 'کانون وکلا', desc: 'آزمون وکالت کانون وکلا و وکالت سراسری' },
   { id: 'eskoda', label: 'اسکودا', desc: 'آزمون اسکودا' },
-  { id: 'sardaftari', label: 'سردفتری', desc: 'آزمون سردفتری اسناد رسمی' },
 ];
 
 export const EXAM_TYPE_LABELS: Record<string, string> = {
-  qazaviat: 'قضاوت',
   vekalat: 'کانون وکلا',
-  eskoda: 'اسکودا',
-  sardaftari: 'سردفتری',
-};
+  eskoda: 'اسکودا' };
 
 export function StudyWizard({ onComplete, onClose }: { onComplete: () => void; onClose: () => void }) {
   const [step, setStep] = useState(0);
@@ -78,9 +71,7 @@ export function StudyWizard({ onComplete, onClose }: { onComplete: () => void; o
           startTime,
           examDate,
           dailyGoalMinutes: dailyGoal,
-          focusSubjects,
-        }),
-      });
+          focusSubjects }) });
       const result = await r.json();
       if (!r.ok) throw new Error(result.error);
       toast.success(result.message || 'برنامه هفتگی‌ات آماده شد!');
@@ -121,7 +112,7 @@ export function StudyWizard({ onComplete, onClose }: { onComplete: () => void; o
 
         <div className="p-5">
           <AnimatePresence mode="wait">
-            {/* Step 1: Exam type (قضاوت / وکالت / اسکودا / سردفتری) */}
+            {/* Step 1: نوع آزمون هدف — فقط کانون وکلا و اسکودا (S34) */}
             {step === 0 && (
               <motion.div key="step0" initial={{ x: 30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -30, opacity: 0 }}>
                 <div className="text-center mb-4">

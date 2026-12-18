@@ -53,7 +53,7 @@ export function WelcomeBanner() {
           <motion.div
             className="absolute inset-0"
             style={{
-              background: 'rgba(9, 9, 11, 0.70)',
+              background: 'rgba(20, 20, 22, 0.70)',
               backdropFilter: 'blur(8px) saturate(120%)',
             }}
             onClick={dismiss}
@@ -70,19 +70,19 @@ export function WelcomeBanner() {
             <div
               className="relative rounded-3xl overflow-hidden"
               style={{
-                background: 'linear-gradient(180deg, #161619 0%, #111114 100%)',
-                border: '1px solid rgba(183, 166, 246, 0.30)',
-                boxShadow: '0 24px 60px -12px rgba(0, 0, 0, 0.60), 0 0 0 1px rgba(183, 166, 246, 0.10), inset 0 1px 0 rgba(183, 166, 246, 0.15)',
+                background: 'linear-gradient(180deg, #1A1A1C 0%, #111114 100%)',
+                border: '1px solid rgba(232, 103, 71, 0.30)',
+                boxShadow: '0 24px 60px -12px rgba(0, 0, 0, 0.60), 0 0 0 1px rgba(232, 103, 71, 0.10), inset 0 1px 0 rgba(232, 103, 71, 0.15)',
               }}
             >
               {/* Decorative Persian corner accents */}
               <svg className="absolute top-3 right-3 w-6 h-6 opacity-40 pointer-events-none" viewBox="0 0 24 24" fill="none">
-                <path d="M 3 3 L 3 12 M 3 3 L 12 3 M 3 3 L 10 10" stroke="#B7A6F6" strokeWidth="0.8" strokeLinecap="round"/>
-                <circle cx="3" cy="3" r="1.2" fill="#B7A6F6"/>
+                <path d="M 3 3 L 3 12 M 3 3 L 12 3 M 3 3 L 10 10" stroke="#E86747" strokeWidth="0.8" strokeLinecap="round"/>
+                <circle cx="3" cy="3" r="1.2" fill="#E86747"/>
               </svg>
               <svg className="absolute top-3 left-3 w-6 h-6 opacity-40 pointer-events-none" viewBox="0 0 24 24" fill="none" style={{ transform: 'scaleX(-1)' }}>
-                <path d="M 3 3 L 3 12 M 3 3 L 12 3 M 3 3 L 10 10" stroke="#B7A6F6" strokeWidth="0.8" strokeLinecap="round"/>
-                <circle cx="3" cy="3" r="1.2" fill="#B7A6F6"/>
+                <path d="M 3 3 L 3 12 M 3 3 L 12 3 M 3 3 L 10 10" stroke="#E86747" strokeWidth="0.8" strokeLinecap="round"/>
+                <circle cx="3" cy="3" r="1.2" fill="#E86747"/>
               </svg>
 
               <div className="p-6 sm:p-7">
@@ -104,10 +104,10 @@ export function WelcomeBanner() {
                     className="inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-3 relative"
                     style={{
                       background: 'var(--grad-brand)',
-                      boxShadow: '0 12px 28px -6px rgba(183, 166, 246, 0.50), inset 0 1px 0 rgba(255,255,255,0.30)',
+                      boxShadow: '0 12px 28px -6px rgba(232, 103, 71, 0.50), inset 0 1px 0 rgba(255,255,255,0.30)',
                     }}
                   >
-                    <VakiloScaleIcon className="w-10 h-10 text-[#09090B]" strokeWidth={2.5} />
+                    <VakiloScaleIcon className="w-10 h-10 text-[#141416]" strokeWidth={2.5} />
                   </motion.div>
                   <motion.h2
                     initial={{ y: 10, opacity: 0 }}
@@ -116,7 +116,7 @@ export function WelcomeBanner() {
                     className="text-2xl font-extrabold mb-1.5"
                    
                   >
-                    به وکیلو خوش آمدید!
+                    به وکیلای خوش آمدید!
                   </motion.h2>
                   <motion.p
                     initial={{ y: 10, opacity: 0 }}
@@ -146,8 +146,8 @@ export function WelcomeBanner() {
                       icon={BookOpen}
                       title="درس بخوان"
                       desc="درس‌نامه‌های کامل هر مبحث را مطالعه کن"
-                      color="#9C8BF0"
-                      softColor="rgba(156, 139, 240, 0.12)"
+                      color="#E86747"
+                      softColor="rgba(232, 103, 71, 0.12)"
                     />
                   </motion.div>
                   <motion.div

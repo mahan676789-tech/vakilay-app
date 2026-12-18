@@ -56,8 +56,8 @@ export function SplashPlayer({ onSkip }: SplashPlayerProps) {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(ellipse 600px 400px at 50% 20%, rgba(183, 166, 246, 0.10) 0%, transparent 60%),' +
-            'radial-gradient(ellipse 800px 600px at 50% 100%, rgba(156, 139, 240, 0.06) 0%, transparent 60%)',
+            'radial-gradient(ellipse 600px 400px at 50% 20%, rgba(232, 103, 71, 0.10) 0%, transparent 60%),' +
+            'radial-gradient(ellipse 800px 600px at 50% 100%, rgba(232, 103, 71, 0.06) 0%, transparent 60%)',
         }}
       />
       {/* Persian geometric dot pattern */}
@@ -65,8 +65,8 @@ export function SplashPlayer({ onSkip }: SplashPlayerProps) {
         className="absolute inset-0 pointer-events-none opacity-50"
         style={{
           backgroundImage:
-            'radial-gradient(circle at 25% 25%, rgba(183, 166, 246, 0.06) 1px, transparent 1px),' +
-            'radial-gradient(circle at 75% 75%, rgba(183, 166, 246, 0.06) 1px, transparent 1px)',
+            'radial-gradient(circle at 25% 25%, rgba(232, 103, 71, 0.06) 1px, transparent 1px),' +
+            'radial-gradient(circle at 75% 75%, rgba(232, 103, 71, 0.06) 1px, transparent 1px)',
           backgroundSize: '32px 32px',
         }}
       />
@@ -101,7 +101,7 @@ export function SplashPlayer({ onSkip }: SplashPlayerProps) {
             {/* Soft gold glow behind logo */}
             <div
               className="absolute inset-0 rounded-full blur-2xl"
-              style={{ background: 'radial-gradient(circle, rgba(183,166,246,0.25) 0%, transparent 70%)' }}
+              style={{ background: 'radial-gradient(circle, rgba(232,103,71,0.25) 0%, transparent 70%)' }}
             />
             <div className="relative">
               <LiveLogo mood="idle" size={120} />
@@ -124,7 +124,7 @@ export function SplashPlayer({ onSkip }: SplashPlayerProps) {
             transition={{ delay: 0.3 }}
             className="text-[var(--gold-light)] text-sm"
           >
-            در حال بارگذاری وکیلو
+            در حال بارگذاری وکیلای
             <span className="inline-block w-6 ml-1 -mb-1">
               <motion.span
                 animate={{ opacity: [0, 1, 0] }}
@@ -151,20 +151,20 @@ export function SplashPlayer({ onSkip }: SplashPlayerProps) {
 
         {/* Decorative Persian corners */}
         <svg className="absolute top-6 left-6 w-10 h-10 opacity-30" viewBox="0 0 40 40" fill="none">
-          <path d="M 5 5 L 5 20 M 5 5 L 20 5 M 5 5 L 18 18" stroke="#B7A6F6" strokeWidth="1" strokeLinecap="round"/>
-          <circle cx="5" cy="5" r="2" fill="#B7A6F6"/>
+          <path d="M 5 5 L 5 20 M 5 5 L 20 5 M 5 5 L 18 18" stroke="#E86747" strokeWidth="1" strokeLinecap="round"/>
+          <circle cx="5" cy="5" r="2" fill="#E86747"/>
         </svg>
         <svg className="absolute top-6 right-6 w-10 h-10 opacity-30" viewBox="0 0 40 40" fill="none" style={{ transform: 'scaleX(-1)' }}>
-          <path d="M 5 5 L 5 20 M 5 5 L 20 5 M 5 5 L 18 18" stroke="#B7A6F6" strokeWidth="1" strokeLinecap="round"/>
-          <circle cx="5" cy="5" r="2" fill="#B7A6F6"/>
+          <path d="M 5 5 L 5 20 M 5 5 L 20 5 M 5 5 L 18 18" stroke="#E86747" strokeWidth="1" strokeLinecap="round"/>
+          <circle cx="5" cy="5" r="2" fill="#E86747"/>
         </svg>
         <svg className="absolute bottom-6 left-6 w-10 h-10 opacity-30" viewBox="0 0 40 40" fill="none" style={{ transform: 'scaleY(-1)' }}>
-          <path d="M 5 5 L 5 20 M 5 5 L 20 5 M 5 5 L 18 18" stroke="#B7A6F6" strokeWidth="1" strokeLinecap="round"/>
-          <circle cx="5" cy="5" r="2" fill="#B7A6F6"/>
+          <path d="M 5 5 L 5 20 M 5 5 L 20 5 M 5 5 L 18 18" stroke="#E86747" strokeWidth="1" strokeLinecap="round"/>
+          <circle cx="5" cy="5" r="2" fill="#E86747"/>
         </svg>
         <svg className="absolute bottom-6 right-6 w-10 h-10 opacity-30" viewBox="0 0 40 40" fill="none" style={{ transform: 'scale(-1, -1)' }}>
-          <path d="M 5 5 L 5 20 M 5 5 L 20 5 M 5 5 L 18 18" stroke="#B7A6F6" strokeWidth="1" strokeLinecap="round"/>
-          <circle cx="5" cy="5" r="2" fill="#B7A6F6"/>
+          <path d="M 5 5 L 5 20 M 5 5 L 20 5 M 5 5 L 18 18" stroke="#E86747" strokeWidth="1" strokeLinecap="round"/>
+          <circle cx="5" cy="5" r="2" fill="#E86747"/>
         </svg>
 
         <div className="relative flex flex-col items-center gap-7">
@@ -178,7 +178,7 @@ export function SplashPlayer({ onSkip }: SplashPlayerProps) {
             {/* Outer pulsing ring */}
             <motion.div
               className="absolute inset-0 rounded-full"
-              style={{ background: 'radial-gradient(circle, rgba(183,166,246,0.20) 0%, transparent 70%)' }}
+              style={{ background: 'radial-gradient(circle, rgba(232,103,71,0.20) 0%, transparent 70%)' }}
               animate={{ scale: [1, 1.15, 1], opacity: [0.6, 0.3, 0.6] }}
               transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
             />
@@ -199,7 +199,7 @@ export function SplashPlayer({ onSkip }: SplashPlayerProps) {
               className="text-5xl font-extrabold gold-shine font-logo mb-2"
               style={{ letterSpacing: '-0.03em', lineHeight: 1.1 }}
             >
-              وکیلو
+              وکیلای
             </h1>
             <p
               className="text-[var(--gold-light)] text-sm opacity-80"

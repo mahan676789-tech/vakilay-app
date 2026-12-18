@@ -23,7 +23,6 @@ interface NewsItem {
 
 const EXAM_META: Record<string, { label: string; icon: React.ElementType }> = {
   vekalat: { label: 'وکالت', icon: VakiloScaleIcon },
-  sardaftari: { label: 'سردفتری', icon: FileSignature },
   sanjesh: { label: 'آزمایشی', icon: GraduationCap },
   general: { label: 'عمومی', icon: Info },
 };
@@ -89,10 +88,10 @@ export function ExamNewsPreview() {
           </div>
           <p className="text-xs font-bold truncate">{latest.title}</p>
           <div className="flex items-center gap-1.5 mt-1 text-[9px] font-bold">
-            <span className="px-1.5 py-0.5 rounded" style={{ background: 'rgba(183,166,246,0.12)', color: 'var(--gold-light)' }}>
+            <span className="px-1.5 py-0.5 rounded" style={{ background: 'rgba(232,103,71,0.12)', color: 'var(--gold-light)' }}>
               {meta.label}
             </span>
-            <span className="px-1.5 py-0.5 rounded flex items-center gap-0.5" style={{ background: 'rgba(183,166,246,0.10)', color: 'var(--gold)' }}>
+            <span className="px-1.5 py-0.5 rounded flex items-center gap-0.5" style={{ background: 'rgba(232,103,71,0.10)', color: 'var(--gold)' }}>
               <CatIcon className="w-2.5 h-2.5" />
               {latest.category}
             </span>

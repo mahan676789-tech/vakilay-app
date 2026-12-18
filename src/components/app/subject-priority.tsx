@@ -110,7 +110,7 @@ export function SubjectPriorityView() {
           </div>
 
           {total !== 100 && (
-            <div className="mb-3 p-2 rounded-lg bg-[var(--warning)]/10 border border-[var(--warning)]/30 text-[11px] text-[var(--warning)]">
+            <div className="mb-3 p-2 rounded-lg bg-[#E86747]/10 border border-[#E86747]/30 text-[11px] text-[#F68656]">
               مجموع وزن‌ها باید ۱۰۰٪ باشد (الان {toFaDigits(total)}٪)
             </div>
           )}

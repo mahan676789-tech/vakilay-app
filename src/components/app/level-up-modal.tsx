@@ -41,7 +41,7 @@ export function LevelUpModal({ levelUps, onClose }: LevelUpModalProps) {
         {/* v27 — قاب برقی بنفش ری‌اکت‌بیتس دور مودال ارتقای سطح */}
         <ElectricBorder
           color="#c9baf9"
-          glowColor="#6C56C9"
+          glowColor="#C14E33"
           thickness={1.6}
           speed={0.55}
           chaos={0.85}
@@ -147,7 +147,7 @@ function ConfettiBurst() {
     const x = Math.cos(angle) * distance;
     const y = Math.sin(angle) * distance;
     const delay = Math.random() * 0.3;
-    const colors = ['#B7A6F6', '#C4B5F9', '#6C56C9', '#9C8BF0', '#B7A6F6'];
+    const colors = ['#E86747', '#F08050', '#C14E33', '#E86747', '#E86747'];
     const color = colors[i % colors.length];
     const rotation = Math.random() * 360;
     return { x, y, delay, color, rotation, id: i };

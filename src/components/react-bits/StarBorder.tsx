@@ -1,7 +1,7 @@
 'use client';
 /**
  * StarBorder — از React Bits (reactbits.dev) — بدون وابستگی (Canvas 2D)
- * حاشیهٔ ستاره‌ای چرخان دور دکمه‌های مهم وکیلو (اکسنت بنفش v25)
+ * حاشیهٔ ستاره‌ای چرخان دور دکمه‌های مهم وکیلای (اکسنت بنفش v25)
  * لایسنس MIT + Commons Clause
  */
 import React, { useEffect, useRef } from 'react';

@@ -93,52 +93,52 @@
 :root {
   --radius: 1.25rem;
   /* Backgrounds — خنثی (زینک)؛ بدون ته‌رنگ */
-  --background: #09090B;
+  --background: #181818;
   --foreground: #F4F4F5;
-  --card: #0F0F12;
+  --card: #151314;
   --card-foreground: #F4F4F5;
-  --popover: #0F0F12;
+  --popover: #151314;
   --popover-foreground: #F4F4F5;
   /* Primary - بنفش یاسی */
-  --primary: #B7A6F6;
-  --primary-foreground: #09090B;
+  --primary: #E86747;
+  --primary-foreground: #141416;
   /* Secondary — سطح خنثی بالاتر */
-  --secondary: #161619;
+  --secondary: #1A1A1C;
   --secondary-foreground: #F4F4F5;
   /* Muted */
-  --muted: #161619;
-  --muted-foreground: #8B8B93;
+  --muted: #1A1A1C;
+  --muted-foreground: #8E8E93;
   /* Accent - یاسی روشن */
-  --accent: #DACEFC;
-  --accent-foreground: #09090B;
+  --accent: #F68656;
+  --accent-foreground: #141416;
   /* Semantic */
   --destructive: #E74C3C;
   --border: rgba(255, 255, 255, 0.08);
   --input: rgba(255, 255, 255, 0.10);
-  --ring: #9C8BF0;
+  --ring: #E86747;
   /* Chart */
-  --chart-1: #9C8BF0;
-  --chart-2: #6C56C9;
+  --chart-1: #E86747;
+  --chart-2: #C14E33;
   --chart-3: #A1A1AA;
   --chart-4: #E74C3C;
-  --chart-5: #DACEFC;
+  --chart-5: #F68656;
   /* Sidebar */
-  --sidebar: #09090B;
+  --sidebar: #141416;
   --sidebar-foreground: #F4F4F5;
-  --sidebar-primary: #B7A6F6;
-  --sidebar-primary-foreground: #09090B;
-  --sidebar-accent: #161619;
+  --sidebar-primary: #E86747;
+  --sidebar-primary-foreground: #141416;
+  --sidebar-accent: #1A1A1C;
   --sidebar-accent-foreground: #F4F4F5;
   --sidebar-border: rgba(255, 255, 255, 0.08);
-  --sidebar-ring: #9C8BF0;
+  --sidebar-ring: #E86747;
   /* بنفش یاسی — تنها اکسنت پالت v25 */
-  --green: #B7A6F6;
-  --green-light: #DACEFC;
-  --green-dark: #6C56C9;
-  --green-deep: #4E3C9E;
-  --grad-green: linear-gradient(135deg, #DACEFC 0%, #B7A6F6 30%, #9C8BF0 60%, #6C56C9 100%);
-  --grad-green-bar: linear-gradient(90deg, #6C56C9 0%, #B7A6F6 30%, #DACEFC 50%, #B7A6F6 70%, #6C56C9 100%);
-  --green-glow: 0 0 14px rgba(183, 166, 246, 0.40), 0 0 34px rgba(108, 86, 201, 0.22);
+  --green: #E86747;
+  --green-light: #F68656;
+  --green-dark: #C14E33;
+  --green-deep: #8F3826;
+  --grad-green: linear-gradient(135deg, #F68656 0%, #E86747 30%, #E86747 60%, #C14E33 100%);
+  --grad-green-bar: linear-gradient(90deg, #C14E33 0%, #E86747 30%, #F68656 50%, #E86747 70%, #C14E33 100%);
+  --green-glow: 0 0 14px rgba(232, 103, 71, 0.40), 0 0 34px rgba(193, 78, 51, 0.22);
   /* نام‌های میراثی (--green* از v22، --gold* از نسخه‌های طلایی) — همه به بنفش اشاره می‌کنند */
   --gold: var(--green);
   --gold-light: var(--green-light);
@@ -147,19 +147,19 @@
   --grad-gold: var(--grad-green);
   --grad-gold-bar: var(--grad-green-bar);
   --gold-glow: var(--green-glow);
-  --navy: #09090B;
-  --navy-light: #0F0F12;
-  --navy-lighter: #161619;
-  --owl-blue: #9C8BF0;   /* نام میراثی — از v25 بنفش */
-  --owl-blue-dark: #6C56C9;
+  --navy: #141416;
+  --navy-light: #151314;
+  --navy-lighter: #1A1A1C;
+  --owl-blue: #E86747;   /* نام میراثی — از v25 بنفش */
+  --owl-blue-dark: #C14E33;
   --success: #2ECC71;
   --error: #E74C3C;
-  --info: #9C8BF0;
+  --info: #E86747;
   /* برند بنفش — نشان ترازو، مَسکات، لجندری، لوگو (از v24 هیچ طلایی در سایت نیست) */
-  --brand-gold: #B7A6F6;
-  --brand-gold-light: #DACEFC;
-  --brand-gold-dark: #6C56C9;
-  --grad-brand: linear-gradient(135deg, #DACEFC 0%, #C4B5F9 22%, #B7A6F6 48%, #8E77E8 70%, #5541AE 100%);
+  --brand-gold: #E86747;
+  --brand-gold-light: #F68656;
+  --brand-gold-dark: #C14E33;
+  --grad-brand: linear-gradient(135deg, #F68656 0%, #F08050 22%, #E86747 48%, #D25A3D 70%, #A33F27 100%);
   /* ===== توکن‌های شکل (سه شعاع ثابت) — یکدستی گوشه‌ها در کل سایت ===== */
   --radius-chip: 999px;            /* چیپ، نشان، برچسب */
   --radius-card: 1rem;             /* کارت، پنل */
@@ -185,7 +185,7 @@
     -webkit-text-size-adjust: 100%;
   }
   /* حروف فارسی به‌هم‌چسبیده‌اند؛ هر letter-spacing پیوند حروف را می‌شکند —
-     فقط لوگو (کلمهٔ «وکیلو») مجاز به فاصلهٔ حرفی است؛ استایل‌های inline هم پوشش داده می‌شوند */
+     فقط لوگو (کلمهٔ «وکیلای») مجاز به فاصلهٔ حرفی است؛ استایل‌های inline هم پوشش داده می‌شوند */
   body :not(.font-logo) {
     letter-spacing: normal !important;
   }
@@ -194,7 +194,7 @@
   }
 }
 
-/* کلمهٔ برند «وکیلو» — فقط و فقط همین کلمه با فونت دوران؛ تمام وبسایت با مدام */
+/* کلمهٔ برند «وکیلای» — فقط و فقط همین کلمه با فونت دوران؛ تمام وبسایت با مدام */
 .font-logo {
   font-family: "Doran", var(--font-modam, "Doran"), Tahoma, sans-serif;
 }
@@ -208,11 +208,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(183, 166, 246, 0.2);
+  background: rgba(232, 103, 71, 0.2);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(183, 166, 246, 0.4);
+  background: rgba(232, 103, 71, 0.4);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -284,7 +284,6 @@
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
 }
 .card-lift:hover {
-  transform: translateY(-4px);
   box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.3);
 }
 
@@ -299,8 +298,8 @@
 }
 
 @keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(183, 166, 246, 0.5); }
-  50% { box-shadow: 0 0 0 10px rgba(183, 166, 246, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 103, 71, 0.5); }
+  50% { box-shadow: 0 0 0 10px rgba(232, 103, 71, 0); }
 }
 .glow-pulse { animation: glow-pulse 2s ease-in-out infinite; }
 
@@ -394,8 +393,8 @@
 
 /* Legendary slow glow */
 @keyframes legendary-glow {
-  0%, 100% { box-shadow: 0 0 12px rgba(183, 166, 246, 0.4); }
-  50% { box-shadow: 0 0 24px rgba(183, 166, 246, 0.8); }
+  0%, 100% { box-shadow: 0 0 12px rgba(232, 103, 71, 0.4); }
+  50% { box-shadow: 0 0 24px rgba(232, 103, 71, 0.8); }
 }
 .legendary-glow { animation: legendary-glow 2s ease-in-out infinite; }
 
@@ -415,10 +414,8 @@
   transform-style: preserve-3d;
 }
 .btn-press:hover {
-  transform: translateY(-2px) translateZ(10px);
 }
 .btn-press:active {
-  transform: scale(0.96) translateZ(0);
   transition: transform 0.12s ease;
 }
 
@@ -431,7 +428,7 @@
 }
 .card-3d:hover {
   transform: translateY(-4px) rotateX(3deg) rotateY(-2deg) translateZ(15px);
-  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5), 0 0 30px rgba(183, 166, 246, 0.1);
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5), 0 0 30px rgba(232, 103, 71, 0.1);
 }
 
 /* Glass card with 3D depth — does NOT override transform (flashcard-safe) */
@@ -443,8 +440,7 @@
   box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 .glass-card:hover {
-  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.5), 0 0 30px rgba(183, 166, 246, 0.06);
-  border-color: rgba(183, 166, 246, 0.15);
+  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.5);
 }
 /* Opt-in hover lift — does not conflict with flip cards */
 .glass-card-lift:hover {
@@ -476,7 +472,6 @@
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 .btn-3d:hover {
-  transform: translateY(-2px) translateZ(10px);
   box-shadow: 0 6px 0 var(--gold-dark), 0 10px 25px rgba(0, 0, 0, 0.4);
 }
 .btn-3d:active {
@@ -487,7 +482,7 @@
 /* Bottom nav 3D */
 .nav-3d {
   transform-style: preserve-3d;
-  box-shadow: 0 -10px 30px -5px rgba(0, 0, 0, 0.4), 0 -1px 0 rgba(183, 166, 246, 0.05);
+  box-shadow: 0 -10px 30px -5px rgba(0, 0, 0, 0.4), 0 -1px 0 rgba(232, 103, 71, 0.05);
 }
 
 /* Header 3D */
@@ -544,8 +539,8 @@
 /* Background depth gradient */
 .bg-depth {
   background:
-    radial-gradient(ellipse at 20% 0%, rgba(156, 139, 240, 0.04) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 100%, rgba(183, 166, 246, 0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 20% 0%, rgba(232, 103, 71, 0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(232, 103, 71, 0.03) 0%, transparent 50%),
     var(--background);
 }
 
@@ -614,7 +609,7 @@
 .vakilo-road-sheen {
   position: absolute;
   inset: -20% 0;
-  background: linear-gradient(100deg, transparent 30%, rgba(196,181,249,0.06) 46%, rgba(218,206,252,0.10) 50%, rgba(196,181,249,0.06) 54%, transparent 70%);
+  background: linear-gradient(100deg, transparent 30%, rgba(196,181,249,0.06) 46%, rgba(246,134,86,0.10) 50%, rgba(196,181,249,0.06) 54%, transparent 70%);
   background-size: 240% 100%;
   animation: vakilo-sheen 5.5s linear infinite;
 }
@@ -717,7 +712,7 @@
 
 /* هاله نبض‌دار پین نشان بعدی */
 .vakilo-pin-halo {
-  border: 2px solid rgba(183, 166, 246, 0.85);
+  border: 2px solid rgba(232, 103, 71, 0.85);
   animation: vakilo-halo 1.7s ease-out infinite;
 }
 @keyframes vakilo-halo {
@@ -727,8 +722,8 @@
 
 /* هاله «اینجا هستی» زیر خودرو */
 .vakilo-car-halo {
-  border: 1.5px solid rgba(183, 166, 246, 0.55);
-  background: rgba(183, 166, 246, 0.10);
+  border: 1.5px solid rgba(232, 103, 71, 0.55);
+  background: rgba(232, 103, 71, 0.10);
   animation: vakilo-car-halo 1.9s ease-out infinite;
 }
 @keyframes vakilo-car-halo {
@@ -777,7 +772,7 @@ select,
     visibility: hidden !important;
   }
   body::after {
-    content: "چاپ و کپی محتوای وکیلو مجاز نیست";
+    content: "چاپ و کپی محتوای وکیلای مجاز نیست";
     visibility: visible !important;
     position: fixed;
     inset: 0;
@@ -842,8 +837,8 @@ html {
 .vk-reading-bar-fill {
   height: 100%; width: 100%;
   transform: scaleX(0); /* بدون پشتیبانی/کاهش حرکت → پنهان، نه گمراه‌کننده */
-  background: var(--grad-gold-bar, linear-gradient(90deg, #6C56C9, #DACEFC, #6C56C9));
-  box-shadow: 0 0 8px rgba(183, 166, 246, 0.5);
+  background: var(--grad-gold-bar, linear-gradient(90deg, #C14E33, #F68656, #C14E33));
+  box-shadow: 0 0 8px rgba(232, 103, 71, 0.5);
 }
 @keyframes vk-scroll-grow {
   from { transform: scaleX(0); }
@@ -865,7 +860,7 @@ html {
 
 /* ============================================================
    v13 — نظام سیال یوتوپیا + بزرگ‌نمایی دسکتاپ + دیزاین Refactoring UI
-   (پیاده‌سازی سند «مراجع کیفیت وکیلو نسخهٔ ۲» — پیشنهادهای تأییدشده)
+   (پیاده‌سازی سند «مراجع کیفیت وکیلای نسخهٔ ۲» — پیشنهادهای تأییدشده)
    ============================================================ */
 
 /* ─── ۱) بزرگ‌نمایی سیستمی دسکتاپ — حس زوم ۱۲۵٪ بدون لبهٔ خالی ───
@@ -897,14 +892,14 @@ html {
   --vk-text-3: rgba(255, 255, 255, 0.48);
   /* سایهٔ آفست — ارتفاع واقعی به‌جای سایهٔ متقارن مصنوعی */
   --shadow-offset: 0 2px 4px rgba(0, 0, 0, 0.22), 0 20px 40px -18px rgba(0, 0, 0, 0.55);
-  --shadow-offset-gold: 0 2px 6px rgba(0, 0, 0, 0.25), 0 24px 48px -20px rgba(183, 166, 246, 0.38);
+  --shadow-offset-gold: 0 2px 6px rgba(0, 0, 0, 0.25), 0 24px 48px -20px rgba(232, 103, 71, 0.38);
 }
 :where(html.light) {
   --vk-text-1: #232327;
   --vk-text-2: rgba(39, 39, 44, 0.78);
   --vk-text-3: rgba(39, 39, 44, 0.52);
   --shadow-offset: 0 2px 4px rgba(24, 24, 27, 0.08), 0 18px 36px -18px rgba(24, 24, 27, 0.22);
-  --shadow-offset-gold: 0 2px 6px rgba(24, 24, 27, 0.10), 0 22px 44px -20px rgba(95, 73, 200, 0.25);
+  --shadow-offset-gold: 0 2px 6px rgba(24, 24, 27, 0.10), 0 22px 44px -20px rgba(193, 78, 51, 0.25);
 }
 .shadow-offset { box-shadow: var(--shadow-offset); }
 .shadow-offset-gold { box-shadow: var(--shadow-offset-gold); }
@@ -925,7 +920,7 @@ html {
       filter 0.2s ease;
   }
   button:not(.vk-no-press):not(.btn-press):not([disabled]):active {
-    scale: 0.97;
+    scale: 0.99;
     transition-duration: 0.08s;
   }
 }
@@ -973,7 +968,7 @@ html {
   margin: 0 auto 0.9rem;
   max-width: calc(68ch + 48px);
   padding-inline-start: 0.65rem;
-  border-inline-start: 2px solid var(--gold, #B7A6F6);
+  border-inline-start: 2px solid var(--gold, #E86747);
   font-size: 0.78rem; font-weight: 700;
   color: var(--vk-text-3);
   font-variant-numeric: tabular-nums;
@@ -1020,3 +1015,6 @@ html.lenis, html.lenis body { height: auto; }
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
 .lenis.lenis-stopped { overflow: clip; }
+
+/* S42: reserve the desktop scrollbar gutter across short and long views. */
+html { scrollbar-gutter: stable; }

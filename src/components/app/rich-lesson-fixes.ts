@@ -2,7 +2,7 @@
  * RL_FIX_CSS — لایه‌ی ترمیم v9 درسنامه‌ها (بعد از CSS خود درسنامه تزریق می‌شود)
  *
  * هدف: رفع ۱۱ مشکل گزارش‌شده کاربر بدون دست‌زدن به محتوای دیتابیس:
- *  ۱) حذف کامل قرمز/سبز خام از درسنامه → پالت سرمه‌ای/سبز/فولادی وکیلو (v22)
+ *  ۱) حذف کامل قرمز/سبز خام از درسنامه → پالت سرمه‌ای/سبز/فولادی وکیلای (v22)
  *  ۲) باگ فلش‌کارت سه‌بعدی: hover روی flip غلبه می‌کرد (دسکتاپ و استیک hover موبایل)
  *  ۳) هم‌خانواده‌کردن ظاهر آزمون درسنامه با آزمون خود سایت
  *  ۴) شکل‌های SVG در لایت‌مود: متن‌های روشن → جوهر تیره، پنل‌های سرمه‌ای → پنل روشن
@@ -17,25 +17,25 @@ export const RL_FIX_CSS = `
 
 /* ===== ۱) بدون قرمز/سبز خام — بازنگری متغیرها (درست=سبز برند، نادرست=فولادی خنثی) ===== */
 :where(html.dark) .rl-root{
-  --green:#B7A6F6; --greensoft:rgba(183,166,246,.13);
+  --green:#E86747; --greensoft:rgba(232,103,71,.13);
   --red:#8B8B93; --redsoft:rgba(138,147,168,.13);
   --rl-ok-ink:var(--gold2); --rl-no-ink:var(--ink3);
 }
 :where(html.light) .rl-root{
-  --green:#5F49C8; --greensoft:rgba(95,73,200,.11);
+  --green:#C14E33; --greensoft:rgba(193,78,51,.11);
   --red:#55555C; --redsoft:rgba(90,100,120,.10);
-  --rl-ok-ink:#5F49C8; --rl-no-ink:#55555C;
+  --rl-ok-ink:#C14E33; --rl-no-ink:#55555C;
 }
 /* کال‌اوت هشدار → طلایی؛ کال‌اوت مثبت → فولادی اطلاعاتی */
 .rl-root .co-warn{background:var(--ambersoft);border-color:var(--goldline)}
 .rl-root .co-warn .ct{color:var(--gold2)}
-:where(html.light) .rl-root .co-warn .ct{color:#5F49C8}
+:where(html.light) .rl-root .co-warn .ct{color:#C14E33}
 .rl-root .co-green{background:var(--bluesoft);border-color:rgba(93,115,158,.28)}
 .rl-root .co-green .ct{color:var(--blue)}
 :where(html.light) .rl-root .co-green .ct{color:#55555C}
 /* چیپ شماره گزینه‌ها */
-.rl-root .opt.ok .ob{background:var(--gold);border-color:var(--gold);color:#09090B}
-.rl-root .opt.no .ob{background:var(--red);border-color:var(--red);color:#09090B}
+.rl-root .opt.ok .ob{background:var(--gold);border-color:var(--gold);color:#141416}
+.rl-root .opt.no .ob{background:var(--red);border-color:var(--red);color:#141416}
 :where(html.light) .rl-root .opt.no .ob{color:#FAF8F3}
 /* حاشیه verdictها */
 .rl-root .verdict.v-ok{border-color:var(--goldline)}
@@ -54,7 +54,7 @@ export const RL_FIX_CSS = `
 .rl-root svg [stroke="#8FF0C8"]{stroke:var(--green)}
 /* طلایی‌های محتوای درسنامه → خانوادهٔ سبز پالت v22 (دارک؛ لایت پایین‌تر بازنویسی می‌کند) */
 .rl-root svg [fill="#D9C77A"]{fill:var(--green)}
-.rl-root svg [fill="#B8A15E"]{fill:#9C8BF0}
+.rl-root svg [fill="#B8A15E"]{fill:#E86747}
 .rl-root svg text[fill="#F0D875"]{fill:var(--green-light)}
 .rl-root svg text[fill="#FFD98A"]{fill:var(--green-light)}
 
@@ -89,23 +89,23 @@ export const RL_FIX_CSS = `
 :where(html.light) .rl-root svg [fill="#9A9AA2"]{fill:#55555C}
 :where(html.light) .rl-root svg [fill="#8B8B93"]{fill:#78787F}
 :where(html.light) .rl-root svg [fill="#A3A3AB"]{fill:#52525B}
-:where(html.light) .rl-root svg [fill="#C4B5F9"]{fill:#55555C}
+:where(html.light) .rl-root svg [fill="#F08050"]{fill:#55555C}
 :where(html.light) .rl-root svg [fill="#CDBDFC"]{fill:#6B5CA8}
-:where(html.light) .rl-root svg [fill="#D9C77A"]{fill:#5F49C8}
-:where(html.light) .rl-root svg [fill="#B8A15E"]{fill:#5F49C8}
-:where(html.light) .rl-root svg text[fill="#F0D875"]{fill:#5F49C8}
-:where(html.light) .rl-root svg text[fill="#FFD98A"]{fill:#5F49C8}
+:where(html.light) .rl-root svg [fill="#D9C77A"]{fill:#C14E33}
+:where(html.light) .rl-root svg [fill="#B8A15E"]{fill:#C14E33}
+:where(html.light) .rl-root svg text[fill="#F0D875"]{fill:#C14E33}
+:where(html.light) .rl-root svg text[fill="#FFD98A"]{fill:#C14E33}
 :where(html.light) .rl-root svg [fill="#78787F"]{fill:#55555C}
 :where(html.light) .rl-root svg [fill="#6B6B75"]{fill:#55555C}
-:where(html.light) .rl-root svg rect[fill="#0F0F12"]{fill:#FFFFFF}
+:where(html.light) .rl-root svg rect[fill="#151314"]{fill:#FFFFFF}
 :where(html.light) .rl-root svg rect[fill="#1D1D21"]{fill:#FFFFFF}
 :where(html.light) .rl-root svg rect[fill="#17171A"]{fill:#FFFFFF}
-:where(html.light) .rl-root svg rect[fill="#111113"]{fill:#F4F4F5;stroke:rgba(95,73,200,.40)}
-:where(html.light) .rl-root svg rect[fill="#141417"]{fill:#F4F4F5;stroke:rgba(95,73,200,.32)}
+:where(html.light) .rl-root svg rect[fill="#111113"]{fill:#F4F4F5;stroke:rgba(193,78,51,.40)}
+:where(html.light) .rl-root svg rect[fill="#141417"]{fill:#F4F4F5;stroke:rgba(193,78,51,.32)}
 :where(html.light) .rl-root svg rect[fill="#191920"]{fill:#EFEFF1}
 :where(html.light) .rl-root svg rect[fill="#131316"]{fill:#F4F4F5}
 :where(html.light) .rl-root svg rect[fill="#2A2A30"]{fill:#EFEFF1}
-:where(html.light) .rl-root svg rect[fill="#09090B"]{fill:#FFFFFF}
+:where(html.light) .rl-root svg rect[fill="#141416"]{fill:#FFFFFF}
 :where(html.light) .rl-root svg [fill^="rgba(255,255,255,"]{fill:rgba(24, 24, 27,.85)}
 :where(html.light) .rl-root svg [stroke^="rgba(255, 255, 255,"]{stroke:rgba(24, 24, 27,.20)}
 :where(html.light) .rl-root svg [stroke^="rgba(255,255,255,"]{stroke:rgba(24, 24, 27,.22)}
@@ -130,7 +130,7 @@ export const RL_FIX_CSS = `
 .rl-bm.on{color:var(--gold2);border-color:var(--goldline);background:var(--goldsoft);opacity:1}
 .rl-bm.on svg{fill:currentColor}
 .rl-bm svg{width:15px;height:15px;pointer-events:none}
-:where(html.light) .rl-bm.on{color:#5F49C8}
+:where(html.light) .rl-bm.on{color:#C14E33}
 .rl-root .q.bm-on{border-color:var(--goldline)}
 .rl-bm-filter{
   display:inline-flex;align-items:center;gap:6px;cursor:pointer;
@@ -140,7 +140,7 @@ export const RL_FIX_CSS = `
 }
 .rl-bm-filter:hover{border-color:var(--goldline);color:var(--gold2)}
 .rl-bm-filter.on{background:var(--goldsoft);border-color:var(--goldline);color:var(--gold2)}
-:where(html.light) .rl-bm-filter.on{color:#5F49C8}
+:where(html.light) .rl-bm-filter.on{color:#C14E33}
 .rl-bm-filter svg{width:13px;height:13px}
 .rl-bm-filter .n{font-size:.7rem;opacity:.75;font-variant-numeric:tabular-nums}
 section.bm-only .q:not(.bm-on){display:none}
@@ -155,12 +155,12 @@ section.bm-only .fcwrap:not(.bm-on){display:none}
 .rl-root .lawbox.lb-collapsible .lb-b{display:none}
 .rl-root .lawbox.lb-collapsible.open .lb-b{display:block}
 .rl-root .lawbox .lb-h{cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .2s}
-.rl-root .lawbox .lb-h:hover{background:rgba(183,166,246,.09)}
+.rl-root .lawbox .lb-h:hover{background:rgba(232,103,71,.09)}
 .rl-root .lawbox .lb-chev{width:20px;height:20px;flex-shrink:0;color:var(--ink3);margin-inline-start:auto;transition:transform .25s ease}
 :where(html.light) .rl-root .lawbox .lb-chev{color:#71717A}
 .rl-root .lawbox.open .lb-h .lb-chev{transform:rotate(180deg);color:var(--gold2)}
 .rl-root .lawbox.open .lb-h{border-bottom-color:var(--goldline)}
-:where(html.dark) .rl-root .lawbox .lb-h:hover{background:rgba(183,166,246,.07)}
+:where(html.dark) .rl-root .lawbox .lb-h:hover{background:rgba(232,103,71,.07)}
 /* ===== ۹) v10.2 — عناصر تعاملی فصل ۸ (fx-player / fx-btns / clGame / fx-steps) — در منبع بدون استایل ===== */
 /* پلیر مراحل: دکمه‌ها + نقاط + کپشن */
 .rl-root .fx-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
@@ -195,7 +195,7 @@ section.bm-only .fcwrap:not(.bm-on){display:none}
 
 /* ============================================================
    v11 — تایپوگرافی فارسی، کارایی رندر و انیمیشن اسکرول‌محور
-   (بر پایهٔ سند راهنمای کیفیت وکیلو)
+   (بر پایهٔ سند راهنمای کیفیت وکیلای)
    ============================================================ */
 
 /* ─── ارتفاع خط بدنهٔ فارسی ۲٫۰ — فارسی با اعراب و حروف چسبان فضای بیشتری می‌خواهد ─── */
@@ -281,11 +281,11 @@ section.bm-only .fcwrap:not(.bm-on){display:none}
 /* ─── کال‌اوت‌ها: خط طلایی تک‌سویه به‌جای کادر کامل (Refactoring UI — بوردر اکسنت) ─── */
 .rl-root .callout{
   border-color:transparent;
-  border-inline-start:3px solid var(--gold2,var(--gold,#B7A6F6));
+  border-inline-start:3px solid var(--gold2,var(--gold,#E86747));
 }
-:where(html.light) .rl-root .callout{border-inline-start-color:#5F49C8}
+:where(html.light) .rl-root .callout{border-inline-start-color:#C14E33}
 /* نقل‌قول هم‌خانوادهٔ کال‌اوت */
-.rl-root blockquote{border-inline-start:3px solid var(--gold2,var(--gold,#B7A6F6))}
+.rl-root blockquote{border-inline-start:3px solid var(--gold2,var(--gold,#E86747))}
 
 /* ─── Reel: ردیف چیپ‌های مواد قانونی — اسکرول افقی نرم به‌جای شکستن چندردیفی ─── */
 .rl-root .rl-law-refline{

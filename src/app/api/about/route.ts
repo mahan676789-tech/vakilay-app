@@ -19,7 +19,7 @@ export async function GET() {
       team = [];
     }
     if (team.length === 0) {
-      team = [{ name: 'تیم وکیلو', role: 'طراحی و توسعه', bio: 'گروهی از توسعه‌دهندگان و طراحان با علاقه به آموزش حقوق' }];
+      team = [{ name: 'تیم وکیلای', role: 'طراحی و توسعه', bio: 'گروهی از توسعه‌دهندگان و طراحان با علاقه به آموزش حقوق' }];
     }
 
     let features: string[] = [];
@@ -40,7 +40,7 @@ export async function GET() {
     }
 
     return NextResponse.json({
-      mission: map.get('about_mission') || 'وکیلو با هدف ساده‌سازی و گیمیفیکیشن آمادگی برای آزمون وکالت ایران ساخته شده است.',
+      mission: map.get('about_mission') || 'وکیلای با هدف ساده‌سازی و گیمیفیکیشن آمادگی برای آزمون وکالت ایران ساخته شده است.',
       vision: map.get('about_vision') || 'جایی برای یادگیری حقوق که هر داوطلب بتواند به بهترین شکل آماده شود.',
       team,
       features,

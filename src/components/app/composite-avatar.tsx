@@ -26,9 +26,9 @@ interface CompositeAvatarProps {
 
 const RARITY_GLOW: Record<string, string> = {
   common: 'none',
-  rare: '0 0 12px rgba(156, 139, 240, 0.5)',
+  rare: '0 0 12px rgba(232, 103, 71, 0.5)',
   epic: '0 0 16px rgba(139, 92, 246, 0.6)',
-  legendary: '0 0 20px rgba(183, 166, 246, 0.7)',
+  legendary: '0 0 20px rgba(232, 103, 71, 0.7)',
 };
 
 export function CompositeAvatar({
@@ -61,7 +61,7 @@ export function CompositeAvatar({
         width: size,
         height: size,
         boxShadow: glow !== 'none' ? glow : undefined,
-        border: glowRarity !== 'common' ? `2px solid ${glowRarity === 'legendary' ? '#B7A6F6' : glowRarity === 'epic' ? '#8B5CF6' : '#9C8BF0'}` : '2px solid rgba(255, 255, 255,0.1)',
+        border: glowRarity !== 'common' ? `2px solid ${glowRarity === 'legendary' ? '#E86747' : glowRarity === 'epic' ? '#8B5CF6' : '#E86747'}` : '2px solid rgba(255, 255, 255,0.1)',
       }}
     >
       {/* Layer 1: Background */}
@@ -86,7 +86,7 @@ export function CompositeAvatar({
 
 // ====== Background layer ======
 function BackgroundLayer({ layer, size }: { layer: AvatarLayer; size: number }) {
-  const color = layer.color || '#09090B';
+  const color = layer.color || '#141416';
   const shape = layer.shape || 'solid';
 
   if (shape === 'gradient') {
@@ -106,7 +106,7 @@ function BackgroundLayer({ layer, size }: { layer: AvatarLayer; size: number }) 
         <div
           className="absolute inset-0 opacity-50"
           style={{
-            background: `radial-gradient(circle at 30% 50%, ${lightenColor(color, 60)}, transparent 50%), radial-gradient(circle at 70% 30%, #9C8BF055, transparent 50%)`,
+            background: `radial-gradient(circle at 30% 50%, ${lightenColor(color, 60)}, transparent 50%), radial-gradient(circle at 70% 30%, #E8674755, transparent 50%)`,
           }}
         />
       </div>
@@ -158,12 +158,12 @@ function BackgroundLayer({ layer, size }: { layer: AvatarLayer; size: number }) 
 }
 
 function DefaultBackground({ size }: { size: number }) {
-  return <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, #09090B 0%, #0F0F12 100%)' }} />;
+  return <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, #141416 0%, #151314 100%)' }} />;
 }
 
 // ====== Body layer (owl) ======
 function BodyLayer({ layer, size }: { layer: AvatarLayer; size: number }) {
-  const color = layer.color || '#9C8BF0';
+  const color = layer.color || '#E86747';
   const shape = layer.shape || 'owl';
 
   // Owl is positioned in the center, ~70% of size
@@ -194,7 +194,7 @@ function BodyLayer({ layer, size }: { layer: AvatarLayer; size: number }) {
           <circle cx="42" cy="25" r="1.5" fill="white" />
           <circle cx="62" cy="25" r="1.5" fill="white" />
           {/* Beak */}
-          <path d="M 50 32 L 46 38 L 54 38 Z" fill="#B7A6F6" />
+          <path d="M 50 32 L 46 38 L 54 38 Z" fill="#E86747" />
           {/* Galaxy particles */}
           <circle cx="35" cy="60" r="1" fill="white" opacity="0.8" />
           <circle cx="65" cy="65" r="1.5" fill="white" opacity="0.6" />
@@ -225,12 +225,12 @@ function BodyLayer({ layer, size }: { layer: AvatarLayer; size: number }) {
         <circle cx="40" cy="28" r="8.5" fill="#E4E4E7" />
         <circle cx="60" cy="28" r="8.5" fill="#E4E4E7" />
         {/* Pupils */}
-        <circle cx="40" cy="30" r="4.5" fill="#161619" />
-        <circle cx="60" cy="30" r="4.5" fill="#161619" />
+        <circle cx="40" cy="30" r="4.5" fill="#1A1A1C" />
+        <circle cx="60" cy="30" r="4.5" fill="#1A1A1C" />
         <circle cx="42" cy="28" r="1.5" fill="white" />
         <circle cx="62" cy="28" r="1.5" fill="white" />
         {/* Beak */}
-        <path d="M 50 35 L 46 41 L 54 41 Z" fill="#B7A6F6" />
+        <path d="M 50 35 L 46 41 L 54 41 Z" fill="#E86747" />
         {/* Wing details */}
         <ellipse cx="35" cy="55" rx="6" ry="14" fill={darkenColor(color, 25)} opacity="0.5" />
         <ellipse cx="65" cy="55" rx="6" ry="14" fill={darkenColor(color, 25)} opacity="0.5" />
@@ -241,7 +241,7 @@ function BodyLayer({ layer, size }: { layer: AvatarLayer; size: number }) {
 
 function DefaultBody({ size }: { size: number }) {
   // Use default blue owl
-  return <BodyLayer layer={{ slug: 'default', type: 'body', name: '', icon: null, color: '#9C8BF0', shape: 'owl' }} size={size} />;
+  return <BodyLayer layer={{ slug: 'default', type: 'body', name: '', icon: null, color: '#E86747', shape: 'owl' }} size={size} />;
 }
 
 // ====== Outfit layer ======
@@ -272,8 +272,8 @@ function OutfitLayer({ layer, size }: { layer: AvatarLayer; size: number }) {
           {shape === 'gold-robe' && (
             <>
               {/* Gold trim */}
-              <path d="M 30 55 Q 50 50 70 55" stroke="#B7A6F6" strokeWidth="2" fill="none" />
-              <circle cx="50" cy="65" r="2" fill="#B7A6F6" />
+              <path d="M 30 55 Q 50 50 70 55" stroke="#E86747" strokeWidth="2" fill="none" />
+              <circle cx="50" cy="65" r="2" fill="#E86747" />
             </>
           )}
         </svg>
@@ -304,8 +304,8 @@ function OutfitLayer({ layer, size }: { layer: AvatarLayer; size: number }) {
         <svg viewBox="0 0 100 100" className="w-full h-full">
           <path d="M 28 50 Q 50 45 72 50 L 75 80 Q 50 85 25 80 Z" fill={color} opacity="0.9" />
           {/* Sleeve stripes (PhD-style) */}
-          <line x1="30" y1="65" x2="35" y2="65" stroke="#B7A6F6" strokeWidth="2" />
-          <line x1="65" y1="65" x2="70" y2="65" stroke="#B7A6F6" strokeWidth="2" />
+          <line x1="30" y1="65" x2="35" y2="65" stroke="#E86747" strokeWidth="2" />
+          <line x1="65" y1="65" x2="70" y2="65" stroke="#E86747" strokeWidth="2" />
         </svg>
       </div>
     );
@@ -432,7 +432,7 @@ function AccessoryLayer({ layer, size }: { layer: AvatarLayer; size: number }) {
       <div className="absolute pointer-events-none" style={{ top: offset, left: offset, width: owlSize, height: owlSize }}>
         <svg viewBox="0 0 100 100" className="w-full h-full">
           {/* Crown on top of owl's head */}
-          <path d="M 30 12 L 35 4 L 42 12 L 50 2 L 58 12 L 65 4 L 70 12 L 70 18 L 30 18 Z" fill={color} stroke="#6C56C9" strokeWidth="1" />
+          <path d="M 30 12 L 35 4 L 42 12 L 50 2 L 58 12 L 65 4 L 70 12 L 70 18 L 30 18 Z" fill={color} stroke="#C14E33" strokeWidth="1" />
           <circle cx="35" cy="4" r="1.5" fill="white" />
           <circle cx="50" cy="2" r="2" fill="#F43F5E" />
           <circle cx="65" cy="4" r="1.5" fill="white" />
@@ -450,7 +450,7 @@ function AccessoryLayer({ layer, size }: { layer: AvatarLayer; size: number }) {
             const angle = (i / 8) * Math.PI * 2;
             const cx = 50 + 35 * Math.cos(angle);
             const cy = 50 + 35 * Math.sin(angle);
-            const colors = ['#F43F5E', '#B7A6F6', '#FBBF24', '#3B82F6'];
+            const colors = ['#F43F5E', '#E86747', '#FBBF24', '#3B82F6'];
             return (
               <circle key={i} cx={cx} cy={cy} r="2.5" fill={colors[i % colors.length]} opacity="0.9">
                 <animate attributeName="opacity" values="0.9;0.3;0.9" dur="2s" begin={`${i * 0.2}s`} repeatCount="indefinite" />

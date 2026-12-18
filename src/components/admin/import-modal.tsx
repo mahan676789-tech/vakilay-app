@@ -177,7 +177,7 @@ export function ImportModal({ open, onClose, type, title, onImported }: ImportMo
       {/* Upload phase */}
       {phase === 'upload' && (
         <div>
-          <div style={{ marginBottom: '1rem', padding: '0.75rem', background: 'rgba(156, 139, 240, 0.1)', borderRadius: '6px', fontSize: '12px' }}>
+          <div style={{ marginBottom: '1rem', padding: '0.75rem', background: 'rgba(232, 103, 71, 0.1)', borderRadius: '6px', fontSize: '12px' }}>
             <strong>راهنما:</strong> ابتدا قالب اکسل را دانلود کنید، ستون‌ها را با داده‌های خود پر کنید، سپس فایل CSV را آپلود کنید.
           </div>
 
@@ -198,7 +198,7 @@ export function ImportModal({ open, onClose, type, title, onImported }: ImportMo
               textAlign: 'center',
               cursor: 'pointer',
               transition: 'border-color 0.2s',
-              background: dragging ? 'rgba(183, 166, 246, 0.05)' : 'transparent',
+              background: dragging ? 'rgba(232, 103, 71, 0.05)' : 'transparent',
             }}
           >
             <Upload size={32} style={{ color: 'var(--admin-muted)', margin: '0 auto 0.75rem', display: 'block' }} />

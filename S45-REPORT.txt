@@ -1,0 +1,9 @@
+Backup: D:\Vakilay\project\_backup-s45\s45-20261216-093056-854500.zip
+Applied and SHA256-verified:
+  OK src/app/api/lesson/[topicId]/route.ts
+  OK src/app/api/practice/modes/route.ts
+  OK src/components/app/_runner/adapters.ts
+  OK src/components/app/dashboard-view.tsx
+  OK src/components/app/home-hero.module.css
+  OK src/components/app/practice-player.tsx
+VERDICT: PASS (6 files)

@@ -16,6 +16,8 @@ import {
 import { getIcon, getColor, TIER_LABELS, toFaDigits, formatRelativeTime } from '@/lib/icons';
 import { toast } from 'sonner';
 import { ScaleMascot } from './scale-mascot';
+import { AchievementsView } from './achievements-view';
+import { ActivitiesView } from './activities-view';
 import { PushNotificationManager } from './push-notification-manager';
 import { getEquipped, normalizeEquipped, nextUnlock, type EquippedScale } from '@/lib/scale-unlocks';
 
@@ -48,7 +50,32 @@ interface ProfileData {
   userRank: number;
 }
 
-export function ProfileView() {
+type ProfileSection = 'overview' | 'achievements' | 'activities';
+
+export function ProfileView({ section = 'overview' }: { section?: ProfileSection }) {
+  const setView = useNav((s) => s.setView);
+  const tabs: { id: ProfileSection; label: string }[] = [
+    { id: 'overview', label: 'پروفایل' },
+    { id: 'achievements', label: 'دستاوردها' },
+    { id: 'activities', label: 'فعالیت‌ها' },
+  ];
+  return (
+    <div className="space-y-5">
+      <nav aria-label="بخش‌های پروفایل" className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-card border border-border">
+        {tabs.map((tab) => (
+          <button key={tab.id} type="button" aria-current={section === tab.id ? 'page' : undefined}
+            className={`rounded-xl px-2 py-3 text-xs sm:text-sm font-bold transition-colors ${section === tab.id ? 'bg-[var(--gold)] text-white' : 'text-muted-foreground hover:bg-muted'}`}
+            onClick={() => setView({ name: 'profile', section: tab.id })}>{tab.label}</button>
+        ))}
+      </nav>
+      <div>
+        {section === 'overview' ? <ProfileOverview /> : section === 'achievements' ? <AchievementsView /> : <ActivitiesView />}
+      </div>
+    </div>
+  );
+}
+
+function ProfileOverview() {
   const setView = useNav((s) => s.setView);
   const [data, setData] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -128,7 +155,7 @@ export function ProfileView() {
                 style={{
                   width: `${Math.max(2, data.progress.levelProgress * 100)}%`,
                   background: 'var(--grad-xp)',
-                  boxShadow: '0 0 12px rgba(183,166,246,0.40)',
+                  boxShadow: '0 0 12px rgba(232,103,71,0.40)',
                 }}
               />
             </div>
@@ -139,7 +166,7 @@ export function ProfileView() {
             const nextU = nextUnlock(u.xp || 0);
             if (!nextU) return (
               <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] sm:text-[11px] font-bold"
-                style={{ background: 'rgba(183,166,246,0.18)', border: '1px solid rgba(183,166,246,0.4)', color: 'var(--gold-light)' }}>
+                style={{ background: 'rgba(232,103,71,0.18)', border: '1px solid rgba(232,103,71,0.4)', color: 'var(--gold-light)' }}>
                 تمام اقلام ترازو قفل‌گشایی شد
               </div>
             );
@@ -244,7 +271,7 @@ export function ProfileView() {
             <Crown className="w-6 h-6 sm:w-7 sm:h-7" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs sm:text-sm text-muted-foreground">رتبه شما در رتبه‌بندی</p>
+            <p className="text-xs sm:text-sm text-muted-foreground">جایگاه شما بین هم‌دوره‌ای‌ها</p>
             <p className="text-2xl sm:text-3xl font-bold text-amber-600 dark:text-amber-400">
               {toFaDigits(data.userRank || 0)}
               <span className="text-sm font-normal text-muted-foreground mr-1">از {toFaDigits(13)}</span>
@@ -254,7 +281,7 @@ export function ProfileView() {
             variant="outline"
             size="sm"
             className="shrink-0"
-            onClick={() => setView({ name: 'leaderboard' })}
+            onClick={() => setView({ name: 'achievements' })}
           >
             مشاهده
             <ChevronLeft className="w-4 h-4" />
@@ -313,7 +340,6 @@ export function ProfileView() {
           <LinkRow icon={ActivityIcon} label="تاریخچه فعالیت‌ها" onClick={() => setView({ name: 'activities' })} />
           <LinkRow icon={TrendingUp} label="تحلیل عملکرد" onClick={() => setView({ name: 'analytics' })} />
           <LinkRow icon={Award} label="همه دستاوردها" onClick={() => setView({ name: 'achievements' })} />
-          <LinkRow icon={Crown} label="رتبه‌بندی" onClick={() => setView({ name: 'leaderboard' })} />
           <LinkRow icon={BookOpen} label="بانک دروس" onClick={() => setView({ name: 'subjects' })} />
         </CardContent>
       </Card>

@@ -141,13 +141,13 @@ export function QuizView() {
           <div className="flex items-center justify-between gap-3 mb-2">
             <div className="flex items-center gap-2 min-w-0">
               {isExam ? (
-                <Brain className="w-4 h-4 text-violet-500 shrink-0" />
+                <Brain className="w-4 h-4 text-orange-500 shrink-0" />
               ) : (
                 <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
               )}
               <h2 className="font-bold text-sm truncate">{setTitle || 'آزمون'}</h2>
               {isExam && (
-                <Badge variant="outline" className="text-[10px] border-violet-300 text-violet-700 dark:text-violet-400 shrink-0">
+                <Badge variant="outline" className="text-[10px] border-orange-300 text-orange-700 dark:text-orange-400 shrink-0">
                   شبیه‌ساز
                 </Badge>
               )}
@@ -369,13 +369,13 @@ export function QuizView() {
 
       {/* Exam bonus info */}
       {isExam && (
-        <Card className="bg-violet-50 dark:bg-violet-950/20 border-violet-200 dark:border-violet-500/30">
+        <Card className="bg-orange-50 dark:bg-orange-950/20 border-orange-200 dark:border-violet-500/30">
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-violet-500 text-white flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-orange-500 text-white flex items-center justify-center shrink-0">
               <Award className="w-5 h-5" />
             </div>
             <div className="text-xs">
-              <p className="font-medium text-violet-900 dark:text-violet-100">پاداش آزمون شبیه‌ساز</p>
+              <p className="font-medium text-orange-900 dark:text-orange-100">پاداش آزمون شبیه‌ساز</p>
               <p className="text-muted-foreground">
                 امتیاز در این آزمون {toFaDigits(1.5)} برابر محاسبه می‌شود و با دقت بالای ۷۰٪، ۵۰ امتیاز اضافه دریافت می‌کنید
               </p>

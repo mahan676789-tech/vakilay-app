@@ -17,7 +17,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     return (
       <html lang="fa" dir="rtl">
         <head>
-          <title>دسترسی غیرمجاز - وکیلو</title>
+          <title>وکیلای</title>
         </head>
         <body>
           <div className="admin-403-body">
@@ -37,7 +37,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <html lang="fa" dir="rtl">
       <head>
-        <title>پنل مدیریت - وکیلو</title>
+        <title>وکیلای</title>
         <link
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap"

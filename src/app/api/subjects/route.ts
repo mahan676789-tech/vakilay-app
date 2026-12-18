@@ -19,6 +19,7 @@ export async function GET() {
           title: true,
           description: true,
           order: true,
+          lesson: { select: { isUserCreated: true } },
           _count: { select: { questions: true } },
         },
       },
@@ -33,10 +34,11 @@ export async function GET() {
   const progressMap = new Map(progress.map((p) => [p.topicId, p]));
 
   const result = subjects.map((s) => {
-    const topics = s.topics.map((t) => {
+    const topics = s.topics.filter((t) => t.title !== 'درس‌نامه‌های من' && !t.lesson?.isUserCreated).map((t) => {
       const p = progressMap.get(t.id);
+      const { lesson: _lesson, ...publicTopic } = t;
       return {
-        ...t,
+        ...publicTopic,
         isRead: p?.isRead || false,
         correctCount: p?.correctCount || 0,
         totalAnswered: p?.totalAnswered || 0,

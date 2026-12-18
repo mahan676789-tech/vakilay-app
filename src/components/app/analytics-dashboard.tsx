@@ -85,11 +85,11 @@ const ACTIVITY_ICON: Record<string, any> = {
 
 const HEATMAP_LEVELS = [
   { bg: 'rgba(255, 255, 255,0.04)', label: 'هیچ' },
-  { bg: 'rgba(183,166,246,0.20)', label: 'کم' },
-  { bg: 'rgba(183,166,246,0.40)', label: 'متوسط' },
-  { bg: 'rgba(183,166,246,0.65)', label: 'خوب' },
-  { bg: 'rgba(183,166,246,0.85)', label: 'عالی' },
-  { bg: 'rgba(183,166,246,1.00)', label: 'فوق‌العاده' },
+  { bg: 'rgba(232,103,71,0.20)', label: 'کم' },
+  { bg: 'rgba(232,103,71,0.40)', label: 'متوسط' },
+  { bg: 'rgba(232,103,71,0.65)', label: 'خوب' },
+  { bg: 'rgba(232,103,71,0.85)', label: 'عالی' },
+  { bg: 'rgba(232,103,71,1.00)', label: 'فوق‌العاده' },
 ];
 
 export function AnalyticsDashboard() {
@@ -140,7 +140,7 @@ export function AnalyticsDashboard() {
   const totalTimeSec = totalQuizSec + totalLessonSec + totalFlashcardSec + totalExamSec;
 
   return (
-    <div className="space-y-5">
+    <div className="analysis-matte space-y-5">
       {/* Header */}
       <ScrollReveal type="fade">
         <header className="flex items-center gap-3">
@@ -149,7 +149,6 @@ export function AnalyticsDashboard() {
           </div>
           <div className="flex-1">
             <h1 className="text-xl sm:text-2xl font-bold">داشبورد تحلیل</h1>
-            <p className="text-xs sm:text-sm text-muted-foreground">عملکرد و زمان مطالعه</p>
           </div>
           <Button variant="outline" size="sm" onClick={loadData} className="shrink-0">
             <Activity className="w-3.5 h-3.5 ml-1" />به‌روز
@@ -281,8 +280,8 @@ export function AnalyticsDashboard() {
                   <BarChart data={data.dailyMinutes} margin={{ top: 5, right: 5, bottom: 5, left: -20 }}>
                     <defs>
                       <linearGradient id="barGoldGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#9C8BF0" stopOpacity={1} />
-                        <stop offset="100%" stopColor="#6C56C9" stopOpacity={0.7} />
+                        <stop offset="0%" stopColor="#E86747" stopOpacity={1} />
+                        <stop offset="100%" stopColor="#C14E33" stopOpacity={0.7} />
                       </linearGradient>
                     </defs>
                     <XAxis
@@ -297,7 +296,7 @@ export function AnalyticsDashboard() {
                     />
                     <YAxis tick={{ fontSize: 10, fontFamily: 'inherit', fill: 'currentColor' }} axisLine={false} tickLine={false} />
                     <Tooltip
-                      cursor={{ fill: 'rgba(183, 166, 246, 0.1)' }}
+                      cursor={{ fill: 'rgba(232, 103, 71, 0.1)' }}
                       formatter={(v: any) => [`${toFaDigits(v)} دقیقه`, 'مطالعه']}
                       contentStyle={{
                         fontFamily: 'inherit',
@@ -397,8 +396,8 @@ export function AnalyticsDashboard() {
                     <Radar
                       name="تسلط"
                       dataKey="تسلط"
-                      stroke="#9C8BF0"
-                      fill="#9C8BF0"
+                      stroke="#E86747"
+                      fill="#E86747"
                       fillOpacity={0.3}
                       strokeWidth={2}
                     />
@@ -512,7 +511,6 @@ export function AnalyticsDashboard() {
                 label="طولانی‌ترین استریک"
                 value={toFaDigits(data.records.longestStreak)}
                 unit="روز"
-                gradient="from-[var(--gold)]/18 to-[var(--gold-dark)]/8"
                 iconColor="text-[var(--gold)]"
               />
               <RecordCard
@@ -528,12 +526,11 @@ export function AnalyticsDashboard() {
                 label="بهترین نمره آزمون"
                 value={toFaDigits(data.records.bestExamScore)}
                 unit="امتیاز"
-                gradient="from-[var(--gold)]/12 to-[#B7A6F6]/6"
-                iconColor="text-[#B7A6F6]"
+                iconColor="text-[#E86747]"
               />
             </div>
             {data.records.currentStreak > 0 && (
-              <div className="mt-3 p-3 rounded-xl bg-[var(--gold)]/10 border border-[var(--gold)]/25 flex items-center gap-2">
+              <div className="mt-3 p-3 rounded-xl bg-[#18181b] border border-white/10 flex items-center gap-2">
                 <Flame className="w-5 h-5 text-[var(--gold)] flame-pulse" />
                 <div className="flex-1 text-sm">
                   <span className="font-bold">{toFaDigits(data.records.currentStreak)} روز</span>
@@ -675,7 +672,7 @@ function StatCard({
 }) {
   const colorMap = {
     gold: { bg: 'bg-[var(--gold)]/10', text: 'text-[var(--gold)]', ring: 'ring-[var(--gold)]/20' },
-    blue: { bg: 'bg-blue-500/10', text: 'text-blue-400', ring: 'ring-blue-500/20' },
+    blue: { bg: 'bg-[var(--gold)]/10', text: 'text-[var(--gold)]', ring: 'ring-[var(--gold)]/20' },
     emerald: { bg: 'bg-emerald-500/10', text: 'text-emerald-400', ring: 'ring-emerald-500/20' },
     rose: { bg: 'bg-rose-500/10', text: 'text-rose-400', ring: 'ring-rose-500/20' },
   }[accent];
@@ -702,18 +699,16 @@ function RecordCard({
   label,
   value,
   unit,
-  gradient,
   iconColor,
 }: {
   icon: React.ElementType;
   label: string;
   value: string;
   unit: string;
-  gradient: string;
   iconColor: string;
 }) {
   return (
-    <div className={`p-3 rounded-xl bg-gradient-to-br ${gradient} border border-border/50 text-center`}>
+    <div className="p-3 rounded-xl bg-[#18181b] border border-white/10 text-center">
       <Icon className={`w-6 h-6 ${iconColor} mx-auto mb-1.5`} />
       <p className="text-xl font-bold tabular-nums">{value}</p>
       <p className="text-[9px] text-muted-foreground leading-tight">{unit}</p>

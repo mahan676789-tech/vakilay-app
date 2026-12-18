@@ -10,29 +10,24 @@ export type View =
   | { name: 'lesson'; topicId: string; focusMode?: boolean }
   | { name: 'quiz-result'; attemptId: string }
   | { name: 'achievements' }
-  | { name: 'leaderboard' }
-  | { name: 'league' }
   | { name: 'avatar-shop' }
   | { name: 'activities' }
   | { name: 'analytics' }
   | { name: 'exam-config' }
   | { name: 'bookmarks' }
-  | { name: 'profile' }
+  | { name: 'profile'; section?: 'overview' | 'achievements' | 'activities' }
   | { name: 'study-plan' }
   | { name: 'past-exams' }
   | { name: 'past-exam-trend' }
   | { name: 'review' }
-  | { name: 'battle' }
   | { name: 'question-create' }
-  | { name: 'question-bank' }
   | { name: 'my-questions' }
   | { name: 'legal-library' }
   | { name: 'builder' }
   | { name: 'time-analysis' }
   | { name: 'flashcards' }
   | { name: 'about' }
-  | { name: 'user-lessons' }
-  | { name: 'practice'; mode?: 'unlimited' | 'random' };
+  | { name: 'practice' };
 
 interface NavState {
   view: View;
@@ -47,8 +42,8 @@ type LenisLike = { scrollTo: (target: number, options?: Record<string, unknown>)
 function scrollToTop() {
   if (typeof window === 'undefined') return;
   const lenis = (window as Window & { __lenis?: LenisLike | null }).__lenis;
-  if (lenis) lenis.scrollTo(0, { duration: 0.9, force: true }); // force: حتی وقتی Lenis stop است (اورلی باز) گلیـد کار کند
-  else window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
+  else window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 export const useNav = create<NavState>((set, get) => ({
@@ -56,7 +51,10 @@ export const useNav = create<NavState>((set, get) => ({
   history: [],
   setView: (view) => {
     const prev = get().view;
-    set({ view, history: [...get().history, prev].slice(-20) });
+    const target: View = view.name === 'achievements' || view.name === 'activities'
+      ? { name: 'profile', section: view.name }
+      : view;
+    set({ view: target, history: [...get().history, prev].slice(-20) });
     scrollToTop();
   },
   goBack: () => {

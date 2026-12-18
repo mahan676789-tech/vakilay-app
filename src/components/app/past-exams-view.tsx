@@ -84,7 +84,6 @@ export function PastExamsView() {
         <div className="space-y-3">
           {exams.map((exam, idx) => (
             <ScrollReveal key={exam.id} type="up" delay={idx * 100}>
-              <motion.div whileHover={{ y: -4 }} transition={{ type: 'spring', stiffness: 300 }}>
                 <Card className={`glass-card overflow-hidden ${exam.userAttempt ? 'border-[var(--gold)]/20' : ''}`}>
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between gap-3 mb-3">
@@ -121,7 +120,6 @@ export function PastExamsView() {
                     </Button>
                   </CardContent>
                 </Card>
-              </motion.div>
             </ScrollReveal>
           ))}
         </div>

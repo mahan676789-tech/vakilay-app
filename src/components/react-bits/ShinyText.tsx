@@ -1,7 +1,7 @@
 'use client';
 /**
  * ShinyText — از React Bits (reactbits.dev) — بدون وابستگی
- * درخشش متحرک روی متن؛ برای CTAهای مهم وکیلو (پالت بنفش v25)
+ * درخشش متحرک روی متن؛ برای CTAهای مهم وکیلای (پالت بنفش v25)
  * لایسنس MIT + Commons Clause
  */
 import { useEffect, useRef } from 'react';

@@ -89,7 +89,7 @@ export function QuizResultView({ attemptId }: { attemptId: string }) {
       {/* Hero result card */}
       <Card className={`relative overflow-hidden border-0 ${
         isExcellent ? 'bg-[var(--navy)]' :
-        isGood ? 'bg-gradient-to-br from-sky-500 to-indigo-600' :
+        isGood ? 'bg-gradient-to-br from-orange-500 to-amber-600' :
         'bg-gradient-to-br from-orange-500 to-rose-600'
       } text-white shadow-xl`}>
         <div className="absolute inset-0 opacity-20 bg-pattern" />
@@ -158,8 +158,8 @@ export function QuizResultView({ attemptId }: { attemptId: string }) {
 
           {/* Exam bonus badge */}
           {data.isExam && (
-            <div className="mt-4 bg-violet-400/20 backdrop-blur-sm border border-violet-200/40 rounded-xl p-3 inline-flex items-center gap-2 text-xs">
-              <Brain className="w-4 h-4 text-violet-200" />
+            <div className="mt-4 bg-orange-400/20 backdrop-blur-sm border border-orange-200/40 rounded-xl p-3 inline-flex items-center gap-2 text-xs">
+              <Brain className="w-4 h-4 text-orange-200" />
               <span>پاداش آزمون شبیه‌ساز اعمال شد ({toFaDigits(1.5)} برابر)</span>
             </div>
           )}

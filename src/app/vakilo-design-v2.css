@@ -1,5 +1,5 @@
 /* ============================================================
-   وکیلو — Visual Design Evolution v2.0
+   وکیلای — Visual Design Evolution v2.0
    "Persian Luxury × Duolingo Joy × Linear Modern"
    Adds new design layers on top of globals.css without
    breaking existing markup.
@@ -24,46 +24,46 @@
   /* Borders — slightly stronger for clearer edges */
   --border: rgba(255, 255, 255, 0.10);
   --border-strong: rgba(255, 255, 255, 0.18);
-  --border-gold: rgba(183, 166, 246, 0.32);
+  --border-gold: rgba(232, 103, 71, 0.32);
 
   /* Semantic colors — clearer meaning */
   --success: #34D399;              /* was #2ECC71 — brighter, more distinct */
   --success-soft: rgba(52, 211, 153, 0.12);
-  --warning: #FBBF24;              /* new named tier */
+  --warning: #E86747;              /* new named tier */
   --warning-soft: rgba(251, 191, 36, 0.14);
   --error: #F87171;                /* was #E74C3C — warmer, less aggressive */
   --error-soft: rgba(248, 113, 113, 0.12);
-  --info: #9C8BF0;                 /* نام میراثی — از v25 بنفش */
-  --info-soft: rgba(156, 139, 240, 0.12);
+  --info: #E86747;                 /* نام میراثی — از v25 بنفش */
+  --info-soft: rgba(232, 103, 71, 0.12);
 
   /* Signature "Vakilo" gradients */
-  --grad-gold: linear-gradient(135deg, #DACEFC 0%, #B7A6F6 30%, #9C8BF0 60%, #6C56C9 100%);
-  --grad-gold-soft: linear-gradient(135deg, rgba(183,166,246,0.20) 0%, rgba(108,86,201,0.10) 100%);
-  --grad-xp: linear-gradient(90deg, #6C56C9 0%, #B7A6F6 35%, #DACEFC 50%, #B7A6F6 65%, #6C56C9 100%);
+  --grad-gold: linear-gradient(135deg, #F68656 0%, #E86747 30%, #E86747 60%, #C14E33 100%);
+  --grad-gold-soft: linear-gradient(135deg, rgba(232,103,71,0.16) 0%, rgba(193,78,51,0.08) 100%);
+  --grad-xp: linear-gradient(90deg, #C14E33 0%, #E86747 35%, #F68656 50%, #E86747 65%, #C14E33 100%);
   --grad-streak: linear-gradient(90deg, #F97316 0%, #EF4444 100%);
   --grad-success: linear-gradient(135deg, #34D399 0%, #10B981 100%);
   --grad-navy: linear-gradient(180deg, #141417 0%, #09090B 100%);
 
   /* Persian accent palette */
-  --persian-turquoise: #9C8BF0;
-  --persian-pink: #C4B5F9;
-  --persian-violet: #A78BFA;
+  --persian-turquoise: #E86747;
+  --persian-pink: #F08050;
+  --persian-violet: #E86747;
   --persian-amber: #A1A1AA;   /* سری نمودار — از v25 خاکستری خنثی */
 
   /* Refined brand tokens */
   --gold: var(--green);
   --gold-light: var(--green-light);           /* warmer light gold */
   --gold-dark: var(--green-dark);
-  --gold-glow: rgba(183, 166, 246, 0.25);
+  --gold-glow: rgba(232, 103, 71, 0.25);
 
   /* Shadows — softer, more luxurious */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.20);
-  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 6px 20px -4px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 12px 36px -8px rgba(0, 0, 0, 0.45);
-  --shadow-xl: 0 24px 60px -12px rgba(0, 0, 0, 0.55);
-  --shadow-gold: 0 8px 24px -6px rgba(183, 166, 246, 0.28);
-  --shadow-gold-hover: 0 12px 36px -6px rgba(183, 166, 246, 0.42);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.10);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.125);
+  --shadow-md: 0 6px 20px -4px rgba(0, 0, 0, 0.175);
+  --shadow-lg: 0 12px 36px -8px rgba(0, 0, 0, 0.225);
+  --shadow-xl: 0 24px 60px -12px rgba(0, 0, 0, 0.275);
+  --shadow-gold: 0 8px 24px -6px rgba(232, 103, 71, 0.14);
+  --shadow-gold-hover: 0 12px 36px -6px rgba(232, 103, 71, 0.21);
 
   /* Radii — softer, more modern */
   --radius: 1.25rem;
@@ -103,11 +103,11 @@
 
   /* Selection color — gold accent */
   ::selection {
-    background: rgba(183, 166, 246, 0.30);
+    background: rgba(232, 103, 71, 0.30);
     color: #fff;
   }
   ::-moz-selection {
-    background: rgba(183, 166, 246, 0.30);
+    background: rgba(232, 103, 71, 0.30);
     color: #fff;
   }
 }
@@ -265,7 +265,7 @@ p, .text-body, [class*="text-"] {
 .vakilo-card-featured {
   background: linear-gradient(135deg, var(--card) 0%, var(--card-2) 100%);
   border: 1px solid var(--border-gold);
-  box-shadow: var(--shadow-md), inset 0 1px 0 rgba(183, 166, 246, 0.10);
+  box-shadow: var(--shadow-md), inset 0 1px 0 rgba(232, 103, 71, 0.10);
 }
 
 /* Featured card — subtle gold top accent */
@@ -377,7 +377,7 @@ p, .text-body, [class*="text-"] {
   position: relative;
   border-radius: var(--radius-pill);
   background: var(--grad-xp);
-  box-shadow: 0 0 12px rgba(183, 166, 246, 0.40);
+  box-shadow: 0 0 12px rgba(232, 103, 71, 0.40);
   transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -396,8 +396,8 @@ p, .text-body, [class*="text-"] {
 
 /* Soft pulse for "ready to claim" elements */
 @keyframes vakilo-pulse-gold {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(183, 166, 246, 0.40); }
-  50% { box-shadow: 0 0 0 8px rgba(183, 166, 246, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 103, 71, 0.40); }
+  50% { box-shadow: 0 0 0 8px rgba(232, 103, 71, 0); }
 }
 .vakilo-pulse-gold { animation: vakilo-pulse-gold 2s ease-in-out infinite; }
 
@@ -410,7 +410,7 @@ p, .text-body, [class*="text-"] {
 .vakilo-input:focus {
   outline: none;
   border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(183, 166, 246, 0.18);
+  box-shadow: 0 0 0 3px rgba(232, 103, 71, 0.18);
 }
 
 /* Icon tile — softer background */
@@ -447,8 +447,8 @@ p, .text-body, [class*="text-"] {
   position: absolute;
   inset: 0;
   background-image:
-    radial-gradient(circle at 25% 25%, rgba(183, 166, 246, 0.03) 1px, transparent 1px),
-    radial-gradient(circle at 75% 75%, rgba(183, 166, 246, 0.03) 1px, transparent 1px);
+    radial-gradient(circle at 25% 25%, rgba(232, 103, 71, 0.03) 1px, transparent 1px),
+    radial-gradient(circle at 75% 75%, rgba(232, 103, 71, 0.03) 1px, transparent 1px);
   background-size: 24px 24px;
   pointer-events: none;
   border-radius: inherit;
@@ -503,11 +503,7 @@ p, .text-body, [class*="text-"] {
   will-change: transform;
 }
 
-.card-lift:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md), 0 0 0 1px var(--border-gold);
-  border-color: var(--border-gold) !important;
-}
+.card-lift:hover { box-shadow: var(--shadow-md); }
 
 /* Spring lift فقط حرکت — برای دکمه‌ها/کارت‌هایی که استایل حاشیه اختصاصی دارند */
 .spring-lift {
@@ -516,9 +512,7 @@ p, .text-body, [class*="text-"] {
   will-change: transform;
 }
 
-.spring-lift:hover {
-  transform: translateY(-4px);
-}
+
 
 /* نسخه کوچک برای آیکون‌دکمه‌های ریز — همان حس فنری با جهش کوتاه‌تر */
 .spring-lift-sm {
@@ -566,14 +560,12 @@ h2.flex.items-center.gap-2::before {
               background-color 0.2s ease;
 }
 
-button:active:not(:disabled):not([aria-disabled="true"]) {
-  transform: scale(0.97) !important;
-}
+/* Press feedback is deliberately subtle; hover lift is independent below. */
 
 /* Progress bar polish — better contrast & shimmer */
 [data-slot="progress-indicator"] {
   background: var(--grad-xp) !important;
-  box-shadow: 0 0 8px rgba(183, 166, 246, 0.30);
+  box-shadow: 0 0 8px rgba(232, 103, 71, 0.30);
   position: relative;
   overflow: hidden;
 }
@@ -595,12 +587,12 @@ button:active:not(:disabled):not([aria-disabled="true"]) {
   border-radius: var(--radius) !important;
 }
 
-/* Header — clearer separation */
-header.sticky {
-  background: rgba(9, 9, 11, 0.85) !important;
-  backdrop-filter: blur(20px) saturate(180%);
-  border-bottom: 1px solid var(--border);
-  box-shadow: 0 1px 0 rgba(183, 166, 246, 0.05), var(--shadow-sm);
+/* The reference keeps only the pill, not a full-width black strip. */
+header.app-shell-header.sticky {
+  background: transparent !important;
+  backdrop-filter: none;
+  border-bottom: 0;
+  box-shadow: none;
 }
 
 /* Mobile bottom nav — refined */
@@ -629,8 +621,8 @@ main [class*="motion"] {
 
 .bg-depth {
   background:
-    radial-gradient(ellipse 800px 600px at 15% -10%, rgba(156, 139, 240, 0.06) 0%, transparent 60%),
-    radial-gradient(ellipse 600px 400px at 85% 110%, rgba(183, 166, 246, 0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 800px 600px at 15% -10%, rgba(232, 103, 71, 0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 600px 400px at 85% 110%, rgba(232, 103, 71, 0.05) 0%, transparent 60%),
     radial-gradient(ellipse 1000px 800px at 50% 50%, rgba(130, 130, 145, 0.30) 0%, transparent 70%),
     var(--background);
   position: relative;
@@ -674,14 +666,14 @@ main [class*="motion"] {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgba(183, 166, 246, 0.30), rgba(183, 166, 246, 0.18));
+  background: linear-gradient(180deg, rgba(232, 103, 71, 0.30), rgba(232, 103, 71, 0.18));
   border-radius: 4px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, rgba(183, 166, 246, 0.50), rgba(183, 166, 246, 0.30));
+  background: linear-gradient(180deg, rgba(232, 103, 71, 0.50), rgba(232, 103, 71, 0.30));
   background-clip: padding-box;
 }
 
@@ -743,8 +735,8 @@ select:focus-visible,
 }
 
 .subject-hero .subject-hero-icon {
-  background: rgba(183, 166, 246, 0.16);
-  border: 1px solid rgba(183, 166, 246, 0.40);
+  background: rgba(232, 103, 71, 0.16);
+  border: 1px solid rgba(232, 103, 71, 0.40);
   color: var(--gold-light);
 }
 
@@ -841,8 +833,8 @@ select:focus-visible,
 html.dark .bg-depth {
   background:
     radial-gradient(ellipse 1000px 520px at 50% -10%, rgba(130, 130, 145, 0.28) 0%, transparent 62%),
-    radial-gradient(ellipse 800px 600px at 15% -10%, rgba(156, 139, 240, 0.05) 0%, transparent 60%),
-    radial-gradient(ellipse 600px 400px at 85% 110%, rgba(183, 166, 246, 0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 800px 600px at 15% -10%, rgba(232, 103, 71, 0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 600px 400px at 85% 110%, rgba(232, 103, 71, 0.05) 0%, transparent 60%),
     radial-gradient(ellipse 1000px 800px at 50% 50%, rgba(130, 130, 145, 0.30) 0%, transparent 70%),
     var(--background);
 }
@@ -853,10 +845,7 @@ html.dark .glass-card {
   border-color: rgba(255, 255, 255, 0.08);
 }
 
-html.dark [data-slot="card"]:hover,
-html.dark .glass-card:hover {
-  border-color: rgba(183, 166, 246, 0.30);
-}
+
 
 /* ============ درسنامه تعاملی — موبایل تمام‌عرض ============ */
 /* روی موبایل درسنامه از پدینگ کانتینر بیرون می‌زند تا تقریباً کل عرض صفحه را بگیرد */
@@ -869,3 +858,106 @@ html.dark .glass-card:hover {
     box-shadow: none !important;
   }
 }
+
+/* S35: uniform opaque dark analysis cards; no accent hover outline. */
+html.dark .analysis-matte [data-slot="card"],
+html.dark .analysis-matte .glass-card {
+  background: #111114 !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: rgba(255,255,255,.08) !important;
+}
+
+
+/* Amber/yellow Tailwind accents use the orange family in dark mode. */
+html.dark {
+  --color-amber-50: var(--color-orange-50);
+  --color-amber-100: var(--color-orange-100);
+  --color-amber-200: var(--color-orange-200);
+  --color-amber-300: var(--color-orange-300);
+  --color-amber-400: var(--color-orange-400);
+  --color-amber-500: var(--color-orange-500);
+  --color-amber-600: var(--color-orange-600);
+  --color-amber-700: var(--color-orange-700);
+  --color-amber-800: var(--color-orange-800);
+  --color-amber-900: var(--color-orange-900);
+  --color-amber-950: var(--color-orange-950);
+  --color-yellow-50: var(--color-orange-50);
+  --color-yellow-100: var(--color-orange-100);
+  --color-yellow-200: var(--color-orange-200);
+  --color-yellow-300: var(--color-orange-300);
+  --color-yellow-400: var(--color-orange-400);
+  --color-yellow-500: var(--color-orange-500);
+  --color-yellow-600: var(--color-orange-600);
+  --color-yellow-700: var(--color-orange-700);
+  --color-yellow-800: var(--color-orange-800);
+  --color-yellow-900: var(--color-orange-900);
+  --color-yellow-950: var(--color-orange-950);
+}
+
+/* S39: actual transform for the main civil card and other interactive cards. */
+:is([data-slot="card"], .glass-card, .civil-card, .s36-card, [data-s36-card], .spring-lift):not(.sticky):not(.fixed):not(.absolute) {
+  position: relative;
+  translate: none;
+  scale: none;
+  transition: translate 520ms cubic-bezier(.22, 1.45, .36, 1), transform 520ms cubic-bezier(.22, 1.45, .36, 1),
+              box-shadow 300ms ease, background-color 200ms ease, border-color 200ms ease;
+}
+:is([data-slot="card"], .glass-card, .civil-card, .s36-card, [data-s36-card], .spring-lift):not(.sticky):not(.fixed):not(.absolute)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: radial-gradient(100px circle at var(--card-pointer-x, 50%) var(--card-pointer-y, 0%), rgba(255,255,255,.28), transparent 72%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 150ms ease;
+  pointer-events: none;
+  z-index: 20;
+}
+@media (any-hover: hover) {
+  :is([data-slot="card"], .glass-card, .civil-card, .s36-card, [data-s36-card], .spring-lift):not(.sticky):not(.fixed):not(.absolute):is(:hover, [data-card-hover]):not(:has(:is([data-slot="card"], .glass-card, .civil-card, .s36-card, [data-s36-card], .spring-lift):not(.sticky):not(.fixed):not(.absolute):hover)) { translate: 0 -6px; }
+  :is([data-slot="card"], .glass-card, .civil-card, .s36-card, [data-s36-card], .spring-lift):not(.sticky):not(.fixed):not(.absolute)[data-card-light]::after { opacity: 1; }
+  html:not(.vk-edge-enabled) :is([data-slot="card"], .glass-card, .civil-card, .s36-card, [data-s36-card], .spring-lift):not(.sticky):not(.fixed):not(.absolute):hover::after { opacity: 1; background: rgba(255,255,255,.15); }
+}
+:is([data-slot="card"], .glass-card, .civil-card, .s36-card, [data-s36-card], .spring-lift):not(.sticky):not(.fixed):not(.absolute):active:not(:has(:is([data-slot="card"], .glass-card, .civil-card, .s36-card, [data-s36-card], .spring-lift):not(.sticky):not(.fixed):not(.absolute):hover)) { translate: 0 -2px; transition-duration: 140ms; }
+[data-slot="progress-indicator"] { transition: width 550ms cubic-bezier(.22, 1, .36, 1); }
+@media (prefers-reduced-motion: reduce) {
+  :is([data-slot="card"], .glass-card, .civil-card, .s36-card, [data-s36-card], .spring-lift):not(.sticky):not(.fixed):not(.absolute), :is([data-slot="card"], .glass-card, .civil-card, .s36-card, [data-s36-card], .spring-lift):not(.sticky):not(.fixed):not(.absolute)::after, [data-slot="progress-indicator"] { transition-duration: .01ms !important; }
+  :is([data-slot="card"], .glass-card, .civil-card, .s36-card, [data-s36-card], .spring-lift):not(.sticky):not(.fixed):not(.absolute):hover, :is([data-slot="card"], .glass-card, .civil-card, .s36-card, [data-s36-card], .spring-lift):not(.sticky):not(.fixed):not(.absolute):active, :is([data-slot="card"], .glass-card, .civil-card, .s36-card, [data-s36-card], .spring-lift):not(.sticky):not(.fixed):not(.absolute)[data-card-hover] { translate: none !important; transform: none !important; }
+}
+html.dark button.spring-lift.border-border:hover { border-color: var(--border) !important; }
+
+/* S43: motion must work even on controls whose transform is managed by React.
+   Individual translate composes with those transforms; navigation and runner keep their own motion. */
+main button:not(.xk *):not([data-gooey-index] *):not(.civil-card):not(.glass-card):not(.spring-lift):not(.vk-no-press):not([role="switch"]):not(:disabled):not([aria-disabled="true"]) {
+  transition: translate 520ms cubic-bezier(.22,1.45,.36,1), transform 400ms cubic-bezier(.22,1.45,.36,1), background-color 200ms ease, color 200ms ease, border-color 200ms ease, opacity 200ms ease;
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  main button:not(.xk *):not([data-gooey-index] *):not(.civil-card):not(.glass-card):not(.spring-lift):not(.vk-no-press):not([role="switch"]):not(:disabled):not([aria-disabled="true"]):hover { translate: 0 -3px; }
+  main button:not(.xk *):not([data-gooey-index] *):not(.civil-card):not(.glass-card):not(.spring-lift):not(.vk-no-press):not([role="switch"]):not(:disabled):not([aria-disabled="true"]):active { translate: 0 -1px; }
+}
+/* Keep borders and keyboard focus rings; remove heavy floating shadows from surfaces. */
+main button:not(.xk *):not(:focus-visible):not(.civil-card), main [data-slot="card"], main .glass-card:not(.civil-card) { box-shadow: none !important; }
+@media (prefers-reduced-motion:reduce) {
+  main button:not(.civil-card) { translate: none !important; transition-duration: .01ms !important; }
+}
+
+/* v167 spring is sampled in JS; do not interpolate those samples again. */
+[data-v167-spring] { transition-property: box-shadow, background-color, border-color !important; }
+
+/* S46: push only deliberate controls; never affect inputs, switches or the hold ring. */
+@media (prefers-reduced-motion: no-preference) {
+  main .vk-push:not(:disabled):active, main [data-slot="card"].cursor-pointer:active { scale: .97; transition: scale 90ms ease-out; }
+}
+@media (prefers-reduced-motion: reduce) { main .vk-push { scale: none !important; } }
+.study-laws .vk-law-box { display:flex; flex-direction:column; gap:.75rem; }
+.study-laws .vk-law-row { width:100%; display:flex; align-items:center; gap:.75rem; text-align:right; border:1px solid var(--border); border-radius:1rem; padding:.85rem; background:var(--card); }
+.study-laws .vk-law-icon { width:2.75rem; height:2.75rem; flex:none; display:grid; place-items:center; border-radius:.8rem; color:var(--gold); background:var(--grad-gold-soft); border:1px solid var(--border-gold); }
+.study-laws .vk-law-article { border:1px solid var(--border); border-radius:1rem; padding:1rem; }
+.study-laws .vk-law-action { padding:.5rem .75rem; border:1px solid var(--border-gold); border-radius:.65rem; color:var(--gold); font-size:.75rem; }

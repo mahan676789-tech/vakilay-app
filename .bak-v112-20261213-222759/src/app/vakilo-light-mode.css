@@ -1,0 +1,459 @@
+/* ============================================================
+   وکیلو — Light Mode Theme
+   Activated when <html class="light"> or default (no class)
+   ============================================================ */
+
+html.light {
+  /* Backgrounds — خنثی، نه کرم/یاسی */
+  --background: #FAFAFA;
+  --foreground: #18181B;
+  --foreground-secondary: #3F3F46;
+  --foreground-muted: #71717A;
+  --foreground-disabled: #9CA3AF;
+
+  /* Card elevation — warm white */
+  --card: #FFFFFF;
+  --card-2: #F4F4F5;
+  --card-3: #E4E4E7;
+  --card-foreground: #18181B;
+
+  /* Primary — بنفش (تنها اکسنت) */
+  --primary: #5F49C8;
+  --primary-foreground: #FFFFFF;
+
+  /* Secondary — سطح خنثی */
+  --secondary: #EFEFF1;
+  --secondary-foreground: #18181B;
+
+  /* Muted */
+  --muted: #EFEFF1;
+  --muted-foreground: #71717A;
+
+  /* Accent — بنفش برای پس‌زمینهٔ لایت */
+  --accent: #5F49C8;
+  --accent-foreground: #FFFFFF;
+
+  /* Semantic — slightly darker for contrast */
+  --destructive: #DC2626;
+  --success: #059669;
+  --warning: #D97706;
+  --error: #DC2626;
+  --info: #5F49C8;
+
+  /* Borders */
+  --border: rgba(24, 24, 27, 0.12);
+  --border-strong: rgba(24, 24, 27, 0.20);
+  --border-gold: rgba(95, 73, 200, 0.32);
+  --input: rgba(24, 24, 27, 0.08);
+  --ring: #5F49C8;
+
+  /* Brand tokens — از v22 به سبز اشاره می‌کنند */
+  --green: #5F49C8;
+  --green-light: #7A63DE;
+  --green-dark: #45348F;
+  --green-deep: #38297E;
+  --gold: var(--green);
+  --gold-light: var(--green-light);
+  --gold-dark: var(--green-dark);
+  --navy: #18181B;
+  --navy-light: #27272A;
+  --navy-lighter: #3F3F46;
+  --owl-blue: #5F49C8;
+  --owl-blue-dark: #45348F;
+
+  /* Gradients — adjusted for light bg */
+  --grad-gold: linear-gradient(135deg, #C4B5F9 0%, #9C8BF0 35%, #7A63DE 70%, #5541AE 100%);
+  --grad-gold-soft: linear-gradient(135deg, rgba(183,166,246,0.15) 0%, rgba(95,73,200,0.08) 100%);
+  --grad-xp: linear-gradient(90deg, #9C8BF0 0%, #7A63DE 55%, #5F49C8 100%);
+  --grad-streak: linear-gradient(90deg, #F97316 0%, #DC2626 100%);
+  --grad-success: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  --grad-navy: linear-gradient(180deg, #FFFFFF 0%, #F4F4F5 100%);
+
+  /* Shadows — softer on light */
+  --shadow-xs: 0 1px 2px rgba(24, 24, 27, 0.06);
+  --shadow-sm: 0 2px 6px rgba(24, 24, 27, 0.08);
+  --shadow-md: 0 6px 20px -4px rgba(24, 24, 27, 0.12);
+  --shadow-lg: 0 12px 36px -8px rgba(24, 24, 27, 0.15);
+  --shadow-xl: 0 24px 60px -12px rgba(24, 24, 27, 0.18);
+  --shadow-gold: 0 8px 24px -6px rgba(95, 73, 200, 0.25);
+  --shadow-gold-hover: 0 12px 36px -6px rgba(95, 73, 200, 0.35);
+
+  /* Chart colors */
+  --chart-1: #5F49C8;
+  --chart-2: #7A63DE;
+  --chart-3: #71717A;
+  --chart-4: #DC2626;
+  --chart-5: #7A63DE;
+
+  /* Sidebar */
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #18181B;
+  --sidebar-primary: #5F49C8;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #F4F4F5;
+  --sidebar-accent-foreground: #18181B;
+  --sidebar-border: rgba(24, 24, 27, 0.12);
+  --sidebar-ring: #5F49C8;
+}
+
+/* Light mode component overrides */
+html.light body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+html.light .bg-depth {
+  background:
+    radial-gradient(ellipse 800px 600px at 15% -10%, rgba(95, 73, 200, 0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 600px 400px at 85% 110%, rgba(95, 73, 200, 0.05) 0%, transparent 60%),
+    var(--background);
+}
+
+/* v28 — نویز دوربین در تم روشن: blend multiply (برعکس دارک)
+   روی پس‌زمینهٔ سفید دانه‌های محو گرم دیده می‌شود، روی نواحی تیره صفر — همان رفتار سنسور */
+html.light .bg-depth::before {
+  mix-blend-mode: multiply;
+  opacity: 0.05;
+  filter: contrast(130%);
+}
+
+html.light header.sticky {
+  background: rgba(250, 250, 250, 0.85) !important;
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 0 rgba(95, 73, 200, 0.08), var(--shadow-sm);
+}
+
+html.light nav.fixed.bottom-0 {
+  background: rgba(250, 250, 250, 0.92) !important;
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 24px -4px rgba(24, 24, 27, 0.08);
+}
+
+html.light .glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+html.light .glass-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-gold);
+}
+
+html.light .gold-shine {
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-dark));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gold-shine 3s linear infinite;
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: rgba(244, 244, 245, 0.50);
+}
+
+html.light ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(95, 73, 200, 0.35), rgba(95, 73, 200, 0.20));
+}
+
+/* Theme toggle button */
+.theme-toggle {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--border-gold);
+  transform: translateY(-1px);
+}
+
+.theme-toggle svg {
+  width: 20px;
+  height: 20px;
+  color: var(--gold);
+}
+
+/* ============================================================
+   LIGHT MODE — Contrast fixes & dark-element overrides
+   ============================================================ */
+
+/* Force muted-foreground to readable dark gray in light mode */
+html.light .text-muted-foreground {
+  color: #55555C !important;
+}
+
+/* text-emerald-400 / amber-400 / rose-400 / sky-400 / violet-400 — darken in light mode */
+html.light .text-emerald-400 { color: #059669 !important; }
+html.light .text-amber-400 { color: #D97706 !important; }
+html.light .text-amber-300 { color: #B45309 !important; }
+html.light .text-rose-400 { color: #DC2626 !important; }
+html.light .text-sky-400 { color: #5F49C8 !important; }
+html.light .text-violet-400 { color: #7C3AED !important; }
+html.light .text-sky-500 { color: #5F49C8 !important; }
+html.light .text-emerald-500 { color: #059669 !important; }
+html.light .text-amber-500 { color: #D97706 !important; }
+html.light .text-rose-500 { color: #DC2626 !important; }
+html.light .text-orange-400 { color: #C2410C !important; }
+html.light .text-orange-500 { color: #C2410C !important; }
+
+/* Background patterns (dot grids) */
+html.light .bg-pattern {
+  opacity: 0.4 !important;
+  background-image:
+    radial-gradient(circle at 25% 25%, rgba(95, 73, 200, 0.05) 1px, transparent 1px),
+    radial-gradient(circle at 75% 75%, rgba(95, 73, 200, 0.05) 1px, transparent 1px) !important;
+  background-size: 32px 32px !important;
+}
+
+/* Make shadcn Card use light card bg */
+html.light [data-slot="card"] {
+  background: var(--card) !important;
+  border-color: var(--border) !important;
+}
+
+/* Sonner toast — ensure readable in light mode */
+html.light [data-sonner-toast] {
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border) !important;
+}
+
+/* Modal/dialog content in light mode */
+html.light [data-slot="dialog-content"],
+html.light [role="dialog"] {
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border) !important;
+}
+
+/* Skeleton shimmer in light mode */
+html.light [data-slot="skeleton"] {
+  background: linear-gradient(90deg, #EFEFF1 0%, #FFFFFF 50%, #EFEFF1 100%) !important;
+}
+
+/* Generic dark navy cards — convert to light gradient in light mode.
+   We target inline-style backgrounds via attribute selectors */
+html.light [style*="linear-gradient(135deg, #161619"],
+html.light [style*="linear-gradient(135deg,#161619"],
+html.light [style*="linear-gradient(135deg, rgb(27"],
+html.light [style*="linear-gradient(135deg,rgb(27"],
+html.light [style*="background: #161619"],
+html.light [style*="background:#161619"] {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F4F4F5 100%) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border-gold) !important;
+}
+
+html.light [style*="background: #09090B"],
+html.light [style*="background:#09090B"],
+html.light [style*="background: var(--navy)"],
+html.light [style*="background:var(--navy)"],
+html.light [style*="linear-gradient(135deg, rgb(11"] {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F4F4F5 100%) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border-gold) !important;
+}
+
+/* Force all text-white inside these gradient cards to dark in light mode */
+html.light [style*="linear-gradient(135deg, rgb(27"] .text-white,
+html.light [style*="linear-gradient(135deg, rgb(11"] .text-white,
+html.light [style*="linear-gradient(135deg, #161619"] .text-white,
+html.light [style*="linear-gradient(135deg, #09090B"] .text-white {
+  color: var(--foreground) !important;
+}
+
+html.light [style*="linear-gradient(135deg, rgb(27"] .text-white\/80,
+html.light [style*="linear-gradient(135deg, rgb(27"] .text-white\/70,
+html.light [style*="linear-gradient(135deg, rgb(27"] .text-white\/90,
+html.light [style*="linear-gradient(135deg, rgb(11"] .text-white\/80,
+html.light [style*="linear-gradient(135deg, rgb(11"] .text-white\/70,
+html.light [style*="linear-gradient(135deg, rgb(11"] .text-white\/90 {
+  color: var(--foreground-muted) !important;
+}
+
+/* Convert white text on these cards to dark */
+html.light [style*="linear-gradient(135deg, #161619"] .text-white,
+html.light [style*="linear-gradient(135deg,#161619"] .text-white,
+html.light [style*="#09090B"] .text-white,
+html.light [style*="var(--navy)"] .text-white {
+  color: var(--foreground) !important;
+}
+
+html.light [style*="linear-gradient(135deg, #161619"] .text-white\/80,
+html.light [style*="linear-gradient(135deg,#161619"] .text-white\/80,
+html.light [style*="linear-gradient(135deg, #161619"] .text-white\/70,
+html.light [style*="linear-gradient(135deg,#161619"] .text-white\/70,
+html.light [style*="linear-gradient(135deg, #161619"] .text-white\/90,
+html.light [style*="linear-gradient(135deg,#161619"] .text-white\/90 {
+  color: var(--foreground-muted) !important;
+}
+
+/* white-on-dark backgrounds → light tints */
+html.light [class*="bg-white\/15"],
+html.light [class*="bg-white\/20"],
+html.light [class*="bg-white\/30"] {
+  background: rgba(24, 24, 27, 0.08) !important;
+}
+
+html.light [class*="bg-white\/5"],
+html.light [class*="bg-white\/10"] {
+  background: rgba(24, 24, 27, 0.04) !important;
+}
+
+/* hover white → light gray hover */
+html.light [class*="hover:bg-white\/5"]:hover,
+html.light [class*="hover:bg-white\/10"]:hover {
+  background: rgba(24, 24, 27, 0.06) !important;
+}
+
+/* ============================================================
+   SUBJECT HERO — keep brand navy in light mode (readable white text)
+   Must come AFTER the generic [data-slot="card"] override to win.
+   ============================================================ */
+html.light .subject-hero {
+  background: linear-gradient(135deg, #161619 0%, #09090B 100%) !important;
+  border: 1px solid var(--border-gold) !important;
+  color: #fff !important;
+}
+
+html.light .subject-hero h1,
+html.light .subject-hero .text-white {
+  color: #fff !important;
+}
+
+html.light .subject-hero .text-white\/90 {
+  color: rgba(255, 255, 255, 0.90) !important;
+}
+
+html.light .subject-hero .text-white\/80 {
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+
+html.light .subject-hero .bg-white\/20 {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #fff !important;
+}
+
+html.light .subject-hero .bg-white\/20:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+}
+
+html.light .subject-hero .subject-hero-icon {
+  background: rgba(183, 166, 246, 0.16) !important;
+  border: 1px solid rgba(183, 166, 246, 0.40) !important;
+  color: var(--gold-light) !important;
+}
+
+html.light .subject-hero .bg-white\/20.rounded-full {
+  background: rgba(255, 255, 255, 0.18) !important;
+}
+
+html.light .subject-hero .h-2.bg-white\/20 {
+  background: rgba(255, 255, 255, 0.18) !important;
+}
+
+/* ============================================================
+   HERO RESULT CARDS — keep colored/gradient backgrounds in
+   light mode so white text stays readable (review completion,
+   quiz result hero, exam share card).
+   ============================================================ */
+html.light [data-slot="card"][class*="bg-[var(--navy)]"] {
+  background: linear-gradient(135deg, #161619 0%, #09090B 100%) !important;
+  color: #fff !important;
+}
+
+html.light [data-slot="card"][class*="from-sky-500"] {
+  background: linear-gradient(135deg, #7A63DE 0%, #5F49C8 100%) !important;
+  color: #fff !important;
+}
+
+html.light [data-slot="card"][class*="from-orange-500"] {
+  background: linear-gradient(135deg, #F97316 0%, #E11D48 100%) !important;
+  color: #fff !important;
+}
+
+/* White text stays white on any navy-solid element in light mode */
+html.light [class*="bg-[var(--navy)]"] .text-white {
+  color: #fff !important;
+}
+
+html.light [class*="bg-[var(--navy)]"] .text-white\/80,
+html.light [class*="bg-[var(--navy)]"] .text-white\/90,
+html.light [class*="bg-[var(--navy)]"] .text-white\/70 {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+/* Muted text inside navy-solid boxes must stay light in light mode */
+html.light [class*="bg-[var(--navy)]"] .text-muted-foreground {
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+
+/* White/15 stat tiles inside navy hero cards — keep translucent white */
+html.light [class*="bg-[var(--navy)]"] [class*="bg-white\/15"],
+html.light [class*="bg-[var(--navy)]"] [class*="bg-white\/20"] {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Stat labels inside review completion card */
+html.light [class*="bg-[var(--navy)]"] .text-\[10px\] {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* ============================================================
+   v2.1 — HAIRLINE BORDERS INSTEAD OF HEAVY SHADOWS
+   امضای Claude/Wealthsimple: کارت = سطح روشن + خط مویی ۱px
+   به‌جای سایه‌های سنگین؛ آرامش ادیتوریال پریمیوم
+   ============================================================ */
+
+/* همه کارت‌ها: سایه حداقلی + حاشیه مویی واضح */
+html.light [data-slot="card"],
+html.light [class*="Card"] > div,
+html.light .glass-card,
+html.light .vakilo-card {
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04) !important;
+  border: 1px solid var(--border) !important;
+}
+
+/* هاور: فقط طلایی‌شدن خط مویی + سایه نرمِ کوتاه */
+html.light [data-slot="card"]:hover,
+html.light .glass-card:hover,
+html.light .vakilo-card:hover {
+  box-shadow: 0 2px 10px rgba(24, 24, 27, 0.06) !important;
+  border-color: var(--border-gold) !important;
+}
+
+/* کارت‌های ویژه: خط طلایی کامل، بدون سایه اضافه */
+html.light .vakilo-card-featured {
+  box-shadow: none !important;
+  border: 1px solid var(--border-gold) !important;
+}
+
+/* سایه طلایی دکمه‌ها در لایت: کوتاه‌تر و ظریف‌تر */
+html.light .vakilo-btn-gold {
+  box-shadow: 0 2px 8px -2px rgba(95, 73, 200, 0.30), inset 0 1px 0 rgba(255,255,255,0.30) !important;
+}
+
+/* هدر و ناوبری پایین: حاشیه مویی کافی است، سایه حذف */
+html.light header.sticky {
+  box-shadow: none !important;
+}
+
+html.light nav.fixed.bottom-0 {
+  box-shadow: none !important;
+}
+
+/* اسکلتون‌ها: تخت و آرام */
+html.light [data-slot="skeleton"] {
+  box-shadow: none !important;
+  border: 1px solid var(--border);
+}

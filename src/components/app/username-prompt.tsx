@@ -71,7 +71,7 @@ export function UsernamePrompt() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           className="fixed inset-0 z-[180] flex items-center justify-center p-4"
-          style={{ background: 'rgba(9, 9, 11, 0.80)', backdropFilter: 'blur(8px)' }}
+          style={{ background: 'rgba(20, 20, 22, 0.80)', backdropFilter: 'blur(8px)' }}
         >
           <motion.div
             initial={{ scale: 0.85, y: 30, opacity: 0 }}
@@ -80,9 +80,9 @@ export function UsernamePrompt() {
             transition={{ type: 'spring', bounce: 0.4 }}
             className="relative w-full max-w-sm rounded-3xl overflow-hidden"
             style={{
-              background: 'linear-gradient(180deg, #161619 0%, #111114 100%)',
+              background: 'linear-gradient(180deg, #1A1A1C 0%, #111114 100%)',
               border: '1px solid var(--border-gold)',
-              boxShadow: '0 24px 60px -12px rgba(0,0,0,0.60), inset 0 1px 0 rgba(183,166,246,0.15)',
+              boxShadow: '0 24px 60px -12px rgba(0,0,0,0.60), inset 0 1px 0 rgba(232,103,71,0.15)',
             }}
           >
             <div className="p-6 text-center">
@@ -92,14 +92,14 @@ export function UsernamePrompt() {
                   className="inline-flex items-center justify-center w-16 h-16 rounded-3xl"
                   style={{
                     background: 'var(--grad-brand)',
-                    boxShadow: '0 12px 28px -6px rgba(183,166,246,0.50), inset 0 1px 0 rgba(255,255,255,0.30)',
+                    boxShadow: '0 12px 28px -6px rgba(232,103,71,0.50), inset 0 1px 0 rgba(255,255,255,0.30)',
                   }}
                 >
-                  <VakiloScaleIcon className="w-8 h-8 text-[#09090B]" strokeWidth={2.5} />
+                  <VakiloScaleIcon className="w-8 h-8 text-[#141416]" strokeWidth={2.5} />
                 </div>
               </div>
               <h2 className="text-xl font-extrabold mb-1">
-                به وکیلو خوش آمدی!
+                به وکیلای خوش آمدی!
               </h2>
               <p className="text-sm text-foreground-muted mb-5 leading-7">
                 اسمت را وارد کن تا تجربه‌ات را شخصی‌سازی کنیم

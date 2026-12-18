@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * محافظت محتوای وکیلو
+ * محافظت محتوای وکیلای
  * جلوگیری از کپی متن‌های وبسایت (به‌خصوص درس‌نامه‌ها) با:
  *  - مسدود کردن رویدادهای copy / cut / contextmenu / selectstart / dragstart
  *  - مسدود کردن کلیدهای ترکیبی Ctrl+C / X / A / S / U / P و میان‌برهای DevTools
@@ -15,7 +15,7 @@ import { toast } from "sonner";
 const EDITABLE_SELECTOR =
   "input, textarea, select, [contenteditable='true'], [contenteditable='']";
 
-const TOAST_TITLE = "کپی کردن محتوای وکیلو مجاز نیست";
+const TOAST_TITLE = "کپی کردن محتوای وکیلای مجاز نیست";
 const TOAST_DESC = "این محتوا به‌صورت اختصاصی برای استفاده شخصی کاربران تهیه شده است";
 
 function isEditable(target: EventTarget | null): boolean {

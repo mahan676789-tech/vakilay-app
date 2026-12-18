@@ -642,21 +642,21 @@ function ShareCard({ result, onClose }: any) {
 
     // Background
     const grad = ctx.createLinearGradient(0, 0, 600, 800);
-    grad.addColorStop(0, '#09090B');
-    grad.addColorStop(1, '#0F0F12');
+    grad.addColorStop(0, '#141416');
+    grad.addColorStop(1, '#151314');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 600, 800);
 
     // Gold border
-    ctx.strokeStyle = '#B7A6F6';
+    ctx.strokeStyle = '#E86747';
     ctx.lineWidth = 3;
     ctx.strokeRect(20, 20, 560, 760);
 
     // Title
-    ctx.fillStyle = '#B7A6F6';
+    ctx.fillStyle = '#E86747';
     ctx.font = 'bold 28px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('وکیلو - شبیه‌ساز آزمون', 300, 80);
+    ctx.fillText('وکیلای - شبیه‌ساز آزمون', 300, 80);
 
     // Score
     ctx.fillStyle = '#F4F4F5';
@@ -680,7 +680,7 @@ function ShareCard({ result, onClose }: any) {
     // Strong subjects
     const strongSubjects = result.bySubject?.filter((s: any) => s.percentage >= 70).map((s: any) => s.subject).slice(0, 3);
     if (strongSubjects?.length > 0) {
-      ctx.fillStyle = '#B7A6F6';
+      ctx.fillStyle = '#E86747';
       ctx.font = '14px sans-serif';
       ctx.fillText('درس‌های قوی:', 300, 420);
       ctx.fillStyle = '#F4F4F5';
@@ -689,9 +689,9 @@ function ShareCard({ result, onClose }: any) {
     }
 
     // Logo text
-    ctx.fillStyle = '#B7A6F6';
+    ctx.fillStyle = '#E86747';
     ctx.font = 'bold 16px sans-serif';
-    ctx.fillText('Vakilo · وکیلو', 300, 740);
+    ctx.fillText('Vakilo · وکیلای', 300, 740);
 
     // Download
     const link = document.createElement('a');
@@ -710,7 +710,7 @@ function ShareCard({ result, onClose }: any) {
           <button onClick={onClose} className="p-1 rounded-lg hover:bg-muted"><X className="w-4 h-4" /></button>
         </div>
         <div className="text-center p-6 rounded-xl bg-[var(--navy)] border border-[var(--gold)]/30 mb-4">
-          <p className="text-[var(--gold)] text-sm font-bold mb-2">وکیلو - شبیه‌ساز آزمون</p>
+          <p className="text-[var(--gold)] text-sm font-bold mb-2">وکیلای - شبیه‌ساز آزمون</p>
           <p className="text-4xl font-bold text-white mb-1">{toFaDigits(result.score)}<span className="text-xl text-muted-foreground"> / {toFaDigits(result.maxScore)}</span></p>
           <p className="text-emerald-400 text-lg font-bold">{toFaDigits(Math.round(result.score / result.maxScore * 100))}٪</p>
           {result.bySubject?.filter((s: any) => s.percentage >= 70).slice(0, 3).map((s: any, i: number) => (
