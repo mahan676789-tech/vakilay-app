@@ -8,7 +8,7 @@ import { getDefaultUser } from '@/lib/auth';
 // GET: list user's own questions with status
 export async function GET() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const questions = await db.userQuestion.findMany({
     where: { authorId: user.id },
@@ -45,7 +45,7 @@ export async function GET() {
 // POST: edit a rejected question and resubmit
 export async function POST(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const { action, questionId, data } = body;

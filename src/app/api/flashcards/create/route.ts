@@ -5,7 +5,7 @@ import { getDefaultUser } from '@/lib/auth';
 // POST: create a new flashcard (personal or global by admin)
 export async function POST(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const { front, back, subjectId, isGlobal } = body;

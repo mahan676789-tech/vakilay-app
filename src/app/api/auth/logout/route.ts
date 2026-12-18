@@ -1,13 +1,10 @@
 import { NextResponse } from 'next/server';
+import { getSessionToken, revokeSession, sessionCookieName, sessionCookieOptions } from '@/lib/auth';
 
-// POST: logout — clears the session cookie
 export async function POST() {
+  const token = await getSessionToken();
+  await revokeSession(token);
   const res = NextResponse.json({ success: true });
-  res.cookies.set('vakilo_uid', '', {
-    httpOnly: true,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: 0,
-  });
+  res.cookies.set(sessionCookieName(), '', sessionCookieOptions(0));
   return res;
 }

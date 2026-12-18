@@ -8,7 +8,7 @@ import { getDefaultUser } from '@/lib/auth';
 // GET: list user's personal flashcards
 export async function GET(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const { searchParams } = new URL(req.url);
   const tab = searchParams.get('tab') || 'mine'; // mine | bookmarked
@@ -64,7 +64,7 @@ export async function GET(req: Request) {
 // POST: update or delete a personal flashcard
 export async function POST(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const { action, cardId, data } = body;

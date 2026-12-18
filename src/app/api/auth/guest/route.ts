@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { randomBytes } from 'crypto';
-import { SESSION_COOKIE } from '@/lib/auth';
+import { issueSession, sessionCookieName, sessionCookieOptions } from '@/lib/auth';
 
 // POST: continue as guest (creates a guest account + session)
 export async function POST() {
@@ -18,11 +18,7 @@ export async function POST() {
     success: true,
     user: { id: user.id, name: user.name, email: user.email, role: user.role },
   });
-  res.cookies.set(SESSION_COOKIE, user.id, {
-    httpOnly: true,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: 60 * 60 * 24 * 365,
-  });
+  const token = await issueSession(user.id);
+  res.cookies.set(sessionCookieName(), token, sessionCookieOptions());
   return res;
 }

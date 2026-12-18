@@ -8,7 +8,7 @@ import { getDefaultUser } from '@/lib/auth';
 // POST: log time spent on an activity
 export async function POST(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const { topicId, subjectId, activityType, durationSec } = body;
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
 // GET: get total time spent (for quick stats)
 export async function GET() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const total = await db.timeLog.aggregate({
     where: { userId: user.id },

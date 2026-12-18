@@ -5,7 +5,7 @@ import { refillHeartsWithCoins } from '@/lib/gamification';
 // POST: refill 1 heart with coins
 export async function POST() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const result = await refillHeartsWithCoins(user.id);
 

@@ -8,7 +8,7 @@ import { getDefaultUser } from '@/lib/auth';
 // GET: time analysis per subject and topic
 export async function GET() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   // All time logs for user
   const logs = await db.timeLog.findMany({

@@ -8,7 +8,7 @@ import { getDefaultUser, getMasteryTier } from '@/lib/auth';
 // GET: Smart study recommendations based on user's weak areas
 export async function GET() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   // Get all subjects with their topics and user progress
   const subjects = await db.subject.findMany({

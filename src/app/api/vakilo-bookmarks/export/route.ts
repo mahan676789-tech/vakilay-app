@@ -20,7 +20,7 @@ function csvEscape(value: string | null | undefined): string {
 // GET: export all bookmarked questions as CSV (Excel-compatible, UTF-8 with BOM for proper Persian rendering)
 export async function GET() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const bookmarks = await db.questionBookmark.findMany({
     where: { userId: user.id },

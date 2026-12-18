@@ -8,7 +8,7 @@ import { getDefaultUser, addXp, addXp as addXpRaw } from '@/lib/auth';
 // GET: moderation queue (admin only)
 export async function GET(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
   if (!user.isBuilder) return NextResponse.json({ error: 'admin access required' }, { status: 403 });
 
   const { searchParams } = new URL(req.url);
@@ -49,7 +49,7 @@ export async function GET(req: Request) {
 // POST: approve, reject (with reason), or edit+approve
 export async function POST(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
   if (!user.isBuilder) return NextResponse.json({ error: 'admin access required' }, { status: 403 });
 
   const body = await req.json().catch(() => ({}));

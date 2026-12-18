@@ -8,7 +8,7 @@ import { getDefaultUser } from '@/lib/auth';
 // GET: list user's personal content
 export async function GET(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const { searchParams } = new URL(req.url);
   const type = searchParams.get('type') || 'lessons';
@@ -37,7 +37,7 @@ export async function GET(req: Request) {
 // POST: save/update/submit content
 export async function POST(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const { action, type, data, id } = body;
@@ -92,7 +92,7 @@ export async function POST(req: Request) {
 // DELETE: remove user content
 export async function DELETE(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const { id, type } = body;

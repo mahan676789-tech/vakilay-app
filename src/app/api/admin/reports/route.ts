@@ -8,7 +8,7 @@ import { getDefaultUser } from '@/lib/auth';
 // GET: list all reports (admin only)
 export async function GET() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
   if (!user.isBuilder) return NextResponse.json({ error: 'admin access required' }, { status: 403 });
 
   const reports = await db.questionReport.findMany({
@@ -40,7 +40,7 @@ export async function GET() {
 // POST: update report status
 export async function POST(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
   if (!user.isBuilder) return NextResponse.json({ error: 'admin access required' }, { status: 403 });
 
   const body = await req.json().catch(() => ({}));

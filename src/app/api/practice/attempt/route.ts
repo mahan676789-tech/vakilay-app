@@ -6,7 +6,7 @@ import { awardXp, bumpStreak, updateMissionProgress, updateLeagueXp } from '@/li
 // POST: submit a single question attempt (answer)
 export async function POST(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const { questionId, selectedChoice, correctChoice, timeSpentMs } = body;
@@ -139,7 +139,7 @@ export async function POST(req: Request) {
 // POST to /report: report a question error
 export async function PUT(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const { questionId, reason, description } = body;

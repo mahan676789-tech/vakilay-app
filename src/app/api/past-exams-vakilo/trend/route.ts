@@ -8,7 +8,7 @@ import { getDefaultUser } from '@/lib/auth';
 // GET: trend analysis for past exams
 export async function GET() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   // Get all past exam attempts (completed)
   const attempts = await db.examAttempt.findMany({

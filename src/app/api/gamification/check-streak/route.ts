@@ -9,7 +9,7 @@ import { bumpStreak, recoverHearts } from '@/lib/gamification';
 // Returns: streak info, heart info, streak-broken flag if applicable
 export async function GET() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   // Recover hearts first (time-based)
   await recoverHearts(user.id);

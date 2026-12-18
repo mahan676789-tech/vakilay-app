@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { hashPassword, SESSION_COOKIE } from '@/lib/auth';
+import { hashPassword, issueSession, sessionCookieName, sessionCookieOptions } from '@/lib/auth';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MOBILE_RE = /^(?:\+98|0098|98|0)?9\d{9}$/;
@@ -85,11 +85,7 @@ export async function POST(req: Request) {
     success: true,
     user: { id: user.id, name: user.name, email: user.email, phone: user.phone, role: user.role },
   });
-  res.cookies.set(SESSION_COOKIE, user.id, {
-    httpOnly: true,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: 60 * 60 * 24 * 365,
-  });
+  const token = await issueSession(user.id);
+  res.cookies.set(sessionCookieName(), token, sessionCookieOptions());
   return res;
 }

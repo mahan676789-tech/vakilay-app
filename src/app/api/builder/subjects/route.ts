@@ -8,7 +8,7 @@ import { getDefaultUser } from '@/lib/auth';
 // Helper to check builder access
 async function checkBuilder() {
   const user = await getDefaultUser();
-  if (!user) return { error: 'user not found', status: 404 };
+  if (!user) return { error: 'user not found', status: 401 };
   if (!user.isBuilder) return { error: 'دسترسی سازنده ندارید', status: 403 };
   return { user };
 }

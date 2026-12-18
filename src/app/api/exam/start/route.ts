@@ -5,7 +5,7 @@ import { getDefaultUser, bumpUserStreak } from '@/lib/auth';
 // Start a full exam: 30 random questions from all subjects, 60 minutes
 export async function POST(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const questionCount = Math.min(40, Math.max(10, body.questionCount || 30));
