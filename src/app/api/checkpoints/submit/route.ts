@@ -2,13 +2,75 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { getDefaultUser, addXp, updateWeeklyStat, updateMissionProgress } from '@/lib/auth';
 
+type CpQuestionLike = {
+  type?: string;
+  answerIndex?: number;
+  answer?: boolean;
+  buckets?: { name: string; cards: string[] }[];
+  pairs?: { left: string; right: string }[];
+};
+
 type SubmitBody = {
   checkpointId: string;
-  answers: boolean[];      // نتیجهٔ هر سؤال (درست/غلط) — برای دسته‌بندی/تطبیق هم همین
+  answers: boolean[];      // ادعای کلاینت برای هر سؤال (کلاینت قدیمی)
+  picks?: (number | boolean | Record<string, number> | null)[]; // انتخابِ واقعی هر سؤال — مبنای نمره‌گیری
   ratings?: string[];      // سطح سختی فلش‌کارت‌ها: ez | md | hd
 };
 
 const PASS_RATIO = 0.7;
+
+/**
+ * ═══ F-09 (خانوادهٔ همان باگ) ═══
+ * پاسخ درست داخل payload خودِ نقطهٔ کنترلی در دیتابیس است، پس سرور می‌تواند
+ * خودش نمره بدهد و لازم نیست حرف کلاینت را باور کند.
+ * قبلاً فقط `answers: boolean[]` از کلاینت گرفته می‌شد و هر کسی می‌توانست
+ * [true,true,true] بفرستد و نقطهٔ کنترل را ۱۰۰٪ قبول بگیرد.
+ */
+function pickIsCorrect(q: CpQuestionLike, pick: unknown): boolean | null {
+  if (pick === undefined || pick === null) return null; // سیگنال قابل‌بازبینی نداریم
+
+  switch (q.type) {
+    case 'mcq':
+    case 'fill':
+      return typeof pick === 'number' && Number.isInteger(pick) && pick === q.answerIndex;
+
+    case 'tf':
+      return typeof pick === 'boolean' && pick === q.answer;
+
+    case 'categorize': {
+      if (typeof pick !== 'object') return false;
+      const buckets = q.buckets || [];
+      const expected: Record<string, number> = {};
+      let flat = 0;
+      buckets.forEach((b, bi) => {
+        (b.cards || []).forEach(() => { expected[String(flat)] = bi; flat += 1; });
+      });
+      const keys = Object.keys(expected);
+      if (keys.length === 0) return null;
+      const map = pick as Record<string, number>;
+      return keys.every(k => Number(map[k]) === expected[k]);
+    }
+
+    case 'match': {
+      if (typeof pick !== 'object') return false;
+      const n = (q.pairs || []).length;
+      if (n === 0) return null;
+      const map = pick as Record<string, number>;
+      const lefts = Object.keys(map);
+      if (lefts.length !== n) return false;
+      const used = new Set<number>();
+      for (const k of lefts) {
+        const v = Number(map[k]);
+        if (!Number.isInteger(v) || v !== Number(k) || used.has(v)) return false;
+        used.add(v);
+      }
+      return used.size === n;
+    }
+
+    default:
+      return null;
+  }
+}
 
 /**
  * POST /api/checkpoints/submit
@@ -25,6 +87,7 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as SubmitBody;
   const { checkpointId } = body;
   const answers = Array.isArray(body.answers) ? body.answers : [];
+  const picks = Array.isArray(body.picks) ? body.picks : [];
   const ratings = Array.isArray(body.ratings) ? body.ratings : [];
 
   if (!checkpointId || answers.length === 0) {
@@ -44,19 +107,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'answers length mismatch' }, { status: 400 });
   }
 
-  // نمره‌گیری سرورمحور: برای mcq/tf/fill از روی پاسخِ واقعی چک می‌کنیم؛
-  // دسته‌بندی/تطبیق تعاملی‌اند و جوابِ بولیِ کلاینت مبناست.
+  /* نمره‌گیری سرورمحور: هر سؤال از روی payloadِ خودِ نقطهٔ کنترلی بازبینی می‌شود.
+     فقط اگر کلاینت هیچ سیگنال قابل‌بازبینی نفرستد (نسخهٔ قدیمی) به ادعای او برمی‌گردیم
+     تا چیزی نشکند — و آن حالت در پاسخ با verified=false گزارش می‌شود. */
   let score = 0;
-  questions.forEach((q, i) => {
-    const qq = q as { type?: string; answerIndex?: number; answer?: boolean };
-    const a = answers[i] === true;
-    if (qq.type === 'mcq' || qq.type === 'fill') {
-      // کلاینت ایندکس انتخابی را نمی‌فرستد؛ درست/غلطِ اعلام‌شده مبناست
-      if (a) score++;
+  let verifiedCount = 0;
+  questions.forEach((raw, i) => {
+    const verdict = pickIsCorrect(raw as CpQuestionLike, picks[i]);
+    if (verdict === null) {
+      if (answers[i] === true) score++;       // سازگاری با کلاینت قدیمی
     } else {
-      if (a) score++;
+      verifiedCount++;
+      if (verdict) score++;
     }
   });
+  const allVerified = verifiedCount === questions.length && questions.length > 0;
 
   const total = questions.length;
   const passed = total > 0 && score / total >= PASS_RATIO;
@@ -106,5 +171,5 @@ export async function POST(req: Request) {
     }
   }
 
-  return NextResponse.json({ score, total, passed, xpEarned, weakPointCreated });
+  return NextResponse.json({ score, total, passed, xpEarned, weakPointCreated, verified: allVerified });
 }
