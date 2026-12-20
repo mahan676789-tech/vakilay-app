@@ -9,13 +9,60 @@ export async function POST(req: Request) {
   if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
 
   const body = await req.json().catch(() => ({}));
-  const { questionId, selectedChoice, correctChoice, timeSpentMs } = body;
+  const { questionId, selectedChoice, correctChoice, selectedText, claim, questionKey, timeSpentMs } = body;
 
   if (!questionId || selectedChoice === undefined) {
     return NextResponse.json({ error: 'questionId and selectedChoice required' }, { status: 400 });
   }
 
-  const isCorrect = selectedChoice === correctChoice;
+  /* ═══ F-09 — سرور خودش تصمیم می‌گیرد، نه کلاینت ═══
+     قبلاً: isCorrect = selectedChoice === correctChoice
+     یعنی هر کلاینتی می‌توانست correctChoice را برابر انتخاب خودش بفرستد و همیشه «درست» بگیرد
+     (XP، استریک، مأموریت، لیگ و آمار کاربر باد می‌کرد).
+
+     حالا پاسخ درست از دیتابیس خوانده می‌شود. قرارداد شماره‌گذاری: ۱‑مبنا
+     (PracticeQuestion.correctChoice در DB ۱..۴ است و پلیر ایندکس ۰‑مبنا را قبل از ارسال +۱ می‌کند). */
+  const rawKey = String(questionKey || questionId);
+  const baseId = rawKey.split('#')[0];
+  const variant = rawKey.slice(baseId.length); // '' | '#bl3' | '#tfy2'
+
+  const q = await db.question.findUnique({
+    where: { id: baseId },
+    select: {
+      id: true, correctChoice: true,
+      choice1: true, choice2: true, choice3: true, choice4: true,
+      topicId: true, topic: { select: { subjectId: true } },
+    },
+  });
+  if (!q) return NextResponse.json({ error: 'question not found' }, { status: 404 });
+
+  const dbChoices = [q.choice1, q.choice2, q.choice3, q.choice4].map((c) => (c || '').trim());
+  const dbCorrectText = dbChoices[q.correctChoice - 1] || '';
+  const pickedText = typeof selectedText === 'string' ? selectedText.trim() : '';
+  const claimText = typeof claim === 'string' ? claim.trim() : '';
+
+  let isCorrect: boolean;
+  let verifiedBy: 'db' | 'db-text' | 'client';
+
+  if (!variant) {
+    // چهارگزینه‌ای ساده: مقایسهٔ ۱‑مبنا با پاسخِ دیتابیس. correctChoice کلاینت نادیده گرفته می‌شود.
+    isCorrect = Number(selectedChoice) === q.correctChoice;
+    verifiedBy = 'db';
+  } else if (variant.startsWith('#bl') && pickedText) {
+    // جای خالی: ترتیب گزینه‌ها در هر نشست شافل می‌شود، پس «متنی» که انتخاب شده با پاسخ دیتابیس مقایسه می‌شود.
+    isCorrect = pickedText === dbCorrectText;
+    verifiedBy = 'db-text';
+  } else if (variant.startsWith('#tf') && claimText) {
+    // درست/غلط: کلاینت ادعا (claim) را می‌فرستد؛ ۱ = «درست»، ۲ = «غلط».
+    const claimIsTrue = claimText === dbCorrectText;
+    const answeredTrue = Number(selectedChoice) === 1;
+    isCorrect = claimIsTrue === answeredTrue;
+    verifiedBy = 'db-text';
+  } else {
+    // کلاینت قدیمی (بدون سیگنال قابل‌بازبینی): رفتار قبلی حفظ می‌شود تا چیزی نشکند.
+    isCorrect = Number(selectedChoice) === Number(correctChoice);
+    verifiedBy = 'client';
+  }
 
   // v21: سیستم قلب حذف شد (درخواست کاربر) — تمرین بدون محدودیت قلب انجام می‌شود
 
@@ -47,7 +94,7 @@ export async function POST(req: Request) {
   await db.userAnswer.create({
     data: {
       attemptId: attempt.id,
-      questionId,
+      questionId: q.id,
       selectedChoice,
       isCorrect,
       timeSpentSec: Math.round((timeSpentMs || 0) / 1000),
@@ -94,17 +141,13 @@ export async function POST(req: Request) {
 
   // Log time spent on this question (for analytics dashboard)
   const secs = Math.max(1, Math.round((timeSpentMs || 0) / 1000));
-  // Look up subjectId for the question
+  // F-09: موضوع و درس از همان کوئری بالا استفاده می‌شود (قبلاً یک کوئری تکراری بود)
   try {
-    const q = await db.question.findUnique({
-      where: { id: questionId },
-      select: { topicId: true, topic: { select: { subjectId: true } } },
-    });
     await db.timeLog.create({
       data: {
         userId: user.id,
-        topicId: q?.topicId || null,
-        subjectId: q?.topic?.subjectId || null,
+        topicId: q.topicId || null,
+        subjectId: q.topic?.subjectId || null,
         activityType: 'quiz',
         durationSec: Math.min(secs, 300), // cap at 5 minutes per question
       },
@@ -122,6 +165,7 @@ export async function POST(req: Request) {
   return NextResponse.json({
     success: true,
     isCorrect,
+    verifiedBy,
     attemptId: attempt.id,
     totalAnswered: updated.totalQuestions,
     correctCount: updated.correctCount,

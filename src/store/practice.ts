@@ -169,7 +169,14 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     }));
 
     // سوالات مشتق‌شده (درست‌وغلط / جا خالی) شناسه ترکیبی دارند — پاسخ به سوال واقعی ثبت می‌شود
-    const realId = get().questions.find(q => q.id === questionId)?.realQuestionId || questionId;
+    const src = get().questions.find(q => q.id === questionId);
+    const realId = (src as { realQuestionId?: string } | undefined)?.realQuestionId || questionId;
+
+    // ═══ F-09 ═══ سرور خودش درست/غلط را از دیتابیس حساب می‌کند.
+    // برای همین علاوه بر ایندکس ۱‑مبنا، «متنی که انتخاب شد» و «ادعای درست/غلط» هم فرستاده می‌شود
+    // تا برای حالت‌های مشتق‌شده هم یک سیگنال قابل‌بازبینی در دسترس سرور باشد.
+    const pickedText = src && Array.isArray(src.choices) ? (src.choices[choice - 1] ?? null) : null;
+    const claimText = (src as { claim?: string } | undefined)?.claim ?? null;
 
     // Submit to API and handle gamification events
     fetch('/api/practice/attempt', {
@@ -177,8 +184,11 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         questionId: realId,
-        selectedChoice: choice,
-        correctChoice,
+        questionKey: questionId,      // شناسهٔ ترکیبی، تا سرور نوع سؤال را بداند
+        selectedChoice: choice,       // ۱‑مبنا
+        selectedText: pickedText,
+        claim: claimText,
+        correctChoice,                // فقط برای سازگاری با کلاینت قدیمی؛ سرور به آن اعتماد نمی‌کند
         timeSpentMs: timeMs,
       }),
     })

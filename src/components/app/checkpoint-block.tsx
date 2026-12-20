@@ -478,7 +478,14 @@ export function CheckpointBlock({ checkpoint, onCompleted }: Props) {
       const r = await fetch('/api/checkpoints/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ checkpointId: checkpoint.id, answers: ansRaw.map(a => a.ok), ratings: rat }),
+        /* F-09: علاوه بر ادعای بولی، انتخابِ واقعی هر سؤال هم فرستاده می‌شود تا
+           سرور خودش از روی payload نقطهٔ کنترلی نمره بدهد (نه از حرف کلاینت). */
+        body: JSON.stringify({
+          checkpointId: checkpoint.id,
+          answers: ansRaw.map(a => a.ok),
+          picks: ansRaw.map(a => (a.pick === undefined ? null : a.pick)),
+          ratings: rat,
+        }),
       });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || 'خطا در ثبت نتیجه');
