@@ -1,8 +1,0 @@
-VAKILAY v7 — surface + two-column home
-applied : 20261214-101428
-
-globals.css        : the card surface block was appended
-dashboard-view.tsx : one wrapper opened/closed, two sections moved
-
-to undo, run:  python apply-v112-v7.py "D:\\Vakilay\\project" --undo
-or copy the two files out of this folder back over the project.

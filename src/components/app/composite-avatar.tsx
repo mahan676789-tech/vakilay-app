@@ -61,7 +61,7 @@ export function CompositeAvatar({
         width: size,
         height: size,
         boxShadow: glow !== 'none' ? glow : undefined,
-        border: glowRarity !== 'common' ? `2px solid ${glowRarity === 'legendary' ? '#E86747' : glowRarity === 'epic' ? '#8B5CF6' : '#E86747'}` : '2px solid rgba(255, 255, 255,0.1)',
+        border: glowRarity !== 'common' ? `2px solid ${glowRarity === 'legendary' ? '#E86747' : glowRarity === 'epic' ? '#F68656' : '#E86747'}` : '2px solid rgba(255, 255, 255,0.1)',
       }}
     >
       {/* Layer 1: Background */}
@@ -136,7 +136,7 @@ function BackgroundLayer({ layer, size }: { layer: AvatarLayer; size: number }) 
   if (shape === 'snow') {
     return (
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${color} 0%, #EDE9FE 100%)` }} />
+        <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${color} 0%, #FFE8DE 100%)` }} />
         {Array.from({ length: 15 }).map((_, i) => (
           <div
             key={i}

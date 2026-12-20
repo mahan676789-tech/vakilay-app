@@ -1,8 +1,0 @@
-Backup: D:\Vakilay\project\_backup-s43\s43-20261215-183624-331783.zip
-Applied and SHA256-verified:
-  OK src/app/globals.css
-  OK src/app/vakilo-design-v2.css
-  OK src/components/app/_runner/exam2.css
-  OK src/components/app/home-hero.module.css
-  OK src/components/app/practice-view.tsx
-VERDICT: PASS (5 files)

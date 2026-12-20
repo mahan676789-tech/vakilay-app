@@ -159,8 +159,8 @@ export function WelcomeBanner() {
                       icon={Brain}
                       title="آزمون بده"
                       desc="با آزمون‌های موضوعی و شبیه‌ساز، خودت رو بسنج"
-                      color="#A78BFA"
-                      softColor="rgba(167, 139, 250, 0.12)"
+                      color="#F68656"
+                      softColor="rgba(246, 134, 86, 0.12)"
                     />
                   </motion.div>
                   <motion.div
