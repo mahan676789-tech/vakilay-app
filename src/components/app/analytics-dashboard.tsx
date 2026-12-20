@@ -518,7 +518,6 @@ export function AnalyticsDashboard() {
                 label="بیشترین دقیقه در یک روز"
                 value={toFaDigits(data.records.bestDayMinutes)}
                 unit="دقیقه"
-                gradient="from-[var(--gold-light)]/12 to-[var(--gold)]/6"
                 iconColor="text-[var(--gold-light)]"
               />
               <RecordCard
