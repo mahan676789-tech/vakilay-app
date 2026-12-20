@@ -252,8 +252,8 @@ export function AnalyticsView() {
                   <Radar
                     name="تسلط"
                     dataKey="تسلط"
-                    stroke="#8b5cf6"
-                    fill="#8b5cf6"
+                    stroke="#E86747"
+                    fill="#E86747"
                     fillOpacity={0.4}
                     strokeWidth={2}
                   />

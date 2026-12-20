@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 const COLORS = [
-  '#E86747', '#8b5cf6', '#f59e0b', '#E86747', '#ef4444',
+  '#E86747', '#F68656', '#f59e0b', '#E86747', '#ef4444',
   '#E86747', '#E86747', '#A1A1AA', '#eab308', '#F68656',
 ];
 
