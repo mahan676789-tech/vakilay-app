@@ -16,12 +16,12 @@ export async function GET() {
   const defaultSlug = 'dark-luxury-gold';
   if (!presets.find(p => p.slug === defaultSlug)) {
     const defaultTokens = JSON.stringify({
-      '--background': '#09090B',
+      '--background': '#141416',
       '--foreground': '#E4E4E7',
-      '--card': '#0F0F12',
-      '--primary': '#B7A6F6',
-      '--accent': '#C4B5F9',
-      '--owl-blue': '#9C8BF0',
+      '--card': '#151314',
+      '--primary': '#E86747',
+      '--accent': '#F08050',
+      '--owl-blue': '#E86747',
       '--muted-foreground': '#8B8B93',
       '--destructive': '#E74C3C',
     });

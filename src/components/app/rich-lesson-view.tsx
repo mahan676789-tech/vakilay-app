@@ -2,12 +2,12 @@
 
 /**
  * RichLessonView — رندر درسنامه تعاملی (HTML + CSS اسکوپ‌شده از دیتابیس)
- * v5 — کاملاً یکپارچه با وکیلو:
+ * v5 — کاملاً یکپارچه با وکیلای:
  *  - پالت برند (سرمه‌ای/طلایی) با پشتیبانی کامل لایت/دارک از طریق متغیرهای تم
- *  - ترازوی خود وکیلو (ScaleMascot) در hero — جای ترازوی قدیمی فایل
- *  - ارجاع ماده‌های قانونی کلیک‌پذیر → مودال متن ماده از کتابخانه حقوقی وکیلو
- *  - CTA آزمون چهارگزینه‌ای وکیلو + CTA افزودن فلش‌کارت‌ها به سیستم مرور SM-2
- * استایل: پالت خود فایل (سرمه‌ای #09090B + طلایی #B7A6F6) = پالت وکیلو.
+ *  - ترازوی خود وکیلای (ScaleMascot) در hero — جای ترازوی قدیمی فایل
+ *  - ارجاع ماده‌های قانونی کلیک‌پذیر → مودال متن ماده از کتابخانه حقوقی وکیلای
+ *  - CTA آزمون چهارگزینه‌ای وکیلای + CTA افزودن فلش‌کارت‌ها به سیستم مرور SM-2
+ * استایل: پالت خود فایل (سرمه‌ای #141416 + طلایی #E86747) = پالت وکیلای.
  */
 import { memo, useEffect, useRef, useState, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -295,7 +295,7 @@ function RichLessonViewInner({ html, css, topicId, subjectId, topicTitle, questi
               });
               if (r.ok) ok++;
             }
-            if (ok > 0) toast.success(`${ok} فلش‌کارت به سیستم مرور وکیلو اضافه شد — از «فلش‌کارت‌ها» مرورش کن`);
+            if (ok > 0) toast.success(`${ok} فلش‌کارت به سیستم مرور وکیلای اضافه شد — از «فلش‌کارت‌ها» مرورش کن`);
             else toast.error('افزودن فلش‌کارت‌ها ناموفق بود');
           } catch {
             toast.error('خطا در افزودن فلش‌کارت‌ها');
@@ -306,7 +306,7 @@ function RichLessonViewInner({ html, css, topicId, subjectId, topicTitle, questi
         })();
       },
       onQuizScored: (correct, total) => {
-        // پایان آزمون درسنامه → امتیاز XP مثل بقیه‌ی سوالات وکیلو (یک‌بار برای هر درس)
+        // پایان آزمون درسنامه → امتیاز XP مثل بقیه‌ی سوالات وکیلای (یک‌بار برای هر درس)
         if (!topicId) return;
         (async () => {
           try {
@@ -361,7 +361,7 @@ function RichLessonViewInner({ html, css, topicId, subjectId, topicTitle, questi
     if (el.parentElement) mo.observe(el.parentElement, { childList: true });
     mo.observe(el, { childList: true });
 
-    // ترازوی خود وکیلو از قبل به‌صورت SVG استاتیک داخل HTML درسنامه جاسازی شده
+    // ترازوی خود وکیلای از قبل به‌صورت SVG استاتیک داخل HTML درسنامه جاسازی شده
     // (scripts/lesson-v5/patch-mascot.mjs) — نیازی به مونت React در زمان اجرا نیست.
 
     // اگر سوال ثبت‌شده‌ای نیست، CTA آزمون مخفی شود
@@ -484,7 +484,7 @@ function RichLessonViewInner({ html, css, topicId, subjectId, topicTitle, questi
                     showTimer={false}
                     pattern="sweep"
                     grid={4}
-                    color="#B7A6F6"
+                    color="#E86747"
                     cellSize={6}
                     fontSize={13}
                   />
@@ -512,7 +512,7 @@ function RichLessonViewInner({ html, css, topicId, subjectId, topicTitle, questi
                 <div className="py-6 text-center space-y-3">
                   <VakiloScaleIcon className="w-8 h-8 mx-auto text-muted-foreground/50" />
                   <p className="text-sm text-muted-foreground leading-7">
-                    «{lawModal.lawHint || 'این قانون'}» فعلاً در کتابخانه حقوقی وکیلو موجود نیست؛
+                    «{lawModal.lawHint || 'این قانون'}» فعلاً در کتابخانه حقوقی وکیلای موجود نیست؛
                     ولی می‌توانی عنوانش را در کتابخانه جستجو کنی.
                   </p>
                   <button
@@ -534,7 +534,7 @@ function RichLessonViewInner({ html, css, topicId, subjectId, topicTitle, questi
 
 export const RichLessonView = memo(RichLessonViewInner);
 
-/* ═══════════ CSS نقطهٔ کنترلی — پالت برند وکیلو ═══════════ */
+/* ═══════════ CSS نقطهٔ کنترلی — پالت برند وکیلای ═══════════ */
 const CHECKPOINT_CSS = `
 /* ─── قفل بخش‌های بعد از نقطهٔ کنترلی پاسخ‌نشده ─── */
 .rl-root .cp-locked{filter:blur(6px) saturate(.55);opacity:.5;pointer-events:none;user-select:none;transition:filter .4s,opacity .4s}
@@ -542,9 +542,9 @@ const CHECKPOINT_CSS = `
 /* ─── بلوک نقطهٔ کنترلی ─── */
 .cp-block{
   position:relative;margin:26px 4px;padding:18px 16px;border-radius:20px;
-  background:linear-gradient(180deg,rgba(183,166,246,.075),rgba(183,166,246,.02) 40%,transparent);
-  border:1.5px solid var(--goldline,rgba(183,166,246,.38));
-  box-shadow:0 10px 34px -14px rgba(183,166,246,.28);
+  background:linear-gradient(180deg,rgba(232,103,71,.075),rgba(232,103,71,.02) 40%,transparent);
+  border:1.5px solid var(--goldline,rgba(232,103,71,.38));
+  box-shadow:0 10px 34px -14px rgba(232,103,71,.28);
 }
 .cp-block::before{
   content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
@@ -553,27 +553,27 @@ const CHECKPOINT_CSS = `
 .cp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;position:relative}
 .cp-badge{
   display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;
-  color:var(--navy,#09090B);background:var(--grad-gold,linear-gradient(135deg,#DACEFC,#B7A6F6,#6C56C9));
+  color:var(--navy,#141416);background:var(--grad-gold,linear-gradient(135deg,#F68656,#E86747,#C14E33));
   padding:5px 12px;border-radius:999px;white-space:nowrap;
-  box-shadow:0 3px 12px -3px rgba(183,166,246,.5),inset 0 1px 0 rgba(255,255,255,.35);
+  box-shadow:0 3px 12px -3px rgba(232,103,71,.5),inset 0 1px 0 rgba(255,255,255,.35);
 }
 .cp-title{font-size:.9rem;font-weight:800;color:var(--ink,#F4F4F5)}
 :where(html.light) .cp-title{color:#232327}
 .cp-counter{
-  font-size:.72rem;font-weight:800;color:var(--gold2,#DACEFC);
-  background:rgba(183,166,246,.10);border:1px solid var(--goldline,rgba(183,166,246,.3));
+  font-size:.72rem;font-weight:800;color:var(--gold2,#F68656);
+  background:rgba(232,103,71,.10);border:1px solid var(--goldline,rgba(232,103,71,.3));
   border-radius:999px;padding:3px 10px;font-variant-numeric:tabular-nums;white-space:nowrap;
 }
 .cp-counter.cp-pass{color:#2ECC71;border-color:rgba(46,204,113,.4);background:rgba(46,204,113,.08)}
 .cp-counter.cp-fail{color:#E74C3C;border-color:rgba(231,76,60,.4);background:rgba(231,76,60,.08)}
 .cp-progress{height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-bottom:14px}
-:where(html.light) .cp-progress{background:rgba(9, 9, 11,.08)}
+:where(html.light) .cp-progress{background:rgba(20, 20, 22,.08)}
 /* v13: پیشرفت با transform به‌جای width — بدون چیدمان‌ریزی (INP)؛ در RTL از راست پر می‌شود */
-.cp-progress-fill{height:100%;width:100%;border-radius:99px;background:var(--grad-gold-bar,linear-gradient(90deg,#6C56C9,#DACEFC,#6C56C9));box-shadow:0 0 10px rgba(183,166,246,.45);transform:scaleX(0);transform-origin:right center;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.cp-progress-fill{height:100%;width:100%;border-radius:99px;background:var(--grad-gold-bar,linear-gradient(90deg,#C14E33,#F68656,#C14E33));box-shadow:0 0 10px rgba(232,103,71,.45);transform:scaleX(0);transform-origin:right center;transition:transform .45s cubic-bezier(.22,1,.36,1)}
 
 .cp-stem{font-size:.98rem;font-weight:700;line-height:1.9;color:var(--ink,#F4F4F5)}
 :where(html.light) .cp-stem{color:#232327}
-.cp-src{display:inline-block;font-size:.68rem;font-weight:700;color:var(--gold2,#DACEFC);background:rgba(183,166,246,.10);border:1px solid var(--goldline,rgba(183,166,246,.3));border-radius:999px;padding:2px 9px;margin-top:4px}
+.cp-src{display:inline-block;font-size:.68rem;font-weight:700;color:var(--gold2,#F68656);background:rgba(232,103,71,.10);border:1px solid var(--goldline,rgba(232,103,71,.3));border-radius:999px;padding:2px 9px;margin-top:4px}
 
 /* گزینه‌ها */
 .cp-opt{
@@ -582,16 +582,16 @@ const CHECKPOINT_CSS = `
   background:rgba(255,255,255,.035);border:1.5px solid rgba(255, 255, 255,.10);color:var(--ink,#F4F4F5);
   transition:all .18s;cursor:pointer;
 }
-:where(html.light) .cp-opt{background:rgba(9, 9, 11,.03);border-color:rgba(9, 9, 11,.12);color:#232327}
-.cp-opt:hover:not(:disabled){border-color:var(--goldline,rgba(183,166,246,.4));transform:translateY(-1px)}
+:where(html.light) .cp-opt{background:rgba(20, 20, 22,.03);border-color:rgba(20, 20, 22,.12);color:#232327}
+.cp-opt:hover:not(:disabled){border-color:var(--goldline,rgba(232,103,71,.4));transform:translateY(-1px)}
 .cp-opt:disabled{cursor:default}
 .cp-opt-num{
   flex:0 0 auto;width:26px;height:26px;border-radius:999px;display:grid;place-items:center;
-  font-size:.75rem;font-weight:800;background:rgba(183,166,246,.13);color:var(--gold2,#DACEFC);
-  border:1px solid var(--goldline,rgba(183,166,246,.35));
+  font-size:.75rem;font-weight:800;background:rgba(232,103,71,.13);color:var(--gold2,#F68656);
+  border:1px solid var(--goldline,rgba(232,103,71,.35));
 }
 .cp-opt-ok{border-color:rgba(46,204,113,.55)!important;background:rgba(46,204,113,.10)!important}
-.cp-opt-ok .cp-opt-num{background:#2ECC71;border-color:#2ECC71;color:#09090B}
+.cp-opt-ok .cp-opt-num{background:#2ECC71;border-color:#2ECC71;color:#141416}
 .cp-opt-no{border-color:rgba(231,76,60,.55)!important;background:rgba(231,76,60,.10)!important}
 .cp-opt-no .cp-opt-num{background:#E74C3C;border-color:#E74C3C;color:#fff}
 .cp-opt-dim{opacity:.45}
@@ -602,8 +602,8 @@ const CHECKPOINT_CSS = `
   font-size:.95rem;font-weight:800;cursor:pointer;transition:all .18s;
   background:rgba(255,255,255,.035);border:1.5px solid rgba(255, 255, 255,.12);color:var(--ink,#F4F4F5);
 }
-:where(html.light) .cp-tf{background:rgba(9, 9, 11,.03);border-color:rgba(9, 9, 11,.12);color:#232327}
-.cp-tf:hover:not(:disabled){border-color:var(--goldline,rgba(183,166,246,.4))}
+:where(html.light) .cp-tf{background:rgba(20, 20, 22,.03);border-color:rgba(20, 20, 22,.12);color:#232327}
+.cp-tf:hover:not(:disabled){border-color:var(--goldline,rgba(232,103,71,.4))}
 .cp-tf-ok{border-color:rgba(46,204,113,.55)!important;background:rgba(46,204,113,.12)!important}
 .cp-tf-no{border-color:rgba(231,76,60,.55)!important;background:rgba(231,76,60,.12)!important}
 .cp-tf-dim{opacity:.45}
@@ -611,13 +611,13 @@ const CHECKPOINT_CSS = `
 /* جملهٔ جای خالی */
 .cp-sentence{
   font-size:.95rem;line-height:2.2;text-align:center;padding:14px 12px;border-radius:14px;
-  background:rgba(255,255,255,.03);border:1px dashed var(--goldline,rgba(183,166,246,.35));
+  background:rgba(255,255,255,.03);border:1px dashed var(--goldline,rgba(232,103,71,.35));
 }
-:where(html.light) .cp-sentence{background:rgba(9, 9, 11,.03)}
+:where(html.light) .cp-sentence{background:rgba(20, 20, 22,.03)}
 .cp-slot{
   display:inline-block;min-width:110px;padding:1px 14px;margin:0 4px;border-radius:10px;text-align:center;
-  font-weight:800;background:rgba(183,166,246,.10);border:1.5px dashed var(--goldline,rgba(183,166,246,.4));
-  color:var(--gold2,#DACEFC);vertical-align:middle;
+  font-weight:800;background:rgba(232,103,71,.10);border:1.5px dashed var(--goldline,rgba(232,103,71,.4));
+  color:var(--gold2,#F68656);vertical-align:middle;
 }
 .cp-slot-ok{border-style:solid;border-color:rgba(46,204,113,.6);color:#2ECC71}
 .cp-slot-no{border-style:solid;border-color:rgba(231,76,60,.6);color:#E74C3C}
@@ -625,30 +625,30 @@ const CHECKPOINT_CSS = `
 /* بانک کلمه */
 .cp-word{
   padding:8px 16px;border-radius:999px;font-size:.85rem;font-weight:700;cursor:pointer;transition:all .18s;
-  background:rgba(183,166,246,.08);border:1.5px solid var(--goldline,rgba(183,166,246,.35));color:var(--ink,#F4F4F5);
+  background:rgba(232,103,71,.08);border:1.5px solid var(--goldline,rgba(232,103,71,.35));color:var(--ink,#F4F4F5);
 }
 :where(html.light) .cp-word{color:#232327}
-.cp-word:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 5px 14px -6px rgba(183,166,246,.5)}
+.cp-word:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 5px 14px -6px rgba(232,103,71,.5)}
 .cp-word-ok{border-color:rgba(46,204,113,.6)!important;background:rgba(46,204,113,.12)!important;color:#2ECC71!important}
 .cp-word-no{border-color:rgba(231,76,60,.6)!important;background:rgba(231,76,60,.12)!important;color:#E74C3C!important}
 .cp-word-dim{opacity:.4}
-.cp-word-picked{background:var(--gold,#B7A6F6)!important;color:var(--navy,#09090B)!important;border-color:var(--gold,#B7A6F6)!important}
+.cp-word-picked{background:var(--gold,#E86747)!important;color:var(--navy,#141416)!important;border-color:var(--gold,#E86747)!important}
 
 /* دسته‌بندی */
 .cp-pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px dashed rgba(255, 255, 255,.14)}
-:where(html.light) .cp-pool{background:rgba(9, 9, 11,.03)}
+:where(html.light) .cp-pool{background:rgba(20, 20, 22,.03)}
 .cp-bucket{
   border-radius:14px;padding:10px;text-align:right;cursor:pointer;transition:all .18s;
-  background:rgba(183,166,246,.05);border:1.5px dashed var(--goldline,rgba(183,166,246,.35));
+  background:rgba(232,103,71,.05);border:1.5px dashed var(--goldline,rgba(232,103,71,.35));
 }
 .cp-bucket:hover:not(:disabled){border-style:solid}
-.cp-bucket-active{border-style:solid;border-color:var(--gold,#B7A6F6);box-shadow:0 0 0 3px rgba(183,166,246,.15)}
-.cp-bucket-h{font-size:.8rem;font-weight:800;color:var(--gold2,#DACEFC);margin-bottom:8px;text-align:center}
+.cp-bucket-active{border-style:solid;border-color:var(--gold,#E86747);box-shadow:0 0 0 3px rgba(232,103,71,.15)}
+.cp-bucket-h{font-size:.8rem;font-weight:800;color:var(--gold2,#F68656);margin-bottom:8px;text-align:center}
 .cp-assigned{
   display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;padding:7px 10px;border-radius:10px;
   background:rgba(255,255,255,.05);border:1px solid rgba(255, 255, 255,.10);
 }
-:where(html.light) .cp-assigned{background:rgba(9, 9, 11,.04);border-color:rgba(9, 9, 11,.10)}
+:where(html.light) .cp-assigned{background:rgba(20, 20, 22,.04);border-color:rgba(20, 20, 22,.10)}
 .cp-assigned-ok{border-color:rgba(46,204,113,.5);background:rgba(46,204,113,.10)}
 .cp-assigned-no{border-color:rgba(231,76,60,.5);background:rgba(231,76,60,.10)}
 
@@ -658,19 +658,19 @@ const CHECKPOINT_CSS = `
   cursor:pointer;transition:all .18s;min-height:44px;
   background:rgba(255,255,255,.035);border:1.5px solid rgba(255, 255, 255,.10);color:var(--ink,#F4F4F5);
 }
-:where(html.light) .cp-match{background:rgba(9, 9, 11,.03);border-color:rgba(9, 9, 11,.12);color:#232327}
-.cp-match:hover:not(:disabled){border-color:var(--goldline,rgba(183,166,246,.4))}
-.cp-match-sel{border-color:var(--gold,#B7A6F6)!important;background:rgba(183,166,246,.14)!important}
-.cp-match-done{opacity:.85;border-color:var(--goldline,rgba(183,166,246,.4))}
+:where(html.light) .cp-match{background:rgba(20, 20, 22,.03);border-color:rgba(20, 20, 22,.12);color:#232327}
+.cp-match:hover:not(:disabled){border-color:var(--goldline,rgba(232,103,71,.4))}
+.cp-match-sel{border-color:var(--gold,#E86747)!important;background:rgba(232,103,71,.14)!important}
+.cp-match-done{opacity:.85;border-color:var(--goldline,rgba(232,103,71,.4))}
 .cp-match-ok{border-color:rgba(46,204,113,.55)!important;background:rgba(46,204,113,.10)!important}
 .cp-match-no{border-color:rgba(231,76,60,.55)!important;background:rgba(231,76,60,.10)!important}
 
 /* تحلیل */
 .cp-analysis{
   border-radius:14px;padding:12px 14px;line-height:1.9;
-  background:rgba(183,166,246,.07);border:1px solid var(--goldline,rgba(183,166,246,.3));
+  background:rgba(232,103,71,.07);border:1px solid var(--goldline,rgba(232,103,71,.3));
 }
-:where(html.light) .cp-analysis{background:rgba(183,166,246,.08)}
+:where(html.light) .cp-analysis{background:rgba(232,103,71,.08)}
 .cp-analysis p{color:var(--ink2,#C9C9D1)}
 :where(html.light) .cp-analysis p{color:#3F3F46}
 
@@ -684,15 +684,15 @@ const CHECKPOINT_CSS = `
   padding:18px;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;text-align:center;
 }
 .cp-fc-front{
-  background:linear-gradient(160deg,rgba(183,166,246,.10),rgba(16, 16, 19,.6));border:1.5px solid var(--goldline,rgba(183,166,246,.38));
+  background:linear-gradient(160deg,rgba(232,103,71,.10),rgba(16, 16, 19,.6));border:1.5px solid var(--goldline,rgba(232,103,71,.38));
   box-shadow:0 12px 34px -16px rgba(0,0,0,.5);
 }
-:where(html.light) .cp-fc-front{background:linear-gradient(160deg,rgba(183,166,246,.14),rgba(255,255,255,.9))}
+:where(html.light) .cp-fc-front{background:linear-gradient(160deg,rgba(232,103,71,.14),rgba(255,255,255,.9))}
 .cp-fc-back{
   transform:rotateY(180deg);
-  background:linear-gradient(160deg,rgba(183,166,246,.16),rgba(16, 16, 19,.75));border:1.5px solid var(--gold,#B7A6F6);
+  background:linear-gradient(160deg,rgba(232,103,71,.16),rgba(16, 16, 19,.75));border:1.5px solid var(--gold,#E86747);
 }
-:where(html.light) .cp-fc-back{background:linear-gradient(160deg,rgba(183,166,246,.2),rgba(255,255,255,.95))}
+:where(html.light) .cp-fc-back{background:linear-gradient(160deg,rgba(232,103,71,.2),rgba(255,255,255,.95))}
 .cp-fc-q{font-size:1rem;font-weight:800;line-height:2;color:var(--ink,#F4F4F5)}
 .cp-fc-a{font-size:.9rem;font-weight:600;line-height:2;color:var(--ink,#F4F4F5)}
 :where(html.light) .cp-fc-q,:where(html.light) .cp-fc-a{color:#232327}
@@ -705,8 +705,8 @@ const CHECKPOINT_CSS = `
 }
 .cp-rate-ez{background:rgba(46,204,113,.10);border:1.5px solid rgba(46,204,113,.4);color:#2ECC71}
 .cp-rate-ez:hover{background:rgba(46,204,113,.2)}
-.cp-rate-md{background:rgba(183,166,246,.10);border:1.5px solid var(--goldline,rgba(183,166,246,.4));color:var(--gold2,#DACEFC)}
-.cp-rate-md:hover{background:rgba(183,166,246,.2)}
+.cp-rate-md{background:rgba(232,103,71,.10);border:1.5px solid var(--goldline,rgba(232,103,71,.4));color:var(--gold2,#F68656)}
+.cp-rate-md:hover{background:rgba(232,103,71,.2)}
 .cp-rate-hd{background:rgba(231,76,60,.10);border:1.5px solid rgba(231,76,60,.4);color:#E74C3C}
 .cp-rate-hd:hover{background:rgba(231,76,60,.2)}
 
@@ -714,8 +714,8 @@ const CHECKPOINT_CSS = `
 .cp-next{
   display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:14px;
   font-size:.9rem;font-weight:800;cursor:pointer;transition:all .18s;
-  background:var(--grad-gold,linear-gradient(135deg,#DACEFC,#B7A6F6,#6C56C9));color:var(--navy,#09090B);
-  box-shadow:0 6px 18px -6px rgba(183,166,246,.5),inset 0 1px 0 rgba(255,255,255,.3);
+  background:var(--grad-gold,linear-gradient(135deg,#F68656,#E86747,#C14E33));color:var(--navy,#141416);
+  box-shadow:0 6px 18px -6px rgba(232,103,71,.5),inset 0 1px 0 rgba(255,255,255,.3);
 }
 .cp-next:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.06)}
 .cp-next:disabled{opacity:.6;cursor:default}
@@ -729,9 +729,9 @@ const CHECKPOINT_CSS = `
   background:transparent;color:#C9C9D1;
   border:2px solid rgba(255,255,255,.10);
 }
-:where(html.light) .cp-prev{color:#52525B;border-color:rgba(9,9,11,.14)}
-.cp-prev:hover:not(:disabled){border-color:rgba(183,166,246,.4);color:#DACEFC;transform:translateY(-1px)}
-:where(html.light) .cp-prev:hover:not(:disabled){color:#45348F;border-color:rgba(156,139,240,.55)}
+:where(html.light) .cp-prev{color:#52525B;border-color:rgba(20,20,22,.14)}
+.cp-prev:hover:not(:disabled){border-color:rgba(232,103,71,.4);color:#F68656;transform:translateY(-1px)}
+:where(html.light) .cp-prev:hover:not(:disabled){color:#45348F;border-color:rgba(232,103,71,.55)}
 .cp-prev:disabled{opacity:.4;cursor:default;transform:none}
 
 /* نتیجه */
@@ -744,8 +744,8 @@ const CHECKPOINT_CSS = `
 .cp-result-line{font-size:.88rem;font-weight:700;color:var(--ink2,#C9C9D1)}
 :where(html.light) .cp-result-line{color:#3F3F46}
 .cp-weak-note{
-  font-size:.78rem;line-height:1.9;text-align:center;color:var(--gold2,#DACEFC);
-  background:rgba(183,166,246,.07);border:1px solid var(--goldline,rgba(183,166,246,.3));
+  font-size:.78rem;line-height:1.9;text-align:center;color:var(--gold2,#F68656);
+  background:rgba(232,103,71,.07);border:1px solid var(--goldline,rgba(232,103,71,.3));
   border-radius:12px;padding:9px 13px;max-width:420px;
 }
 .cp-retry{
@@ -753,8 +753,8 @@ const CHECKPOINT_CSS = `
   cursor:pointer;background:rgba(255,255,255,.05);border:1.5px solid rgba(255, 255, 255,.14);color:var(--ink2,#C9C9D1);
   transition:all .18s;
 }
-:where(html.light) .cp-retry{color:#3F3F46;border-color:rgba(9, 9, 11,.14)}
-.cp-retry:hover{border-color:var(--goldline,rgba(183,166,246,.4));color:var(--gold2,#DACEFC)}
+:where(html.light) .cp-retry{color:#3F3F46;border-color:rgba(20, 20, 22,.14)}
+.cp-retry:hover{border-color:var(--goldline,rgba(232,103,71,.4));color:var(--gold2,#F68656)}
 
 /* ─── چیپ رفرنس قانون (جایگزین متن خام ماده) ─── */
 .rl-root .rl-law-refline{
@@ -768,19 +768,19 @@ const CHECKPOINT_CSS = `
 .rl-root .rl-law-chip{
   display:inline-flex;align-items:center;gap:7px;padding:7px 15px;border-radius:999px;
   font-size:.8rem;font-weight:800;cursor:pointer;transition:all .18s;
-  background:rgba(183,166,246,.10);border:1.5px solid var(--goldline,rgba(183,166,246,.38));color:var(--gold2,#DACEFC);
+  background:rgba(232,103,71,.10);border:1.5px solid var(--goldline,rgba(232,103,71,.38));color:var(--gold2,#F68656);
 }
 :where(html.light) .rl-root .rl-law-chip{color:#45348F}
-.rl-root .rl-law-chip:hover{transform:translateY(-1px);box-shadow:0 5px 14px -6px rgba(183,166,246,.5);background:rgba(183,166,246,.16)}
+.rl-root .rl-law-chip:hover{transform:translateY(-1px);box-shadow:0 5px 14px -6px rgba(232,103,71,.5);background:rgba(232,103,71,.16)}
 
 /* ─── کاهش کادرها: متن ساده‌تر، فضای بیشتر ─── */
-.rl-root .card{box-shadow:none;border-width:1px;border-color:rgba(183,166,246,.13)}
+.rl-root .card{box-shadow:none;border-width:1px;border-color:rgba(232,103,71,.13)}
 .rl-root .card{padding:14px}
 .rl-root .callout{box-shadow:none;padding:11px 14px}
 .rl-root .sec{padding-top:30px}
 .rl-root .sec-head{margin-bottom:14px}
 
-/* ─── فونت مدام در درسنامه (فقط کلمهٔ برند «وکیلو» دوران است) ─── */
+/* ─── فونت مدام در درسنامه (فقط کلمهٔ برند «وکیلای» دوران است) ─── */
 .rl-root, .rl-root *:not(svg):not(svg *):not(code):not(pre){font-family:var(--font-modam),"Doran",Tahoma,sans-serif!important}
 
 

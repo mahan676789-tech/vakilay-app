@@ -129,10 +129,10 @@ export function renderRichContent(content: string): string {
   html = html.replace(/\{\{(.+?)\}\}/g, '<span style="color: var(--gold); font-weight: bold;">$1</span>');
 
   // Glow text :::text:::
-  html = html.replace(/:::(.+?):::/g, '<span style="text-shadow: 0 0 10px rgba(183,166,246,0.6); color: var(--gold-light);">$1</span>');
+  html = html.replace(/:::(.+?):::/g, '<span style="text-shadow: 0 0 10px rgba(232,103,71,0.6); color: var(--gold-light);">$1</span>');
 
   // Highlight ==text==
-  html = html.replace(/==(.+?)==/g, '<mark style="background: rgba(183,166,246,0.20); padding: 2px 4px; border-radius: 3px;">$1</mark>');
+  html = html.replace(/==(.+?)==/g, '<mark style="background: rgba(232,103,71,0.20); padding: 2px 4px; border-radius: 3px;">$1</mark>');
 
   // Icons :scale: :gavel: :book: :document: — rendered as inline SVG icons (no emojis)
   html = html.replace(/:(\w+):/g, (_, code) => `<span class="lek-icon lek-${code}" aria-hidden="true"></span>`);

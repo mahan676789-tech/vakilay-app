@@ -79,7 +79,16 @@ export async function GET(req: Request) {
       });
       const chapters = Object.values(chapterMap)
         .filter(c => c.name !== 'بدون فصل' || st.length === 1)
-        .sort((a, b) => a.order - b.order);
+        .sort((a, b) => {
+          const civil = (name: string) => {
+            const normalized = name.replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+              .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+            const match = normalized.match(/مدنی\s*(\d+)/);
+            return match ? Number(match[1]) : null;
+          };
+          const an = civil(a.name), bn = civil(b.name);
+          return an !== null && bn !== null ? an - bn : a.order - b.order;
+        });
       const totalQuestions = st.reduce((sum, t) => sum + t._count.questions, 0);
       return {
         id: s.id, slug: s.slug, title: s.title, description: s.description, color: s.color, icon: s.icon,
@@ -97,7 +106,8 @@ export async function GET(req: Request) {
   const mode = searchParams.get('mode') || 'mcq';
   const subjectId = searchParams.get('subjectId') || undefined;
   const chapter = searchParams.get('chapter') || undefined;
-  const limit = Math.min(30, Math.max(1, parseInt(searchParams.get('limit') || '10', 10)));
+  const requestedLimit = Number(searchParams.get('limit') || '10');
+  const limit = Number.isFinite(requestedLimit) ? Math.min(30, Math.max(1, Math.floor(requestedLimit))) : 10;
 
   const topicWhere: any = {};
   if (subjectId) topicWhere.subjectId = subjectId;
@@ -121,25 +131,49 @@ export async function GET(req: Request) {
     return NextResponse.json({ questions: [] });
   }
 
-  const picked = shuffle(questions).slice(0, limit);
+  const candidates = shuffle(questions);
 
-  // ===== چهارگزینه‌ای =====
-  if (mode === 'mcq') {
-    return NextResponse.json({
-      questions: picked.map(q => ({
-        id: q.id,
-        stem: q.stem,
-        choices: [q.choice1, q.choice2, q.choice3, q.choice4],
-        correctChoice: q.correctChoice,
-        explanation: q.explanation,
-        hint: q.hint,
-        difficulty: q.difficulty,
-        year: q.year,
-        topic: q.topic,
-        format: 'mcq' as const,
-      })),
-    });
+  // Match only complete words: for example «کار» must not blank «کارخانه».
+  function maskAnswer(text: string, answer: string): string | null {
+    if (!text || !answer) return null;
+    const escaped = answer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const pattern = new RegExp(`(^|[^\\p{L}\\p{N}_])(${escaped})(?=$|[^\\p{L}\\p{N}_])`, 'gu');
+    let matches = 0;
+    const result = text.replace(pattern, (_match, prefix: string) => { matches++; return prefix + '......'; });
+    return matches ? result : null;
   }
+  const blankText = (q: typeof questions[number]): { sentence: string; fromStem: boolean } | null => {
+    const choices = [q.choice1, q.choice2, q.choice3, q.choice4];
+    const answer = choices[q.correctChoice - 1]?.trim();
+    if (!answer || answer.length < 3 || choices.filter(c => c?.trim() === answer).length !== 1) return null;
+    // If the stem contains the answer, use the stem as the blank, never as context.
+    const maskedStem = maskAnswer(q.stem, answer);
+    if (maskedStem) return { sentence: maskedStem, fromStem: true };
+    // Avoid exposing a spelling-normalised answer in the context.
+    if (faNorm(q.stem).includes(faNorm(answer))) return null;
+    const maskedExplanation = maskAnswer(q.explanation, answer);
+    return maskedExplanation ? { sentence: maskedExplanation, fromStem: false } : null;
+  };
+
+  // Select blank candidates from the full fetched pool, not only an arbitrary first slice.
+  if (mode === 'mcq') {
+    const selectedBlanks = candidates.map(q => ({ q, blank: blankText(q) }))
+      .filter((item): item is { q: typeof questions[number]; blank: { sentence: string; fromStem: boolean } } => item.blank !== null)
+      .slice(0, Math.max(1, Math.floor(Math.min(limit, candidates.length) / 2)));
+    const blankById = new Map(selectedBlanks.map(item => [item.q.id, item.blank]));
+    const remaining = candidates.filter(q => !blankById.has(q.id)).slice(0, Math.max(0, limit - selectedBlanks.length));
+    const picked = shuffle([...selectedBlanks.map(item => item.q), ...remaining]);
+    return NextResponse.json({ questions: picked.map((q, i) => {
+      const choices = [q.choice1, q.choice2, q.choice3, q.choice4];
+      const blank = blankById.get(q.id);
+      const common = { stem: blank?.fromStem ? blank.sentence : q.stem, choices, correctChoice: q.correctChoice,
+        explanation: q.explanation, hint: q.hint, difficulty: q.difficulty, year: q.year, topic: q.topic };
+      if (blank) return { ...common, id: `${q.id}#bl${i}`, realQuestionId: q.id, sentence: blank.sentence, format: 'blank' as const };
+      return { ...common, id: q.id, format: 'mcq' as const };
+    }) });
+  }
+
+  const picked = candidates.slice(0, limit);
 
   // ===== درست و غلط — از دل سوالات چهارگزینه‌ای =====
   if (mode === 'truefalse') {

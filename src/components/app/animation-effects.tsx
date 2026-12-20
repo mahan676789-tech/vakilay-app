@@ -19,7 +19,7 @@ interface FloatingNumber {
 let floatingIdCounter = 0;
 const floatingListeners: Array<(n: FloatingNumber) => void> = [];
 
-export function showFloatingNumber(x: number, y: number, text: string, color: string = '#B7A6F6') {
+export function showFloatingNumber(x: number, y: number, text: string, color: string = '#E86747') {
   const number: FloatingNumber = {
     id: floatingIdCounter++,
     x, y, text, color,
@@ -86,7 +86,7 @@ export function fireConfetti(options?: {
 
   const count = options?.count || 50;
   const spread = options?.spread || 70;
-  const colors = options?.colors || ['#B7A6F6', '#DACEFC', '#6C56C9', '#9C8BF0', '#DACEFC'];
+  const colors = options?.colors || ['#E86747', '#F68656', '#C14E33', '#E86747', '#F68656'];
 
   confetti({
     particleCount: count,
@@ -158,7 +158,7 @@ export function RippleLayer() {
               width: r.size,
               height: r.size,
               borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(183,166,246,0.3) 0%, transparent 70%)',
+              background: 'radial-gradient(circle, rgba(232,103,71,0.3) 0%, transparent 70%)',
             }}
           />
         ))}
@@ -273,7 +273,7 @@ function CinematicModal({ event, onClose }: { event: CinematicEvent; onClose: ()
             className="relative z-10 text-center px-8"
           >
             {/* Glow */}
-            <div className="absolute inset-0 blur-3xl opacity-50" style={{ background: 'radial-gradient(circle, rgba(183,166,246,0.4) 0%, transparent 60%)' }} />
+            <div className="absolute inset-0 blur-3xl opacity-50" style={{ background: 'radial-gradient(circle, rgba(232,103,71,0.4) 0%, transparent 60%)' }} />
 
             {/* Icon */}
             <motion.div

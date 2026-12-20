@@ -3,14 +3,10 @@
 import { useEffect, useState } from 'react';
 import { useSearchStore } from '@/store/search';
 import { useNav } from '@/store/nav';
-import { Input } from '@/components/ui/input';
+
 import { Skeleton } from '@/components/ui/skeleton';
 import { getIcon, getColor, toFaDigits } from '@/lib/icons';
-import {
-  Search, X, BookOpen, Brain, BookText, ArrowLeft, CornerDownLeft,
-  Home, Dumbbell, FileText, History, BarChart3, Layers, RefreshCw, Bookmark,
-  Landmark, Users, Swords, Trophy, User, Compass, CornerDownRight,
-} from 'lucide-react';
+import { Search, BookOpen, Brain, BookText, CornerDownLeft, Home, Dumbbell, FileText, History, BarChart3, Layers, RefreshCw, Bookmark, Landmark, Users, Trophy, User, Compass, CornerDownRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { VakiloScaleIcon } from './vakilo-scale-icon';
 import { useFlashcardsUi } from '@/store/flashcards-ui';
@@ -26,7 +22,7 @@ const SECTIONS: Array<{
   preTab?: string;
 }> = [
   { view: 'dashboard', title: 'خانه', subtitle: 'صفحه اصلی و خلاصه پیشرفت', icon: Home, keywords: ['خانه', 'main', 'داشبورد', 'صفحه اصلی', 'مسیر'] },
-  { view: 'practice', title: 'تمرین نامحدود', subtitle: 'سوال بی‌پایان از همه درس‌ها', icon: Dumbbell, keywords: ['تمرین', 'نامحدود', 'تمرین نامحدود', 'سوال', 'چهارگزینه', 'تست'] },
+  { view: 'practice', title: 'تمرین', subtitle: 'چهارگزینه‌ای، درست و غلط و جای خالی', icon: Dumbbell, keywords: ['تمرین', 'سوال', 'چهارگزینه', 'تست'] },
   { view: 'flashcards', title: 'فلش‌کارت‌های من', subtitle: 'ساخت و مرور فلش‌کارت‌های خودت', icon: Layers, keywords: ['فلش', 'فلشکارت', 'فلش‌کارت', 'کارت', 'کارت‌های من'], preTab: 'mine' },
   { view: 'exam-config', title: 'آزمون جامع', subtitle: 'شبیه‌ساز آزمون واقعی وکالت', icon: FileText, keywords: ['آزمون', 'جامع', 'شبیه‌ساز', 'ازمون'] },
   { view: 'past-exams', title: 'آزمون سال‌های قبل', subtitle: 'سوالات واقعی آزمون‌های گذشته', icon: History, keywords: ['سال', 'سال‌ها', 'گذشته', 'قبل', 'نمونه سوال'] },
@@ -34,10 +30,6 @@ const SECTIONS: Array<{
   { view: 'review', title: 'مرور فاصله‌دار', subtitle: 'مرور هوشمند سوالات اشتباه', icon: RefreshCw, keywords: ['مرور', 'فاصله‌دار', 'اشتباه', 'پیازده'] },
   { view: 'bookmarks', title: 'سوالات نشان‌شده', subtitle: 'سوالات ذخیره‌شده برای مرور', icon: Bookmark, keywords: ['نشان', 'ذخیره', 'بوکمارک', 'علاقه'] },
   { view: 'legal-library', title: 'قوانین', subtitle: 'متن کامل مواد قانونی', icon: Landmark, keywords: ['قانون', 'قوانین', 'ماده', 'مواد', 'کتابخانه'] },
-  { view: 'user-lessons', title: 'درس‌نامه‌های کاربران', subtitle: 'جزوه‌های ساخته‌شده توسط بقیه', icon: Users, keywords: ['درس‌نامه', 'درسنامه', 'مردم', 'جزوه', 'کاربران'] },
-  { view: 'battle', title: 'رقابت زنده', subtitle: 'نبرد سوالی هم‌زمان با دوستان', icon: Swords, keywords: ['رقابت', 'نبرد', 'battle', 'زنده', 'دو نفره'] },
-  { view: 'league', title: 'لیگ هفتگی', subtitle: 'رقابت هفتگی بر اساس XP', icon: Trophy, keywords: ['لیگ', 'هفتگی', 'رقابت هفتگی'] },
-  { view: 'leaderboard', title: 'رتبه‌بندی', subtitle: 'جایگاه تو بین همه کاربران', icon: Trophy, keywords: ['رتبه', 'رتبه‌بندی', 'برترین‌ها'] },
   { view: 'achievements', title: 'دستاوردها', subtitle: 'نشان‌ها و جوایز کسب‌شده', icon: Trophy, keywords: ['دستاورد', 'نشان', 'مدال', 'جوایز'] },
   { view: 'profile', title: 'پروفایل', subtitle: 'اطلاعات حساب و تنظیمات', icon: User, keywords: ['پروفایل', 'حساب', 'اطلاعات', 'رمز'] },
 ];
@@ -70,16 +62,14 @@ const TYPE_LABELS: Record<string, string> = {
   topic: 'مبحث',
   question: 'سوال',
   legal: 'ماده قانونی',
-  lesson: 'درس‌نامه',
-};
+  lesson: 'درس‌نامه' };
 
 const TYPE_ICONS: Record<string, any> = {
   subject: VakiloScaleIcon,
   topic: BookOpen,
   question: Brain,
   legal: BookText,
-  lesson: BookOpen,
-};
+  lesson: BookOpen };
 
 export function GlobalSearch() {
   const { open, setOpen, query, setQuery } = useSearchStore();

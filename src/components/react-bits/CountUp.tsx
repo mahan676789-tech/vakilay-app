@@ -1,7 +1,7 @@
 'use client';
 /**
  * CountUp — از React Bits (reactbits.dev)
- * تطبیق وکیلو: ایمپورت از framer-motion (نصب از قبل موجود) + رقم‌های فارسی با پراپ fa
+ * تطبیق وکیلای: ایمپورت از framer-motion (نصب از قبل موجود) + رقم‌های فارسی با پراپ fa
  * لایسنس MIT + Commons Clause — سورس متعلق به پروژه
  */
 import { animate, cubicBezier, useInView } from 'framer-motion';
@@ -27,7 +27,7 @@ interface CountUpProps {
   format?: 'standard' | 'compact';
   trigger?: 'view' | 'load';
   replayOnHover?: boolean;
-  /** وکیلو: نمایش رقم‌های فارسی (۰۱۲۳۴۵۶۷۸۹) */
+  /** وکیلای: نمایش رقم‌های فارسی (۰۱۲۳۴۵۶۷۸۹) */
   fa?: boolean;
   onStart?: () => void;
   onEnd?: () => void;

@@ -1,6 +1,6 @@
 'use client';
 /**
- * SpringCheckMark — اقتباس وکیلو از خانوادهٔ SpringCheck ری‌اکت‌بیتس
+ * SpringCheckMark — اقتباس وکیلای از خانوادهٔ SpringCheck ری‌اکت‌بیتس
  * تیک فنری جمع‌وجور برای جایگزینی آیکون Check داخل دایره/سلول‌ها
  * (بدون وابستگی اضافه — framer-motion موجود)
  */

@@ -372,9 +372,8 @@ export function ExamFrame({
      مالک: «نشون بده که تویه بخش تمرین هستی یا تویه بخش آزمون»
      آیکون را layout.tsx می‌دهد (favicon); اینجا عنوان را زنده عوض می‌کنیم. */
   useEffect(() => {
-    const label = mode === 'exam' ? 'آزمون' : 'تمرین';
     const prev = document.title;
-    document.title = `${subjectTitle ?? label} — ${label} | وکیلو`;
+    document.title = 'وکیلای';
     return () => { document.title = prev; };
   }, [mode, subjectTitle]);
 

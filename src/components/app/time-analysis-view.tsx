@@ -81,7 +81,7 @@ export function TimeAnalysisView() {
   return (
     <div className="space-y-4">
       <header className="flex items-center gap-3">
-        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-lg shadow-sky-500/20">
+        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-cyan-600 flex items-center justify-center text-white shadow-lg shadow-sky-500/20">
           <Clock className="w-5 h-5" />
         </div>
         <div>
@@ -91,7 +91,7 @@ export function TimeAnalysisView() {
       </header>
 
       {/* Total time */}
-      <Card className="bg-gradient-to-br from-sky-500 to-cyan-600 text-white border-0 shadow-lg">
+      <Card className="bg-gradient-to-br from-orange-500 to-cyan-600 text-white border-0 shadow-lg">
         <CardContent className="p-4 sm:p-6 text-center">
           <Clock className="w-10 h-10 mx-auto mb-2 opacity-80" />
           <p className="text-2xl sm:text-3xl font-bold mb-1">{formatDuration(data.totalSec)}</p>
@@ -137,7 +137,7 @@ export function TimeAnalysisView() {
                   <div className="w-full flex-1 flex items-end">
                     <div
                       className={`w-full rounded-t-md transition-all duration-500 min-h-[4px] ${
-                        isToday ? 'bg-gradient-to-t from-sky-500 to-cyan-400' : 'bg-gradient-to-t from-primary to-teal-400'
+                        isToday ? 'bg-gradient-to-t from-orange-500 to-cyan-400' : 'bg-gradient-to-t from-primary to-teal-400'
                       }`}
                       style={{
                         height: `${Math.max(2, heightPct)}%`,

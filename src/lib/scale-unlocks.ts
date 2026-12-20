@@ -1,5 +1,5 @@
 /**
- * وکیلو — سیستم قفل‌گشایی خودکار ترازو با پیشرفت (ترکیب دستاورد و فروشگاه)
+ * وکیلای — سیستم قفل‌گشایی خودکار ترازو با پیشرفت (ترکیب دستاورد و فروشگاه)
  * ---------------------------------------------------------------------------
  * هر آیتم (جنس ترازو / مدل / افکت / اکسسوری) یک آستانه‌ی ایکس‌پی دارد.
  * با رسیدن ایکس‌پی کاربر به آستانه، آیتم «به صورت خودکار» قفل‌گشایی می‌شود
@@ -34,11 +34,11 @@ export const SCALE_LADDER: ScaleUnlockItem[] = [
   { id: 'tier-steel', kind: 'tier', refId: 'steel', xp: 5000, title: 'ترازوی فولادی', desc: 'براق و مقاوم مثل اراده تو' },
   { id: 'addon-judge-robe', kind: 'addon', refId: 'judge-robe', xp: 6500, title: 'ردای قاضی', desc: 'ردای رسمی عدالت روی ستون' },
   { id: 'shape-ornate', kind: 'shape', refId: 'ornate', xp: 8500, title: 'مدل تزئینی', desc: 'نقش و نگار کلاسیک دربار دادگستری' },
-  { id: 'tier-gold', kind: 'tier', refId: 'gold', xp: 11000, title: 'ترازوی طلایی', desc: 'امضای طلایی وکیلو' },
+  { id: 'tier-gold', kind: 'tier', refId: 'gold', xp: 11000, title: 'ترازوی طلایی', desc: 'امضای طلایی وکیلای' },
   { id: 'effect-particles', kind: 'effect', refId: 'particles', xp: 14500, title: 'ذرات نور', desc: 'ذرات طلایی شناور دور ترازو' },
   { id: 'addon-golden-base', kind: 'addon', refId: 'golden-base', xp: 18000, title: 'پایه طلایی', desc: 'پایه باشکوه برای ترازو' },
   { id: 'addon-laurel', kind: 'addon', refId: 'laurel', xp: 23000, title: 'تاج غار', desc: 'تاج پیروزی دور ترازو' },
-  { id: 'tier-diamond', kind: 'tier', refId: 'diamond', xp: 30000, title: 'ترازوی الماس', desc: 'باارزش‌ترین ترازوی وکیلو' },
+  { id: 'tier-diamond', kind: 'tier', refId: 'diamond', xp: 30000, title: 'ترازوی الماس', desc: 'باارزش‌ترین ترازوی وکیلای' },
   { id: 'effect-rays', kind: 'effect', refId: 'rays', xp: 40000, title: 'اشعه نور', desc: 'اشعه‌های نور از بالای ترازو' },
 ];
 

@@ -25,7 +25,7 @@ export async function GET() {
             title: true,
             order: true,
             _count: { select: { questions: true } },
-            lesson: { select: { id: true } },
+            lesson: { select: { id: true, isUserCreated: true } },
           },
         },
       },
@@ -56,10 +56,11 @@ export async function GET() {
   });
   const readTopicIds = new Set(progressRows.map((p) => p.topicId));
   const subjectsWithProgress = subjects.map((s) => {
-    const sortedTopics = [...s.topics].sort((a, b) => a.order - b.order);
-    const totalTopics = s.topics.length;
-    const totalQuestions = s.topics.reduce((acc, t) => acc + t._count.questions, 0);
-    const readTopics = s.topics.filter((t) => readTopicIds.has(t.id)).length;
+    const visibleTopics = s.topics.filter(t => t.title !== 'درس‌نامه‌های من' && !t.lesson?.isUserCreated);
+    const sortedTopics = [...visibleTopics].sort((a, b) => a.order - b.order);
+    const totalTopics = visibleTopics.length;
+    const totalQuestions = visibleTopics.reduce((acc, t) => acc + t._count.questions, 0);
+    const readTopics = visibleTopics.filter((t) => readTopicIds.has(t.id)).length;
     // Next unread topic WITH a lesson — exact target for «ادامه یادگیری» direct jump
     const nextTopicRaw = sortedTopics.find((t) => !readTopicIds.has(t.id) && t.lesson);
     const nextTopic = nextTopicRaw ? { id: nextTopicRaw.id, title: nextTopicRaw.title } : null;

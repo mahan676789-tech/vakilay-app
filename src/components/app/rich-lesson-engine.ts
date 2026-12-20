@@ -4,7 +4,7 @@
  * تمام قابلیت‌ها: reveal-on-scroll، progress bar، ناوبری flash،
  * آکاردئون، فلش‌کارت، ظرف دارایی، نوارهای آماری+شمارنده، تایم‌لاین،
  * مایندمپ زوم، لغتنامه تولتیپ، آزمون (چهارگزینه‌ای/صحیح‌غلط/جای‌خالی/پاسخ‌کوتاه).
- * v5: هوک‌های اتصال به سیستم‌های وکیلو — ارجاع ماده قانونی، آزمون سایت، فلش‌کارت سایت.
+ * v5: هوک‌های اتصال به سیستم‌های وکیلای — ارجاع ماده قانونی، آزمون سایت، فلش‌کارت سایت.
  * v9: حذف دکمه «بازگشت به بالا»، نشان‌کردن (bookmark) فلش‌کارت/سوال با فیلتر،
  *      ترمیم مایندمپ (اندازه‌ی نود به اندازه‌ی متن + مسیریابی مجدد فلش‌های متقاطع)،
  *      پاک‌سازی متن راهنما از ارجاع قرمز/سبز.
@@ -17,9 +17,9 @@ export interface FlashcardPair {
 export interface RichLessonHooks {
   /** کلیک روی ارجاع ماده قانونی (شماره ماده + نام قانون اگر مشخص باشد) */
   onLawRef?: (articleNumber: string, lawHint: string, isMakarar: boolean) => void;
-  /** کلیک روی CTA آزمون چهارگزینه‌ای وکیلو */
+  /** کلیک روی CTA آزمون چهارگزینه‌ای وکیلای */
   onQuizCta?: () => void;
-  /** کلیک روی CTA افزودن فلش‌کارت‌ها به مرور وکیلو */
+  /** کلیک روی CTA افزودن فلش‌کارت‌ها به مرور وکیلای */
   onFlashcardsCta?: (cards: FlashcardPair[]) => void;
   /** همه‌ی سوالات نمره‌دار آزمون درسنامه پاسخ داده شدند (درست، کل) — فقط یک‌بار */
   onQuizScored?: (correct: number, total: number) => void;
@@ -117,7 +117,7 @@ export function mountRichLesson(root: HTMLElement, hooks: RichLessonHooks = {}):
     if (t.includes('کلیک کنید تا انتخاب شود') || t.includes('دسته‌اش را بزنید')) p.remove();
   });
 
-  /* ---------- یکپارچه‌سازی وکیلو: ارجاع ماده قانونی + CTAها ---------- */
+  /* ---------- یکپارچه‌سازی وکیلای: ارجاع ماده قانونی + CTAها ---------- */
   on(root, 'click', (e) => {
     const ref = (e.target as Element).closest?.('.lawref');
     if (ref && root.contains(ref)) {
@@ -669,7 +669,7 @@ export function mountRichLesson(root: HTMLElement, hooks: RichLessonHooks = {}):
   const total = quizQs.filter((q) => q.getAttribute('data-answer') !== null && q.getAttribute('data-answer') !== '').length;
   const updChip = () => {
     if (chip) chip.innerHTML = '<svg class="ic"><use href="#i-target"/></svg> ' + toFa(answered) + ' از ' + toFa(total) + ' · ' + toFa(correct) + ' درست';
-    // پایان آزمون درسنامه → امتیاز XP مثل بقیه‌ی سوالات وکیلو (فقط یک‌بار)
+    // پایان آزمون درسنامه → امتیاز XP مثل بقیه‌ی سوالات وکیلای (فقط یک‌بار)
     if (total > 0 && answered >= total && !scoredDispatched) {
       scoredDispatched = true;
       hooks.onQuizScored?.(correct, total);

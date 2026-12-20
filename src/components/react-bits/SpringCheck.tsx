@@ -1,7 +1,7 @@
 'use client';
 /**
  * SpringCheck — از React Bits (reactbits.dev)
- * تطبیق وکیلو: ایمپورت از framer-motion (موجود) + مسیر تیک literal به‌جای hugeicons
+ * تطبیق وکیلای: ایمپورت از framer-motion (موجود) + مسیر تیک literal به‌جای hugeicons
  * لایسنس MIT + Commons Clause
  */
 import React, { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';

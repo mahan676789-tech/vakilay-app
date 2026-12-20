@@ -136,17 +136,17 @@ export function AuthPrompt() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           className="fixed inset-0 z-[300] flex flex-col items-center justify-center gap-4"
-          style={{ background: 'linear-gradient(180deg, #161619 0%, #111114 100%)' }}
+          style={{ background: 'linear-gradient(180deg, #1A1A1C 0%, #111114 100%)' }}
         >
           <motion.div
             animate={{ scale: [1, 1.08, 1] }}
             transition={{ repeat: Infinity, duration: 1.1, ease: 'easeInOut' }}
             className="w-16 h-16 rounded-3xl flex items-center justify-center"
-            style={{ background: 'var(--grad-brand)', boxShadow: '0 16px 40px -8px rgba(183,166,246,0.55)' }}
+            style={{ background: 'var(--grad-brand)', boxShadow: '0 16px 40px -8px rgba(232,103,71,0.55)' }}
           >
-            <VakiloScaleIcon className="w-8 h-8 text-[#09090B]" strokeWidth={2.5} />
+            <VakiloScaleIcon className="w-8 h-8 text-[#141416]" strokeWidth={2.5} />
           </motion.div>
-          <p className="text-sm font-bold text-white/85">در حال ورود به وکیلو...</p>
+          <p className="text-sm font-bold text-white/85">در حال ورود به وکیلای...</p>
           <div className="w-8 h-8 rounded-full border-2 border-[var(--gold)] border-t-transparent animate-spin" />
         </motion.div>
       )}
@@ -157,7 +157,7 @@ export function AuthPrompt() {
           exit={{ opacity: 0 }}
           className="fixed inset-0 z-[200] flex items-center justify-center p-4"
           data-lenis-prevent
-          style={{ background: 'rgba(9, 9, 11, 0.85)', backdropFilter: 'blur(10px)' }}
+          style={{ background: 'rgba(20, 20, 22, 0.85)', backdropFilter: 'blur(10px)' }}
         >
           <motion.div
             initial={{ scale: 0.88, y: 26, opacity: 0 }}
@@ -166,9 +166,9 @@ export function AuthPrompt() {
             transition={{ type: 'spring', bounce: 0.35 }}
             className="relative w-full max-w-sm rounded-3xl overflow-hidden"
             style={{
-              background: 'linear-gradient(180deg, #161619 0%, #111114 100%)',
+              background: 'linear-gradient(180deg, #1A1A1C 0%, #111114 100%)',
               border: '1px solid var(--border-gold)',
-              boxShadow: '0 24px 60px -12px rgba(0,0,0,0.60), inset 0 1px 0 rgba(183,166,246,0.15)',
+              boxShadow: '0 24px 60px -12px rgba(0,0,0,0.60), inset 0 1px 0 rgba(232,103,71,0.15)',
             }}
           >
             <div className="p-6">
@@ -178,13 +178,13 @@ export function AuthPrompt() {
                   className="inline-flex items-center justify-center w-16 h-16 rounded-3xl mb-3"
                   style={{
                     background: 'var(--grad-brand)',
-                    boxShadow: '0 12px 28px -6px rgba(183,166,246,0.50), inset 0 1px 0 rgba(255,255,255,0.30)',
+                    boxShadow: '0 12px 28px -6px rgba(232,103,71,0.50), inset 0 1px 0 rgba(255,255,255,0.30)',
                   }}
                 >
-                  <VakiloScaleIcon className="w-8 h-8 text-[#09090B]" strokeWidth={2.5} />
+                  <VakiloScaleIcon className="w-8 h-8 text-[#141416]" strokeWidth={2.5} />
                 </div>
                 <h2 className="text-xl font-extrabold text-white">
-                  به وکیلو خوش آمدی
+                  به وکیلای خوش آمدی
                 </h2>
                 <p className="text-xs text-white/60 mt-1 leading-6">
                   {mode === 'register'
@@ -203,7 +203,7 @@ export function AuthPrompt() {
                   className={`flex-1 h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
                     mode === 'login' ? '' : 'text-white/55 hover:text-white/80'
                   }`}
-                  style={mode === 'login' ? { background: 'var(--grad-gold)', color: '#09090B' } : undefined}
+                  style={mode === 'login' ? { background: 'var(--grad-gold)', color: '#141416' } : undefined}
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   ورود
@@ -213,7 +213,7 @@ export function AuthPrompt() {
                   className={`flex-1 h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
                     mode === 'register' ? '' : 'text-white/55 hover:text-white/80'
                   }`}
-                  style={mode === 'register' ? { background: 'var(--grad-gold)', color: '#09090B' } : undefined}
+                  style={mode === 'register' ? { background: 'var(--grad-gold)', color: '#141416' } : undefined}
                 >
                   <UserPlus className="w-3.5 h-3.5" />
                   ثبت‌نام
@@ -288,7 +288,7 @@ export function AuthPrompt() {
                 disabled={busy}
                 className="vakilo-btn vakilo-btn-gold w-full h-12 rounded-2xl font-bold mt-4 disabled:opacity-50"
               >
-                {busy ? 'لطفاً صبر کن...' : mode === 'login' ? 'ورود به وکیلو' : 'ساخت حساب کاربری'}
+                {busy ? 'لطفاً صبر کن...' : mode === 'login' ? 'ورود به وکیلای' : 'ساخت حساب کاربری'}
               </button>
 
               {/* Guest */}
@@ -296,7 +296,7 @@ export function AuthPrompt() {
                 onClick={handleGuest}
                 disabled={busy}
                 className="w-full h-11 mt-2.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 transition-all hover:bg-white/5 disabled:opacity-50"
-                style={{ border: '1px dashed rgba(183,166,246,0.40)', color: 'var(--gold-light)' }}
+                style={{ border: '1px dashed rgba(232,103,71,0.40)', color: 'var(--gold-light)' }}
               >
                 <Ghost className="w-4 h-4" />
                 ورود مهمان (بدون ثبت‌نام)

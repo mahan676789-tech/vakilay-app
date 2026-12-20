@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * CheckpointBlock — نقطهٔ کنترلی درسنامه وکیلو
+ * CheckpointBlock — نقطهٔ کنترلی درسنامه وکیلای
  * جریان: درس ← نقطهٔ کنترلی ← درس ← ...
  * ۵ نوع سؤال: چهارگزینه‌ای · صحیح/غلط · جای خالی (بانک کلمه، بدون بلور) · دسته‌بندی · تطبیق
  * + فلش‌کارت‌های سه‌بعدی با سطح سختی (آسان/متوسط/سخت)
@@ -494,7 +494,7 @@ export function CheckpointBlock({ checkpoint, onCompleted }: Props) {
           spread: 80,
           startVelocity: 38,
           origin: { y: 0.72 },
-          colors: ['#DACEFC', '#B7A6F6', '#9C8BF0', '#FFFFFF', '#DACEFC'],
+          colors: ['#F68656', '#E86747', '#E86747', '#FFFFFF', '#F68656'],
           disableForReducedMotion: true,
         });
       }
@@ -543,7 +543,7 @@ export function CheckpointBlock({ checkpoint, onCompleted }: Props) {
             exit={{ opacity: 0, y: -58 }}
             transition={{ duration: 1.05, ease: 'easeOut' }}
             className="pointer-events-none absolute inset-x-0 top-14 z-10 text-center text-lg font-extrabold"
-            style={{ color: 'var(--gold, #B7A6F6)', textShadow: '0 2px 14px rgba(183,166,246,.65)' }}
+            style={{ color: 'var(--gold, #E86747)', textShadow: '0 2px 14px rgba(232,103,71,.65)' }}
           >
             <span dir="ltr" style={{ display: 'inline-block', unicodeBidi: 'isolate' }}>+{toFaDigits(xpFloat)} XP</span>
           </motion.div>
