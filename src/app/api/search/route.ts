@@ -35,7 +35,7 @@ export async function GET(req: Request) {
         { description: { contains: q } },
       ],
     },
-    include: { subject: { select: { title: true, slug: true, color: true, icon: true } } },
+    include: { subject: { select: { title: true, slug: true, color: true, icon: true } }, lesson: { select: { isUserCreated: true } } },
     take: 10,
   });
 
@@ -75,7 +75,7 @@ export async function GET(req: Request) {
 
   // Search lessons (by content)
   const lessons = await db.lesson.findMany({
-    where: { content: { contains: q } },
+    where: { content: { contains: q }, isUserCreated: false },
     take: 5,
     include: {
       topic: {
@@ -98,7 +98,7 @@ export async function GET(req: Request) {
       color: s.color,
       slug: s.slug,
     })),
-    ...topics.map((t) => ({
+    ...topics.filter((t) => t.title !== 'درس‌نامه‌های من' && !t.lesson?.isUserCreated).map((t) => ({
       type: 'topic' as const,
       id: t.id,
       title: t.title,

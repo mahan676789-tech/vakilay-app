@@ -7,11 +7,10 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as SonnerToaster } from "@/components/ui/sonner";
 import { ClientEffectsWrapper } from "@/components/app/client-effects-wrapper";
 import { SmoothScroll } from "@/components/app/smooth-scroll";
-import { GlobalSoundManager } from "@/components/app/global-sound-manager";
 import { CopyProtection } from "@/components/app/copy-protection";
 import "@/components/app/_runner/runner.css";
 
-// فونت مودم — هویت تایپوگرافیک کامل وکیلو (انتخاب کاربر):
+// فونت مودم — هویت تایپوگرافیک کامل وکیلای (انتخاب کاربر):
 // خانواده ۵ وزنی با پوشش کامل فارسی + لاتین؛ بدنه، رابط و تیترها همگی مودم.
 // مقیاس حرفه‌ای وزن‌ها: بدنه ۴۰۰ / تأکید ۵۰۰-۶۰۰ / تیتر ۷۰۰-۸۰۰.
 // v11: فرمت WOFF2 ساب‌ست‌شده (۶۷٪ سبک‌تر از TTF) + حذف وزن black (بی‌استفاده)
@@ -29,19 +28,19 @@ const modam = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "وکیلو | پلتفرم آموزش آزمون وکالت",
+  title: "وکیلای",
   description:
-    "وکیلو - پلتفرم آموزشی گیمیفیکیشن‌شده برای آمادگی در آزمون وکالت ایران. بانک سوال، فلش‌کارت، شبیه‌ساز آزمون و برنامه‌ریز هوشمند.",
+    "وکیلای - پلتفرم آموزشی گیمیفیکیشن‌شده برای آمادگی در آزمون وکالت ایران. بانک سوال، فلش‌کارت، شبیه‌ساز آزمون و برنامه‌ریز هوشمند.",
   keywords: [
-    "وکیلو", "Vakilo", "آزمون وکالت", "حقوق", "آموزش حقوق",
+    "وکیلای", "Vakilo", "آزمون وکالت", "حقوق", "آموزش حقوق",
     "بانک تست", "فلش‌کارت", "درس‌نامه", "آزمون وکالت ایران",
   ],
   authors: [{ name: "Vakilo" }],
   manifest: "/manifest.json",
-  applicationName: "وکیلو",
+  applicationName: "وکیلای",
   appleWebApp: {
     capable: true,
-    title: "وکیلو",
+    title: "وکیلای",
     statusBarStyle: "black-translucent",
   },
   icons: {
@@ -54,7 +53,7 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: "وکیلو | پلتفرم آموزش آزمون وکالت",
+    title: "وکیلای | پلتفرم آموزش آزمون وکالت",
     description: "آموزش گیمیفیکیشن‌شده برای آزمون وکالت ایران",
     type: "website",
     locale: "fa_IR",
@@ -62,7 +61,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#09090B",
+  themeColor: "#141416",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -135,7 +134,6 @@ export default function RootLayout({
             {children}
           </ClientEffectsWrapper>
         </SmoothScroll>
-        <GlobalSoundManager />
         <CopyProtection />
         {/* v28 — نویز از layout حذف شد: گِرِین حالا با CSS روی لایهٔ پس‌زمینهٔ خود صفحه (.bg-depth) است؛
             چسبیده به پس‌زمینه، با اسکرول بالا/پایین میرود و روی محتوا/کارت‌ها اورلی نیست */}

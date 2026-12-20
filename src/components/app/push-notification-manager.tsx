@@ -60,7 +60,7 @@ export function PushNotificationManager() {
     // Send a test notification
     if (permission === 'granted') {
       try {
-        new Notification('وکیلو - نوتیفیکیشن فعال شد', {
+        new Notification('وکیلای - نوتیفیکیشن فعال شد', {
           body: 'از این به بعد هر روز یادآوری مطالعه دریافت می‌کنی',
           icon: '/icon-256.png',
           badge: '/icon-192.png',
@@ -82,7 +82,7 @@ export function PushNotificationManager() {
         setTimeout(() => {
           if (localStorage.getItem(STORAGE_KEY) === 'true' && Notification.permission === 'granted') {
             try {
-              new Notification('وکیلو - وقت مطالعه!', ({
+              new Notification('وکیلای - وقت مطالعه!', ({
                 body: 'سلام! ماموریت‌های امروز منتظرت هستند. بیا با هم پیشرفت کنیم!',
                 icon: '/icon-256.png',
                 badge: '/icon-192.png',

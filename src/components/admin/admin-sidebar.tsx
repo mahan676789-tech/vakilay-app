@@ -27,7 +27,7 @@ export function AdminSidebar({ adminName }: { adminName: string }) {
         <div className="admin-sidebar-header">
           <div className="admin-sidebar-logo">و</div>
           <div>
-            <div className="admin-sidebar-title font-logo">وکیلو</div>
+            <div className="admin-sidebar-title font-logo">وکیلای</div>
             <div className="admin-sidebar-subtitle">پنل مدیریت</div>
           </div>
         </div>

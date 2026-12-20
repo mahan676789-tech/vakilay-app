@@ -163,6 +163,7 @@ export function getSoundVolume(): number {
 
 // Play a sound by name. Returns the sound ID if played, or null.
 export function play(name: string): number | null {
+  if (['tap', 'select', 'navigate', 'open', 'close'].includes(name)) return null;
   if (!soundEnabled) return null;
   loadSettings();
   if (!soundEnabled) return null;
