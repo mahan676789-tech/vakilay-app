@@ -36,7 +36,7 @@ function shuffle<T>(arr: T[]): T[] {
 
 export async function GET(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const { searchParams } = new URL(req.url);
 

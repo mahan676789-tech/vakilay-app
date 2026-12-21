@@ -7,7 +7,7 @@ import { getDefaultUser } from '@/lib/auth';
 
 export async function GET() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -70,7 +70,7 @@ export async function GET() {
 // Claim mission rewards
 export async function POST(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const { missionId } = body;

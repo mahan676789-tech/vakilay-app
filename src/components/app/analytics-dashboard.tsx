@@ -698,16 +698,18 @@ function RecordCard({
   label,
   value,
   unit,
+  gradient,
   iconColor,
 }: {
   icon: React.ElementType;
   label: string;
   value: string;
   unit: string;
+  gradient?: string;
   iconColor: string;
 }) {
   return (
-    <div className="p-3 rounded-xl bg-[#18181b] border border-white/10 text-center">
+    <div className={`p-3 rounded-xl ${gradient ? `bg-gradient-to-br ${gradient}` : 'bg-[#18181b]'} border border-white/10 text-center`}>
       <Icon className={`w-6 h-6 ${iconColor} mx-auto mb-1.5`} />
       <p className="text-xl font-bold tabular-nums">{value}</p>
       <p className="text-[9px] text-muted-foreground leading-tight">{unit}</p>

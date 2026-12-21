@@ -9,7 +9,7 @@ import { getTodayView } from '@/lib/smart-planner';
 // GET: today's plan items + smart suggestion (goal plan or legacy weekly)
 export async function GET() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const view = await getTodayView(user.id);
   return NextResponse.json(view);
@@ -18,7 +18,7 @@ export async function GET() {
 // POST: mark item as completed — with XP reward from the plan
 export async function POST(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const { itemId } = body;

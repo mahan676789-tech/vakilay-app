@@ -2,8 +2,9 @@
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
+import { randomBytes } from 'crypto';
 import { db } from '@/lib/db';
-import { hashPassword, SESSION_COOKIE } from '@/lib/auth';
+import { createSessionInTransaction, hashPassword, sessionCookieName, sessionCookieOptions } from '@/lib/auth';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MOBILE_RE = /^(?:\+98|0098|98|0)?9\d{9}$/;
@@ -14,6 +15,17 @@ function normalizePhone(raw: string): string | null {
   if (!m) return null;
   const digits = m[0].replace(/^\+98|^0098|^98/, '0');
   return digits.startsWith('0') ? digits : `0${digits}`;
+}
+
+function isUniqueConstraintOn(error: unknown, field: string) {
+  if (typeof error !== 'object' || error === null || !('code' in error) || error.code !== 'P2002') return false;
+  const meta = 'meta' in error && typeof error.meta === 'object' && error.meta !== null
+    ? error.meta as { target?: unknown }
+    : undefined;
+  const targets = Array.isArray(meta?.target)
+    ? meta.target.filter((target): target is string => typeof target === 'string')
+    : typeof meta?.target === 'string' ? [meta.target] : [];
+  return targets.some((target) => target.split(/[._]/).includes(field));
 }
 
 // POST: register a new account
@@ -29,8 +41,8 @@ export async function POST(req: Request) {
   if (name.length < 2 || name.length > 30) {
     return NextResponse.json({ error: 'نام باید بین ۲ تا ۳۰ حرف باشد' }, { status: 400 });
   }
-  if (password.length < 4) {
-    return NextResponse.json({ error: 'رمز عبور باید حداقل ۴ کاراکتر باشد' }, { status: 400 });
+  if (password.length < 8 || password.length > 72) {
+    return NextResponse.json({ error: 'رمز عبور باید بین ۸ تا ۷۲ کاراکتر باشد' }, { status: 400 });
   }
 
   let email: string | null = null;
@@ -51,7 +63,8 @@ export async function POST(req: Request) {
     }
   }
 
-  // Uniqueness checks
+  // Fast user-facing checks. The unique DB indexes remain the source of truth
+  // under concurrent requests.
   if (phone) {
     const byPhone = await db.user.findFirst({ where: { phone } });
     if (byPhone) {
@@ -65,31 +78,41 @@ export async function POST(req: Request) {
     }
   }
 
-  // email column is unique+required: phone users get a synthetic email
+  // email is required+unique; phone users receive a cryptographically random synthetic email.
   if (!email) {
-    const suffix = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    email = `u${suffix}@phone.vakilo.ir`;
+    email = `u${Date.now().toString(36)}${randomBytes(8).toString('hex')}@phone.vakilo.ir`;
   }
 
-  const user = await db.user.create({
-    data: {
-      name,
-      email,
-      phone,
-      passwordHash: hashPassword(password),
-      role: 'USER',
-    },
-  });
+  const passwordHash = hashPassword(password);
+  try {
+    const { user, token } = await db.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          name,
+          email: email!,
+          phone,
+          passwordHash,
+          role: 'USER',
+        },
+      });
+      const token = await createSessionInTransaction(tx, user.id);
+      return { user, token };
+    });
 
-  const res = NextResponse.json({
-    success: true,
-    user: { id: user.id, name: user.name, email: user.email, phone: user.phone, role: user.role },
-  });
-  res.cookies.set(SESSION_COOKIE, user.id, {
-    httpOnly: true,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: 60 * 60 * 24 * 365,
-  });
-  return res;
+    const res = NextResponse.json({
+      success: true,
+      user: { id: user.id, name: user.name, email: user.email, phone: user.phone, role: user.role },
+    });
+    res.cookies.set(sessionCookieName(), token, sessionCookieOptions());
+    return res;
+  } catch (error) {
+    if (phone && isUniqueConstraintOn(error, 'phone')) {
+      return NextResponse.json({ error: 'این شماره موبایل قبلاً ثبت شده است' }, { status: 409 });
+    }
+    if (email && isUniqueConstraintOn(error, 'email')) {
+      return NextResponse.json({ error: 'این ایمیل قبلاً ثبت شده است' }, { status: 409 });
+    }
+    console.error('[auth/register] account creation failed', error);
+    return NextResponse.json({ error: 'ثبت‌نام انجام نشد؛ دوباره تلاش کن' }, { status: 503 });
+  }
 }

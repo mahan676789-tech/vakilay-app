@@ -3,13 +3,13 @@ export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { getDefaultUser, addXp, addXp as addXpRaw } from '@/lib/auth';
+import { checkAdmin } from '@/lib/admin';
+import { addXp } from '@/lib/auth';
 
 // GET: moderation queue (admin only)
 export async function GET(req: Request) {
-  const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
-  if (!user.isBuilder) return NextResponse.json({ error: 'admin access required' }, { status: 403 });
+  const auth = await checkAdmin();
+  if ('error' in auth) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
   const { searchParams } = new URL(req.url);
   const status = searchParams.get('status') || 'pending';
@@ -48,9 +48,8 @@ export async function GET(req: Request) {
 
 // POST: approve, reject (with reason), or edit+approve
 export async function POST(req: Request) {
-  const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
-  if (!user.isBuilder) return NextResponse.json({ error: 'admin access required' }, { status: 403 });
+  const auth = await checkAdmin();
+  if ('error' in auth) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
   const body = await req.json().catch(() => ({}));
   const { action, questionId, rejectReason, editData } = body;

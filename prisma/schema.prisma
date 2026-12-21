@@ -9,11 +9,23 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// Revocable sessions. Only a hash of the random bearer credential is stored.
+model AuthSession {
+  tokenHash String   @id
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
 model User {
   id              String   @id @default(cuid())
   name            String
   email           String   @unique
-  phone           String?
+  phone           String?  @unique
   passwordHash    String?
   avatar          String?
   role            String   @default("USER") // ADMIN or USER
@@ -31,6 +43,7 @@ model User {
   examTarget      String?  // target exam: qazat | vekalat | eskoda | sardaftari
   examDate        DateTime? // هدف کاربر — تاریخ آزمون (سیستم هوشمند مطالعه)
   dailyStudyMinutes Int?    // زمان مطالعه روزانه (دقیقه) — سیستم هوشمند
+  googleSub       String?  @unique // Google subject ID for account linking
   totalQuizzes    Int      @default(0)
   totalCorrect    Int      @default(0)
   totalQuestions  Int      @default(0)
@@ -40,6 +53,7 @@ model User {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
+  authSessions    AuthSession[]
   quizAttempts    QuizAttempt[]
   topicProgress   TopicProgress[]
   userBadges      UserBadge[]

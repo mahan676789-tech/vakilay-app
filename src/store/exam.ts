@@ -12,6 +12,7 @@ export interface ExamQuestion {
   // فقط /api/exam/submit پس از پایان آزمون برمی‌گرداند.
   correctChoice?: number;
   explanation?: string;
+  legalRef?: string | null;
   difficulty: string;
   year?: string | null;
   subject?: { title: string; color: string; slug: string; icon: string };

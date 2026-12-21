@@ -440,8 +440,8 @@ function AccountSettingsCard({ currentName }: { currentName: string }) {
 
   const savePassword = async () => {
     setPassMsg(null);
-    if (newPassword.length < 4) {
-      setPassMsg({ ok: false, text: 'رمز جدید باید حداقل ۴ کاراکتر باشد' });
+    if (newPassword.length < 8 || newPassword.length > 72) {
+      setPassMsg({ ok: false, text: 'رمز جدید باید بین ۸ تا ۷۲ کاراکتر باشد' });
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -534,6 +534,7 @@ function AccountSettingsCard({ currentName }: { currentName: string }) {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="رمز عبور جدید"
+                minLength={8}
                 maxLength={72}
                 className="w-full h-10 px-3 rounded-xl text-sm outline-none focus:border-[var(--gold)] transition-colors"
                 style={fieldStyle}

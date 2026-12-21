@@ -7,7 +7,7 @@ import { getDefaultUser } from '@/lib/auth';
 
 export async function GET() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const subjects = await db.subject.findMany({
     orderBy: { order: 'asc' },

@@ -1,5 +1,6 @@
 import { db } from '@/lib/db';
-import { randomBytes, scryptSync, timingSafeEqual } from 'crypto';
+import type { Prisma } from '@prisma/client';
+import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'crypto';
 
 // ---------- Password hashing (scrypt with per-user salt) ----------
 export function hashPassword(password: string): string {
@@ -20,36 +21,80 @@ export function verifyPassword(password: string, stored: string | null | undefin
   }
 }
 
-// ---------- Session cookie helpers ----------
-export const SESSION_COOKIE = 'vakilo_uid';
+// A legacy user ID is never a valid bearer credential.
+export const SESSION_COOKIE = '__Host-vakilo_session';
+const SESSION_SECONDS = 60 * 60 * 24 * 365;
+const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/; // 32 CSPRNG bytes in canonical base64url
 
-// Helper to get the current user.
-// 1) If a session cookie (vakilo_uid) exists and matches a user → that user.
-// 2) Otherwise fall back to the first (default) user, creating it if needed.
-export async function getDefaultUser() {
-  // Try session cookie (server-side request scope only)
-  try {
-    const { cookies } = await import('next/headers');
-    const store = await cookies();
-    const uid = store.get(SESSION_COOKIE)?.value;
-    if (uid) {
-      const sessionUser = await db.user.findUnique({ where: { id: uid } });
-      if (sessionUser) return sessionUser;
+function tokenHash(token: string) {
+  return createHash('sha256').update(token, 'utf8').digest('hex');
+}
+
+/** Hash a well-formed bearer token for use in an AuthSession query. */
+export function getSessionTokenHash(token: string) {
+  if (!TOKEN_PATTERN.test(token)) throw new Error('invalid session token');
+  return tokenHash(token);
+}
+
+/** Create a session inside a caller-owned transaction (e.g. with a guest user). */
+export async function createSessionInTransaction(tx: Prisma.TransactionClient, userId: string) {
+  const token = randomBytes(32).toString('base64url');
+  await tx.authSession.create({ data: {
+    tokenHash: tokenHash(token), userId,
+    expiresAt: new Date(Date.now() + SESSION_SECONDS * 1000),
+  } });
+  return token;
+}
+
+export async function issueSession(userId: string, verifiedPasswordHash?: string) {
+  // Serialize verification with password change/revocation. A stale successful
+  // verification must not create a new session after credentials were changed.
+  return db.$transaction(async (tx) => {
+    if (verifiedPasswordHash !== undefined) {
+      const current = await tx.user.findUnique({ where: { id: userId }, select: { passwordHash: true } });
+      if (!current || current.passwordHash !== verifiedPasswordHash) throw new Error('credentials changed');
     }
-  } catch {
-    // Not in a request scope (e.g. script) — fall through
-  }
+    return createSessionInTransaction(tx, userId);
+  });
+}
 
-  const user = await db.user.findFirst({ orderBy: { createdAt: 'asc' } });
-  if (!user) {
-    return db.user.create({
-      data: {
-        name: 'دانشجوی حقوق',
-        email: 'student@hoghousyar.ir',
-      },
-    });
+// Secure in all environments; browsers generally require HTTPS (localhost may be exempt).
+export function sessionCookieName() { return SESSION_COOKIE; }
+export function sessionCookieOptions(maxAge = SESSION_SECONDS) {
+  return { httpOnly: true, sameSite: 'lax' as const, secure: true, path: '/', maxAge };
+}
+
+export async function getSessionToken() {
+  const { cookies } = await import('next/headers');
+  const token = (await cookies()).get(sessionCookieName())?.value;
+  return token && TOKEN_PATTERN.test(token) ? token : null;
+}
+
+export async function revokeSession(token: string | null) {
+  if (token && TOKEN_PATTERN.test(token)) {
+    await db.authSession.deleteMany({ where: { tokenHash: tokenHash(token) } });
   }
-  return user;
+}
+
+export async function getDefaultUser() {
+  const token = await getSessionToken();
+  if (!token) return null;
+  const hash = tokenHash(token);
+  const session = await db.authSession.findUnique({
+    where: { tokenHash: hash }, include: { user: true },
+  });
+  if (!session) return null;
+
+  const now = new Date();
+  if (session.expiresAt.getTime() <= now.getTime()) {
+    // Delete only the expired session observed above. The predicate keeps a
+    // concurrent replacement/refresh from being removed accidentally.
+    await db.authSession.deleteMany({
+      where: { tokenHash: hash, expiresAt: { lte: now } },
+    });
+    return null;
+  }
+  return session.user;
 }
 
 const todayStr = () => new Date().toISOString().slice(0, 10);

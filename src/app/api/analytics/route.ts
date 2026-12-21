@@ -7,7 +7,7 @@ import { getDefaultUser, getMasteryTier } from '@/lib/auth';
 
 export async function GET() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   // Get last 30 days of weekly stats
   const thirtyDaysAgo = new Date(Date.now() - 30 * 86400000);

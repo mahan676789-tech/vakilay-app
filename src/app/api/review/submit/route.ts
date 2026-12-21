@@ -6,7 +6,7 @@ import { getDefaultUser, addXp, updateWeeklyStat, updateMissionProgress } from '
 // Quality: 0=again, 1=hard, 2=hard, 3=good, 4=easy, 5=perfect
 export async function POST(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const { questionId, quality, isCorrect } = body;

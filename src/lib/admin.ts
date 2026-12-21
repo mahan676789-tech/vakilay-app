@@ -5,7 +5,7 @@ import { db } from '@/lib/db';
 export async function checkAdmin() {
   const { getDefaultUser } = await import('@/lib/auth');
   const user = await getDefaultUser();
-  if (!user) return { error: 'کاربر یافت نشد', status: 404 } as const;
+  if (!user) return { error: 'کاربر یافت نشد', status: 401 } as const;
   if (user.role !== 'ADMIN' && !user.isBuilder) {
     return { error: 'دسترسی ادمین ندارید', status: 403 } as const;
   }

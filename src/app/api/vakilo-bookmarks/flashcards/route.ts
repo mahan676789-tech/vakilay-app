@@ -8,7 +8,7 @@ import { getDefaultUser } from '@/lib/auth';
 // GET: list user's bookmarked flashcards (from Bookmark model with itemType='flashcard')
 export async function GET(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const { searchParams } = new URL(req.url);
   const subjectFilter = searchParams.get('subject');
@@ -92,7 +92,7 @@ export async function GET(req: Request) {
 // POST: toggle bookmark for a flashcard
 export async function POST(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const { cardId, action, note } = body;
@@ -124,7 +124,7 @@ export async function POST(req: Request) {
 // PUT: update note on flashcard bookmark
 export async function PUT(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const { cardId, note } = body;

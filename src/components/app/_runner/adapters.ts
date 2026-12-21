@@ -177,6 +177,7 @@ export interface ExamQuestionRaw {
   /** در آزمون undefined است — فقط بعد از submit می‌آید */
   correctChoice?: number;
   explanation?: string;
+  legalRef?: string | null;
   difficulty?: string;
   year?: string | null;
   /** در ExamQuestion، subject یک رشته است (نام درس) */
@@ -195,6 +196,7 @@ export function examToRunner(
     /* عمداً undefined در آزمون — رنگ‌بندی فقط بعد از تحویل */
     correctChoice: raw.correctChoice,
     explanation: raw.explanation,
+    legalRef: raw.legalRef ?? undefined,
     payload: { kind: 'mcq' as RunnerKind },
     year: raw.year,
     difficulty: raw.difficulty,

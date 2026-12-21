@@ -8,7 +8,7 @@ import { getDefaultUser } from '@/lib/auth';
 // GET: check if user has an in-progress exam to resume
 export async function GET() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const inProgress = await db.examAttempt.findFirst({
     where: { userId: user.id, status: 'in_progress' },
@@ -72,7 +72,7 @@ export async function GET() {
 // POST: save exam progress (auto-save)
 export async function POST(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const { attemptId, answers, status } = body;

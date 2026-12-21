@@ -8,7 +8,7 @@ import { getTodayView } from '@/lib/smart-planner';
 
 export async function GET() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const today = new Date().toISOString().slice(0, 10);
   const now = new Date();

@@ -34,9 +34,9 @@ import { toast } from 'sonner';
    ═══════════════════════════════════════════════════════════════════════ */
 
 import { ExamFrame } from './_runner/ExamFrame';
+import { examToRunner } from './_runner/adapters';
 import { saveResume, loadResume, clearResume } from '@/lib/exam-resume';
 import { ReportModal } from './_runner/ReportModal';
-import type { RunnerQuestion } from './_runner/types';
 import './_runner/exam2.css';
 
 export function ExamPlayer() {
@@ -286,16 +286,7 @@ export function ExamPlayer() {
   };
 
   /* ─── تبدیل به RunnerQuestion برای ExamFrame ─── */
-  const runnerQuestions: RunnerQuestion[] = questions.map((raw, i) => ({
-    id: raw.id,
-    index: i + 1,
-    stem: raw.stem,
-    choices: raw.choices ?? [],
-    correctChoice: raw.correctChoice,
-    explanation: raw.explanation,
-    subject: typeof raw.subject === 'string' ? { title: raw.subject } : raw.subject,
-    payload: { kind: 'mcq' as const },
-  }));
+  const runnerQuestions = questions.map(examToRunner);
 
   /* ─── نقشهٔ ایندکس‌محور — ExamFrame ایندکس می‌خواهد ─── */
   const answersByIndex: Record<number, number> = {};

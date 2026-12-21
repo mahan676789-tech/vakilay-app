@@ -8,7 +8,7 @@ import { getDefaultUser } from '@/lib/auth';
 // GET: get questions user got wrong before and hasn't gotten right since
 export async function GET() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   // Get all wrong answers
   const wrongAnswers = await db.userAnswer.findMany({

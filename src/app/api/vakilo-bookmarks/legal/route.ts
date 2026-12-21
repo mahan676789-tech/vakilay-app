@@ -8,7 +8,7 @@ import { getDefaultUser } from '@/lib/auth';
 // GET: list user's bookmarked legal articles (from Bookmark model with itemType='legal')
 export async function GET(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const { searchParams } = new URL(req.url);
   const lawFilter = searchParams.get('law');
@@ -82,7 +82,7 @@ export async function GET(req: Request) {
 // POST: toggle bookmark
 export async function POST(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const { articleId, action } = body;
@@ -113,7 +113,7 @@ export async function POST(req: Request) {
 // PUT: update note
 export async function PUT(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const { articleId, note } = body;
