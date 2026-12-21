@@ -100,12 +100,16 @@ export interface PracticeQuestionRaw {
   explanation?: string;
   legalRef?: string;
   format?: string;            // 'truefalse' | 'blank' | ...
-  claim?: string;
-  sentence?: string;
+  /* نوع ۲۰۲۶-۱۲-۲۰: API/store واقعاً null می‌فرستند (خالی = این حالت نیست)،
+     پس امضا نباید فقط string باشد. رفتار عوض نمی‌شود: پایین‌تر با
+     `modeText || raw.stem` به stem برمی‌گردد. */
+  claim?: string | null;
+  sentence?: string | null;
   year?: string | null;
   difficulty?: string;
+  /* index signature حذف شد: هیچ‌جا از دسترسی داینامیک استفاده نمی‌شود و
+     تنها اثرش این بود که PracticeQuestion به این تایپ قابل‌انتساب نباشد. */
   topic?: { title: string; subject: { title: string; color?: string; slug?: string; icon?: string } };
-  [k: string]: unknown;
 }
 
 export function practiceToRunner(

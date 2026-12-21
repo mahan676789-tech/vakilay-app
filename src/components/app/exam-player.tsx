@@ -292,7 +292,6 @@ export function ExamPlayer() {
     stem: raw.stem,
     choices: raw.choices ?? [],
     correctChoice: raw.correctChoice,
-    legalRef: raw.legalRef,
     explanation: raw.explanation,
     subject: typeof raw.subject === 'string' ? { title: raw.subject } : raw.subject,
     payload: { kind: 'mcq' as const },
