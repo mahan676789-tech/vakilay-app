@@ -1,13 +1,4 @@
 -- CreateTable
-CREATE TABLE "AuthSession" (
-    "tokenHash" TEXT NOT NULL PRIMARY KEY,
-    "userId" TEXT NOT NULL,
-    "expiresAt" DATETIME NOT NULL,
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT "AuthSession_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User" ("id") ON DELETE CASCADE ON UPDATE CASCADE
-);
-
--- CreateTable
 CREATE TABLE "User" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "name" TEXT NOT NULL,
@@ -30,7 +21,6 @@ CREATE TABLE "User" (
     "examTarget" TEXT,
     "examDate" DATETIME,
     "dailyStudyMinutes" INTEGER,
-    "googleSub" TEXT,
     "totalQuizzes" INTEGER NOT NULL DEFAULT 0,
     "totalCorrect" INTEGER NOT NULL DEFAULT 0,
     "totalQuestions" INTEGER NOT NULL DEFAULT 0,
@@ -924,16 +914,7 @@ CREATE TABLE "ve_suspended_questions" (
 );
 
 -- CreateIndex
-CREATE INDEX "AuthSession_userId_idx" ON "AuthSession"("userId");
-
--- CreateIndex
-CREATE INDEX "AuthSession_expiresAt_idx" ON "AuthSession"("expiresAt");
-
--- CreateIndex
 CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
-
--- CreateIndex
-CREATE UNIQUE INDEX "User_googleSub_key" ON "User"("googleSub");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Subject_slug_key" ON "Subject"("slug");

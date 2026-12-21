@@ -5,17 +5,10 @@ import { NextResponse } from 'next/server';
 import { randomBytes } from 'crypto';
 import { db } from '@/lib/db';
 import { createSessionInTransaction, hashPassword, sessionCookieName, sessionCookieOptions } from '@/lib/auth';
+import { consumeAuthRateLimit } from '@/lib/auth-rate-limit';
+import { normalizeIranianPhone } from '@/lib/phone';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MOBILE_RE = /^(?:\+98|0098|98|0)?9\d{9}$/;
-
-// Normalize Iranian mobile numbers to 09xxxxxxxxx
-function normalizePhone(raw: string): string | null {
-  const m = raw.replace(/[\s-]/g, '').match(MOBILE_RE);
-  if (!m) return null;
-  const digits = m[0].replace(/^\+98|^0098|^98/, '0');
-  return digits.startsWith('0') ? digits : `0${digits}`;
-}
 
 function isUniqueConstraintOn(error: unknown, field: string) {
   if (typeof error !== 'object' || error === null || !('code' in error) || error.code !== 'P2002') return false;
@@ -38,6 +31,20 @@ export async function POST(req: Request) {
     : '';
   const password = typeof body.password === 'string' ? body.password : '';
 
+  let throttle;
+  try {
+    throttle = await consumeAuthRateLimit(req, 'register', normalizeIranianPhone(identifier) ?? identifier.toLowerCase());
+  } catch (error) {
+    console.error('[auth/register] rate-limit store unavailable', error);
+    return NextResponse.json({ error: 'ثبت‌نام موقتاً در دسترس نیست؛ دوباره تلاش کن' }, { status: 503 });
+  }
+  if (!throttle.allowed) {
+    return NextResponse.json(
+      { error: 'تعداد تلاش‌های ثبت‌نام زیاد است؛ کمی بعد دوباره امتحان کن' },
+      { status: 429, headers: { 'Retry-After': String(throttle.retryAfterSeconds) } },
+    );
+  }
+
   if (name.length < 2 || name.length > 30) {
     return NextResponse.json({ error: 'نام باید بین ۲ تا ۳۰ حرف باشد' }, { status: 400 });
   }
@@ -54,7 +61,7 @@ export async function POST(req: Request) {
     }
     email = identifier.toLowerCase();
   } else {
-    phone = normalizePhone(identifier);
+    phone = normalizeIranianPhone(identifier);
     if (!phone) {
       return NextResponse.json(
         { error: 'شماره موبایل را به صورت ۰۹xxxxxxxxx وارد کن یا ایمیل بده' },
@@ -83,7 +90,13 @@ export async function POST(req: Request) {
     email = `u${Date.now().toString(36)}${randomBytes(8).toString('hex')}@phone.vakilo.ir`;
   }
 
-  const passwordHash = hashPassword(password);
+  let passwordHash: string;
+  try {
+    passwordHash = await hashPassword(password);
+  } catch (error) {
+    console.error('[auth/register] password hashing unavailable', error);
+    return NextResponse.json({ error: 'ثبت‌نام موقتاً شلوغ است؛ کمی بعد تلاش کن' }, { status: 503 });
+  }
   try {
     const { user, token } = await db.$transaction(async (tx) => {
       const user = await tx.user.create({

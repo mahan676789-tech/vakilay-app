@@ -4,10 +4,15 @@
 # ═══════════════════════════════════════════════════════════
 SRC="${1:-$(cd "$(dirname "$0")/.." && pwd)/src}"
 R="$SRC/components/app/_runner"
-export G_R_CSS="$(cygpath -m "$R/runner.css")"
-export G_RLV="$(cygpath -m "$SRC/components/app/rich-lesson-view.tsx")"
-export G_SRC="$(cygpath -m "$SRC")"
-export G_R_ANSWER="$(cygpath -m "$R/AnswerRunner.tsx")"
+# Convert MSYS paths only on Git Bash/Windows; on Linux/macOS keep POSIX paths.
+# cygpath is optional and never required by the Linux test suite.
+python_path() {
+  if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s\n' "$1"; fi
+}
+export G_R_CSS="$(python_path "$R/runner.css")"
+export G_RLV="$(python_path "$SRC/components/app/rich-lesson-view.tsx")"
+export G_SRC="$(python_path "$SRC")"
+export G_R_ANSWER="$(python_path "$R/AnswerRunner.tsx")"
 PASS=0; FAIL=0
 ok(){ PASS=$((PASS+1)); echo "  ✅ $1"; }
 no(){ FAIL=$((FAIL+1)); echo "  ❌ $1"; }
@@ -124,7 +129,7 @@ chk "گزینهٔ ۰مبنا به answerQuestion با ۱مبنا می‌رود" 
 
 echo ""
 echo "═══ بخش ۶: پالت تاییدشده ═══"
-CSS="$(cygpath -m "$R/runner.css")"
+CSS="$(python_path "$R/runner.css")"
 chk "مرجانی #FF714D" "grep -q '#FF714D' '$CSS'"
 chk "مرجانی روشن #FF9C7E" "grep -q '#FF9C7E' '$CSS'"
 chk "پس‌زمینه #101014 (کنتراست نرم‌تر)" "grep -q '#101014' '$CSS'"

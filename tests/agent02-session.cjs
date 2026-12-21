@@ -19,7 +19,7 @@ function load(path, deps) {
   vm.runInThisContext('(function(require,module,exports){' + code + '\n})', { filename: path })(
     (key) => {
       if (key in deps) return deps[key];
-      if (key === 'crypto') return crypto;
+      if (key === 'crypto' || key === 'node:crypto') return crypto;
       throw Error('Unexpected import ' + key);
     },
     mod,
@@ -31,6 +31,7 @@ function load(path, deps) {
 function setup() {
   let currentCookie;
   let returnedCookie;
+  const returnedCookies = [];
   let serial = 0;
   const users = [
     { id: 'admin-fixture', name: 'Admin Fixture', email: 'admin@fixture.invalid', role: 'ADMIN', isBuilder: false, passwordHash: null },
@@ -112,12 +113,23 @@ function setup() {
     json: (body, opts) => ({
       body,
       status: opts?.status || 200,
+      headers: opts?.headers,
       cookies: {
-        set: (name, value, options) => { returnedCookie = { name, value, opts: options }; },
+        set: (name, value, options) => {
+          returnedCookie = { name, value, opts: options };
+          returnedCookies.push(returnedCookie);
+        },
       },
     }),
   };
-  const deps = { '@/lib/db': { db }, 'next/headers': headers, 'next/server': { NextResponse } };
+  let throttleResult = { allowed: true };
+  const throttleCalls = [];
+  const rateLimit = { consumeAuthRateLimit: async (request, kind, identity = '') => {
+    throttleCalls.push({ kind, identity });
+    return throttleResult;
+  } };
+  const phone = load('src/lib/phone.ts', {});
+  const deps = { '@/lib/db': { db }, 'next/headers': headers, 'next/server': { NextResponse }, '@/lib/auth-rate-limit': rateLimit, '@/lib/phone': phone };
   const auth = load('src/lib/auth.ts', deps);
   deps['@/lib/auth'] = auth;
   const admin = load('src/lib/admin.ts', deps);
@@ -135,11 +147,50 @@ function setup() {
     builder,
     routes,
     cookie: () => returnedCookie,
+    cookies: () => returnedCookies,
     use: (cookie) => { currentCookie = cookie; },
+    setThrottle: (result) => { throttleResult = result; },
+    throttleCalls,
   };
 }
 
-const req = (value) => ({ json: async () => value });
+const req = (value, headers = {}) => ({ json: async () => value, headers: new Headers(headers) });
+
+
+test('login and guest endpoints enforce rate limits before expensive or mutating work', async () => {
+  const f = setup();
+  f.setThrottle({ allowed: false, retryAfterSeconds: 90 });
+  const before = f.users.length;
+  const login = await f.routes.login.POST(req({ identifier: 'user@fixture.invalid', password: 'attempt' }));
+  assert.equal(login.status, 429);
+  assert.equal(login.headers['Retry-After'], '90');
+  assert.equal(f.throttleCalls.at(-1).kind, 'login');
+  const guest = await f.routes.guest.POST(req({}));
+  assert.equal(guest.status, 429);
+  assert.equal(f.throttleCalls.at(-1).kind, 'guest');
+  assert.equal(f.users.length, before);
+});
+
+test('Iranian phone normalization canonicalizes country codes, separators and Persian/Arabic digits', () => {
+  const phone = load('src/lib/phone.ts', {});
+  for (const candidate of ['09123456789', '+98 912 345 6789', '0098-(912)-345-6789', '۹۱۲۳۴۵۶۷۸۹', '٠٩١٢٣٤٥٦٧٨٩']) {
+    assert.equal(phone.normalizeIranianPhone(candidate), '09123456789');
+  }
+  assert.equal(phone.normalizeIranianPhone('12345'), null);
+});
+
+test('password hashing is asynchronous, bounded input rejects >72 chars, and verify is async', async () => {
+  const f = setup();
+  let eventLoopRan = false;
+  const pendingHash = f.auth.hashPassword('async-fixture-password');
+  await new Promise((resolve) => setImmediate(() => { eventLoopRan = true; resolve(); }));
+  const hash = await pendingHash;
+  assert.equal(eventLoopRan, true);
+  assert.equal(await f.auth.verifyPassword('async-fixture-password', hash), true);
+  assert.equal(await f.auth.verifyPassword('wrong-fixture-password', hash), false);
+  await assert.rejects(f.auth.hashPassword('x'.repeat(73)), /too long/);
+  assert.equal(await f.auth.verifyPassword('x'.repeat(73), hash), false);
+});
 
 test('raw ID and bogus/malformed token never authenticate; no fallback', async () => {
   const f = setup();
@@ -156,7 +207,7 @@ test('raw ID and bogus/malformed token never authenticate; no fallback', async (
 
 test('login stores only a token digest; tampering is rejected and expired row is deleted', async () => {
   const f = setup();
-  f.users[1].passwordHash = f.auth.hashPassword('fake-password');
+  f.users[1].passwordHash = await f.auth.hashPassword('fake-password');
   assert.equal((await f.routes.login.POST(req({ identifier: 'user@fixture.invalid', password: 'bad-fixture' }))).status, 401);
   assert.equal((await f.routes.login.POST(req({ identifier: 'user@fixture.invalid', password: 'fake-password' }))).status, 200);
 
@@ -185,7 +236,7 @@ test('register and guest create separate identities and sessions; no legacy tran
   const f = setup();
   f.use({ name: 'vakilo_uid', value: 'user-fixture' });
 
-  let result = await f.routes.guest.POST();
+  let result = await f.routes.guest.POST(req({}));
   const guestCookie = f.cookie();
   assert.equal(result.body.user.role, 'GUEST');
   assert.notEqual(guestCookie.value, result.body.user.id);
@@ -208,7 +259,7 @@ test('guest and registration user/session creation rolls back as one transaction
     f.db.authSession.create = async () => { throw new Error('fixture-session-store-failure'); };
 
     const result = kind === 'guest'
-      ? await f.routes.guest.POST()
+      ? await f.routes.guest.POST(req({}))
       : await f.routes.register.POST(req({ name: 'Fixture New', identifier: 'new@fixture.invalid', password: 'fixture-password' }));
 
     assert.equal(result.status, 503);
@@ -241,8 +292,10 @@ test('register and password change reject weak or overlong passwords', async () 
   const longRegistration = await f.routes.register.POST(req({ name: 'Fixture New', identifier: 'new@fixture.invalid', password: 'x'.repeat(73) }));
   assert.equal(shortRegistration.status, 400);
   assert.equal(longRegistration.status, 400);
+  const longLogin = await f.routes.login.POST(req({ identifier: 'user@fixture.invalid', password: 'x'.repeat(73) }));
+  assert.equal(longLogin.status, 400);
 
-  f.users[1].passwordHash = f.auth.hashPassword('old-fixture');
+  f.users[1].passwordHash = await f.auth.hashPassword('old-fixture');
   const token = await f.auth.issueSession('user-fixture');
   f.use({ name: f.auth.sessionCookieName(), value: token });
   const weakChange = await f.routes.profile.PATCH(req({ currentPassword: 'old-fixture', newPassword: 'short7' }));
@@ -259,6 +312,8 @@ test('logout revokes only presented session; replay fails and other device remai
   const result = await f.routes.logout.POST();
   assert.equal(result.status, 200);
   assert.equal(f.cookie().opts.maxAge, 0);
+  assert.deepEqual(f.cookies().map((cookie) => cookie.name), [f.auth.sessionCookieName(), 'vakilo_uid']);
+  assert.ok(f.cookies().every((cookie) => cookie.opts.maxAge === 0 && cookie.opts.path === '/'));
   assert.equal(await f.auth.getDefaultUser(), null);
   f.use({ ...cookie, value: second });
   assert.equal((await f.auth.getDefaultUser()).id, 'user-fixture');
@@ -272,13 +327,21 @@ test('logout clears the browser cookie even when server-side revocation fails', 
 
   const result = await f.routes.logout.POST();
   assert.equal(result.status, 503);
+  assert.match(result.body.error, /باطل‌کردن نشست در سرور ناموفق بود/);
   assert.equal(f.cookie().opts.maxAge, 0);
   assert.equal(f.sessions.size, 1); // DB outage means server revocation was not confirmed.
 });
 
+test('logout UI checks non-2xx and presents a visible server-revocation warning', () => {
+  const shell = fs.readFileSync('src/components/app/shell.tsx', 'utf8');
+  assert.match(shell, /if \(!response\.ok\)/);
+  assert.match(shell, /role="alert"/);
+  assert.match(shell, /نشست.*دستگاه‌های دیگر/);
+});
+
 test('password change keeps this device signed in and revokes other sessions', async () => {
   const f = setup();
-  f.users[1].passwordHash = f.auth.hashPassword('old-fixture');
+  f.users[1].passwordHash = await f.auth.hashPassword('old-fixture');
   const current = await f.auth.issueSession('user-fixture');
   const otherDevice = await f.auth.issueSession('user-fixture');
   const adminDevice = await f.auth.issueSession('admin-fixture');

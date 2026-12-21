@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { getDefaultUser, getSessionToken, getSessionTokenHash, hashPassword, verifyPassword } from '@/lib/auth';
+import { getDefaultUser, getSessionToken, getSessionTokenHash, hashPassword, verifyPassword, PasswordHashCapacityError } from '@/lib/auth';
 
 // PATCH: update current user's profile (name and/or password)
 export async function PATCH(req: Request) {
@@ -35,11 +35,26 @@ export async function PATCH(req: Request) {
       if (!currentPassword) {
         return NextResponse.json({ error: 'رمز عبور فعلی را وارد کن' }, { status: 400 });
       }
-      if (!verifyPassword(currentPassword, user.passwordHash)) {
+      if (currentPassword.length > 72) {
+        return NextResponse.json({ error: 'رمز عبور فعلی بیش از حد طولانی است' }, { status: 400 });
+      }
+      let currentPasswordValid = false;
+      try {
+        currentPasswordValid = await verifyPassword(currentPassword, user.passwordHash);
+      } catch (error) {
+        if (!(error instanceof PasswordHashCapacityError)) throw error;
+        return NextResponse.json({ error: 'سرور موقتاً مشغول است؛ کمی بعد دوباره تلاش کن' }, { status: 503 });
+      }
+      if (!currentPasswordValid) {
         return NextResponse.json({ error: 'رمز عبور فعلی اشتباه است' }, { status: 401 });
       }
     }
-    data.passwordHash = hashPassword(newPassword);
+    try {
+      data.passwordHash = await hashPassword(newPassword);
+    } catch (error) {
+      console.error('[auth/profile] password hashing unavailable', error);
+      return NextResponse.json({ error: 'تغییر رمز موقتاً شلوغ است؛ کمی بعد تلاش کن' }, { status: 503 });
+    }
   }
 
   if (Object.keys(data).length === 0) {
