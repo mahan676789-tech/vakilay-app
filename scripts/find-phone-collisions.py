@@ -3,7 +3,6 @@
 
 Prints user IDs and short digests, never raw phone numbers; does not read .env or write.
 """
-import hashlib
 import re
 import sqlite3
 import sys
@@ -11,10 +10,12 @@ from collections import defaultdict
 from pathlib import Path
 
 DIGITS = str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789')
+FORMAT_MARKS = set(chr(code) for code in (0x061C, 0x200C, 0x200D, 0x200E, 0x200F, *range(0x202A, 0x202F), *range(0x2066, 0x206A)))
 
 
 def canonical(value):
     value = value.translate(DIGITS)
+    value = ''.join(char for char in value if char not in FORMAT_MARKS)
     value = re.sub(r'[ ().+\-\t\r\n]', '', value.strip())
     if value.startswith('0098') and len(value) == 14:
         return '0' + value[4:]
@@ -45,9 +46,8 @@ def main():
         collisions = [(key, ids) for key, ids in groups.items() if len(ids) > 1]
         if collisions:
             print(f'Canonical phone collisions found: {len(collisions)} group(s). No rows modified.')
-            for key, ids in collisions:
-                digest = hashlib.sha256(key.encode('utf-8')).hexdigest()[:12]
-                print(f'- canonical-sha256:{digest} user-ids:{", ".join(ids)}')
+            for group_number, (_key, ids) in enumerate(collisions, start=1):
+                print(f'- collision-group:{group_number} user-ids:{", ".join(ids)}')
             raise SystemExit(1)
         print('No canonical phone collisions found (read-only).')
     finally:

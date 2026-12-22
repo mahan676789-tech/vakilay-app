@@ -31,20 +31,6 @@ export async function POST(req: Request) {
     : '';
   const password = typeof body.password === 'string' ? body.password : '';
 
-  let throttle;
-  try {
-    throttle = await consumeAuthRateLimit(req, 'register', normalizeIranianPhone(identifier) ?? identifier.toLowerCase());
-  } catch (error) {
-    console.error('[auth/register] rate-limit store unavailable', error);
-    return NextResponse.json({ error: 'ثبت‌نام موقتاً در دسترس نیست؛ دوباره تلاش کن' }, { status: 503 });
-  }
-  if (!throttle.allowed) {
-    return NextResponse.json(
-      { error: 'تعداد تلاش‌های ثبت‌نام زیاد است؛ کمی بعد دوباره امتحان کن' },
-      { status: 429, headers: { 'Retry-After': String(throttle.retryAfterSeconds) } },
-    );
-  }
-
   if (name.length < 2 || name.length > 30) {
     return NextResponse.json({ error: 'نام باید بین ۲ تا ۳۰ حرف باشد' }, { status: 400 });
   }
@@ -83,6 +69,23 @@ export async function POST(req: Request) {
     if (byEmail) {
       return NextResponse.json({ error: 'این ایمیل قبلاً ثبت شده است' }, { status: 409 });
     }
+  }
+
+  // Rate-limit only syntactically valid, available identifiers. The limiter keys
+  // registrations by trusted client address plus canonical identifier, preventing
+  // one source from locking the target identifier for everyone else.
+  let throttle;
+  try {
+    throttle = await consumeAuthRateLimit(req, 'register', phone ?? email ?? '');
+  } catch (error) {
+    console.error('[auth/register] rate-limit store unavailable', error);
+    return NextResponse.json({ error: 'ثبت‌نام موقتاً در دسترس نیست؛ دوباره تلاش کن' }, { status: 503 });
+  }
+  if (!throttle.allowed) {
+    return NextResponse.json(
+      { error: 'تعداد تلاش‌های ثبت‌نام زیاد است؛ کمی بعد دوباره امتحان کن' },
+      { status: 429, headers: { 'Retry-After': String(throttle.retryAfterSeconds) } },
+    );
   }
 
   // email is required+unique; phone users receive a cryptographically random synthetic email.

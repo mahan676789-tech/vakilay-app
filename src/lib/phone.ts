@@ -5,7 +5,9 @@ const digitMap: Record<string, string> = {
 
 /** Normalize accepted Iranian mobile formats to 09xxxxxxxxx. */
 export function normalizeIranianPhone(input: string): string | null {
-  const ascii = input.replace(/[۰-۹٠-٩]/g, (digit) => digitMap[digit] ?? digit);
+  // Strip bidi/format marks commonly embedded when digits are copied from RTL text.
+  const visible = input.replace(/[\u061C\u200C\u200D\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '');
+  const ascii = visible.replace(/[۰-۹٠-٩]/g, (digit) => digitMap[digit] ?? digit);
   const compact = ascii.replace(/[\s().-]/g, '');
   const match = compact.match(/^(?:(?:\+|00)?98|0)?(9\d{9})$/);
   return match ? `0${match[1]}` : null;

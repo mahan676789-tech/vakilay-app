@@ -15,8 +15,8 @@ export async function POST(req: Request) {
   }
   if (!throttle.allowed) {
     return NextResponse.json(
-      { error: 'تعداد حساب‌های مهمان زیاد است؛ کمی بعد دوباره تلاش کن' },
-      { status: 429, headers: { 'Retry-After': String(throttle.retryAfterSeconds) } },
+      { error: 'ساخت حساب مهمان فعلاً به سقف مجاز رسیده است' },
+      { status: 429 },
     );
   }
 

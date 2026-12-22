@@ -22,7 +22,7 @@ python3 scripts/verify-prisma-baseline.py /absolute/path/to/disposable-copy.sqli
 python3 scripts/find-phone-collisions.py /absolute/path/to/disposable-copy.sqlite
 ```
 
-The verifier compares the full table set, each table's columns/types/nullability/defaults/primary keys, foreign keys, and unique indexes against the pre-PR baseline. It ignores only Prisma's `_prisma_migrations` metadata table. If it reports any mismatch, **do not** mark the baseline applied; investigate or write a separately reviewed migration for that schema. The phone preflight is read-only and prints user IDs plus hashed canonical values, not raw phone numbers.
+The verifier compares the full table set, each table's columns/types/nullability/defaults/primary keys, foreign keys, and indexes against the pre-PR baseline. It ignores only Prisma's `_prisma_migrations` metadata table. If it reports any mismatch, **do not** mark the baseline applied; investigate or write a separately reviewed migration for that schema. The phone preflight is read-only and prints user IDs and collision-group numbers only; it never prints phone numbers or phone-derived hashes.
 
 Only after a backup and after testing on a disposable copy that matches exactly, an operator may baseline that existing database and deploy the additive migration. The commands below are documentation only; they have not been run against a real or operational DB:
 
@@ -42,3 +42,7 @@ If `_prisma_migrations` already contains history, inspect it first; do not blind
 - Password scrypt uses asynchronous Node crypto with a small concurrency limit and bounded queue; API password inputs over 72 characters are rejected before verification/hashing.
 
 No migration, baseline stamp, reset, or `db:push` is authorized on an operational database by this PR's test suite.
+
+## Trusted client IP for authentication throttles
+
+Set `AUTH_TRUSTED_IP_HEADER` to a single header that the trusted ingress overwrites (for example, `x-vakilo-client-ip`). The ingress must remove any client-supplied value of that header and set it from the actual connection address. The application does not trust `x-forwarded-for`, `x-real-ip`, or other forwarding headers by default. If no trusted header is configured, per-IP buckets are skipped; account-based login buckets and the guest lifetime ceiling still apply. Do not expose a deployment relying on IP throttling until this proxy boundary is configured and verified.

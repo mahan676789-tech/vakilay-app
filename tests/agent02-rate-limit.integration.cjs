@@ -31,13 +31,14 @@ function loadRateLimiter(db) {
   return mod.exports;
 }
 
-test('SQLite rate-limit UPSERTs, global guest cap, hashed keys and expiry cleanup (disposable DB)', async () => {
+test('SQLite atomic rate-limit UPSERTs, trusted-client buckets, lifetime cap and expiry cleanup (disposable DB)', async () => {
   const repo = process.cwd();
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'vakilay-auth-rate-test-'));
   const isolatedPrisma = path.join(temp, 'prisma');
   const dbPath = path.join(temp, 'rate-limit.sqlite');
   let prisma;
   const previousDatabaseUrl = process.env.DATABASE_URL;
+  const previousTrustedIpHeader = process.env.AUTH_TRUSTED_IP_HEADER;
   try {
     fs.mkdirSync(isolatedPrisma, { recursive: true });
     fs.copyFileSync(path.join(repo, 'prisma/schema.prisma'), path.join(isolatedPrisma, 'schema.prisma'));
@@ -68,8 +69,9 @@ test('SQLite rate-limit UPSERTs, global guest cap, hashed keys and expiry cleanu
       expiresAt: new Date(now.getTime() - 1000),
     } });
 
+    process.env.AUTH_TRUSTED_IP_HEADER = 'x-test-client-ip';
     const { consumeAuthRateLimit } = loadRateLimiter(prisma);
-    const request = (ip) => new Request('http://fixture.invalid/api/auth', { headers: { 'x-real-ip': ip } });
+    const request = (ip) => new Request('http://fixture.invalid/api/auth', { headers: { 'x-test-client-ip': ip } });
 
     // Eight bad login attempts for one account are allowed; the ninth is blocked.
     for (let index = 0; index < 8; index += 1) {
@@ -79,16 +81,13 @@ test('SQLite rate-limit UPSERTs, global guest cap, hashed keys and expiry cleanu
     assert.equal(blockedLogin.allowed, false);
     assert.ok(blockedLogin.retryAfterSeconds > 0);
 
-    // Guest endpoint has both per-IP and global caps; no request creates a user here.
+    // Guest creation is bounded per trusted client; there is no site-wide
+    // hourly gate that one client can exhaust for everyone.
     for (let index = 0; index < 4; index += 1) {
       assert.deepEqual(await consumeAuthRateLimit(request('192.0.2.12'), 'guest'), { allowed: true });
     }
     assert.equal((await consumeAuthRateLimit(request('192.0.2.12'), 'guest')).allowed, false);
-    // Unique client addresses cannot evade the fixed global account-creation ceiling.
-    for (let index = 0; index < 495; index += 1) {
-      assert.deepEqual(await consumeAuthRateLimit(request(`2001:db8::${index + 1}`), 'guest'), { allowed: true });
-    }
-    assert.equal((await consumeAuthRateLimit(request('203.0.113.250'), 'guest')).allowed, false);
+    assert.deepEqual(await consumeAuthRateLimit(request('192.0.2.13'), 'guest'), { allowed: true });
 
     // Independently exercise the hard lifetime ceiling after clearing only test buckets.
     await prisma.authRateLimit.deleteMany();
@@ -112,6 +111,10 @@ test('SQLite rate-limit UPSERTs, global guest cap, hashed keys and expiry cleanu
     if (prisma) await prisma.$disconnect();
     if (previousDatabaseUrl === undefined) delete process.env.DATABASE_URL;
     else process.env.DATABASE_URL = previousDatabaseUrl;
-    fs.rmSync(temp, { recursive: true, force: true });
+    if (previousTrustedIpHeader === undefined) delete process.env.AUTH_TRUSTED_IP_HEADER;
+    else process.env.AUTH_TRUSTED_IP_HEADER = previousTrustedIpHeader;
+    // Windows SQLite can briefly hold a file handle after Prisma disconnects.
+    // Retry transient EPERM/EBUSY instead of reporting a false test failure.
+    fs.rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 });

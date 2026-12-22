@@ -15,10 +15,22 @@ export async function POST(req: Request) {
     : '';
   const password = typeof body.password === 'string' ? body.password : '';
 
-  const rateLimitIdentity = normalizeIranianPhone(identifier) ?? identifier.toLowerCase();
+  if (!identifier || !password) {
+    return NextResponse.json({ error: 'شماره/ایمیل و رمز عبور الزامی است' }, { status: 400 });
+  }
+
+  const or: Array<Record<string, string>> = [
+    { email: identifier.toLowerCase() },
+    { email: `${identifier.toLowerCase()}@vakilo.ir` }, // legacy usernames
+  ];
+  const phone = normalizeIranianPhone(identifier);
+  if (phone) or.push({ phone });
+  const user = await db.user.findFirst({ where: { OR: or } });
+
   let throttle;
   try {
-    throttle = await consumeAuthRateLimit(req, 'login', rateLimitIdentity);
+    // Use the resolved account ID so accepted aliases share the same bucket.
+    throttle = await consumeAuthRateLimit(req, 'login', user?.id ?? '');
   } catch (error) {
     console.error('[auth/login] rate-limit store unavailable', error);
     return NextResponse.json({ error: 'ورود موقتاً در دسترس نیست؛ دوباره تلاش کن' }, { status: 503 });
@@ -30,21 +42,11 @@ export async function POST(req: Request) {
     );
   }
 
-  if (!identifier || !password) {
-    return NextResponse.json({ error: 'شماره/ایمیل و رمز عبور الزامی است' }, { status: 400 });
+  if (password.length > 72 && !user) {
+    // Bound expensive work for unknown accounts without locking out an existing
+    // legacy account whose scrypt hash was made from a longer password.
+    return NextResponse.json({ error: 'اطلاعات ورود اشتباه است' }, { status: 401 });
   }
-  if (password.length > 72) {
-    return NextResponse.json({ error: 'رمز عبور بیش از حد طولانی است' }, { status: 400 });
-  }
-
-  const or: Array<Record<string, string>> = [
-    { email: identifier.toLowerCase() },
-    { email: `${identifier.toLowerCase()}@vakilo.ir` }, // legacy usernames
-  ];
-  const phone = normalizeIranianPhone(identifier);
-  if (phone) or.push({ phone });
-
-  const user = await db.user.findFirst({ where: { OR: or } });
 
   let passwordValid = false;
   try {
@@ -61,7 +63,15 @@ export async function POST(req: Request) {
     success: true,
     user: { id: user.id, name: user.name, email: user.email, phone: user.phone, role: user.role },
   });
-  const token = await issueSession(user.id, user.passwordHash!);
+  let token: string;
+  try {
+    token = await issueSession(user.id, user.passwordHash!);
+  } catch (error) {
+    if (error instanceof Error && error.message === 'credentials changed') {
+      return NextResponse.json({ error: 'اطلاعات ورود اشتباه است' }, { status: 401 });
+    }
+    throw error;
+  }
   res.cookies.set(sessionCookieName(), token, sessionCookieOptions());
   return res;
 }

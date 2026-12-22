@@ -1,29 +1,30 @@
 import { createHash } from 'node:crypto';
+import { isIP } from 'node:net';
 import { db } from '@/lib/db';
 
 export type AuthThrottleResult = { allowed: true } | { allowed: false; retryAfterSeconds: number };
 
 type Bucket = { scope: string; limit: number; windowMs: number };
-type LimitConfig = { global: Bucket; ip: Bucket; identity?: Bucket; lifetime?: Bucket };
+type LimitConfig = { ip: Bucket; identity?: Bucket; lifetime?: Bucket };
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const CENTURY = 100 * 365 * 24 * HOUR;
 const CLEANUP_INTERVAL = 5 * MINUTE;
 let lastCleanupAt = 0;
 
+// Avoid one shared login/register/hour bucket: a single source must not be able
+// to deny authentication for every user. Guest growth has a separate cumulative
+// ceiling plus the per-client window.
 const limits: Record<'login' | 'register' | 'guest', LimitConfig> = {
   login: {
-    global: { scope: 'login:global', limit: 1200, windowMs: 10 * MINUTE },
     ip: { scope: 'login:ip', limit: 30, windowMs: 15 * MINUTE },
-    identity: { scope: 'login:identity', limit: 8, windowMs: 15 * MINUTE },
+    identity: { scope: 'login:account', limit: 8, windowMs: 15 * MINUTE },
   },
   register: {
-    global: { scope: 'register:global', limit: 500, windowMs: HOUR },
     ip: { scope: 'register:ip', limit: 8, windowMs: HOUR },
-    identity: { scope: 'register:identity', limit: 5, windowMs: HOUR },
+    identity: { scope: 'register:identity-client', limit: 5, windowMs: HOUR },
   },
   guest: {
-    global: { scope: 'guest:global', limit: 500, windowMs: HOUR },
     ip: { scope: 'guest:ip', limit: 4, windowMs: HOUR },
     // Hard ceiling protects the DB from cumulative test-account growth.
     lifetime: { scope: 'guest:lifetime', limit: 50_000, windowMs: CENTURY },
@@ -34,19 +35,21 @@ function hashKey(scope: string, key: string) {
   return createHash('sha256').update(`${scope}\0${key}`).digest('hex');
 }
 
-function clientAddress(request: Request) {
-  // Platform proxies should overwrite x-real-ip. Fall back to the first
-  // forwarded address; never trust arbitrary long header content as a key.
-  const raw = request.headers.get('x-real-ip')
-    ?? request.headers.get('cf-connecting-ip')
-    ?? request.headers.get('x-forwarded-for')?.split(',')[0]
-    ?? 'unknown';
-  return raw.trim().slice(0, 128) || 'unknown';
+/**
+ * Only use an ingress header explicitly configured by the operator. The ingress
+ * MUST strip any incoming copy and overwrite it with the observed client IP.
+ * Without that trust configuration, IP buckets are skipped rather than trusting
+ * arbitrary client-supplied forwarding headers.
+ */
+function clientAddress(request: Request): string | null {
+  const header = process.env.AUTH_TRUSTED_IP_HEADER?.trim().toLowerCase();
+  if (!header || !/^[a-z0-9-]+$/.test(header)) return null;
+  const value = request.headers.get(header)?.trim();
+  return value && isIP(value) ? value : null;
 }
 
 async function cleanupExpired(now: Date) {
   if (now.getTime() - lastCleanupAt < CLEANUP_INTERVAL) return;
-  // Expiry predicates ensure valid sessions/buckets can never be deleted.
   await db.authSession.deleteMany({ where: { expiresAt: { lte: now } } });
   await db.authRateLimit.deleteMany({ where: { expiresAt: { lte: now } } });
   lastCleanupAt = now.getTime();
@@ -57,39 +60,33 @@ async function consume(bucket: Bucket, rawKey: string, now: Date): Promise<AuthT
   const windowStart = now.toISOString();
   const cutoff = new Date(now.getTime() - bucket.windowMs).toISOString();
   const expiresAt = new Date(now.getTime() + bucket.windowMs).toISOString();
-  // Lifetime ceilings are cumulative, so their counter must never reset when
-  // a time window rolls over. The expiration is only stale-row housekeeping.
-  if (bucket.scope === 'guest:lifetime') {
-    await db.$executeRawUnsafe(
-      `INSERT INTO "AuthRateLimit" ("keyHash", "windowStart", "count", "expiresAt") VALUES (?, ?, 1, ?)\n` +
-      `ON CONFLICT("keyHash") DO UPDATE SET ` +
-      `"count" = MIN("AuthRateLimit"."count" + 1, ?), "expiresAt" = excluded."expiresAt"`,
-      keyHash, windowStart, expiresAt, bucket.limit + 1,
-    );
-  } else {
-    // One SQLite UPSERT is atomic across concurrent requests. Counts are capped
-    // at limit+1 so an abusive key cannot grow integer values without bound.
-    await db.$executeRawUnsafe(
-    `INSERT INTO "AuthRateLimit" ("keyHash", "windowStart", "count", "expiresAt") VALUES (?, ?, 1, ?)\n` +
-    `ON CONFLICT("keyHash") DO UPDATE SET ` +
-    `"count" = CASE WHEN "AuthRateLimit"."windowStart" <= ? THEN 1 ELSE MIN("AuthRateLimit"."count" + 1, ?) END, ` +
-    `"windowStart" = CASE WHEN "AuthRateLimit"."windowStart" <= ? THEN excluded."windowStart" ELSE "AuthRateLimit"."windowStart" END, ` +
-    `"expiresAt" = excluded."expiresAt"`,
-      keyHash, windowStart, expiresAt, cutoff, bucket.limit + 1, cutoff,
-    );
-  }
-  const row = await db.authRateLimit.findUnique({ where: { keyHash }, select: { count: true, windowStart: true } });
+  const lifetime = bucket.scope === 'guest:lifetime';
+  // RETURNING makes the decision from the exact atomic UPSERT that incremented
+  // the bucket; a later request cannot reset the window before our read.
+  const rows = await db.$queryRawUnsafe(
+    lifetime
+      ? `INSERT INTO "AuthRateLimit" ("keyHash", "windowStart", "count", "expiresAt") VALUES (?, ?, 1, ?)\n` +
+        `ON CONFLICT("keyHash") DO UPDATE SET ` +
+        `"count" = MIN("AuthRateLimit"."count" + 1, ?), "expiresAt" = excluded."expiresAt" ` +
+        `RETURNING "count", "windowStart"`
+      : `INSERT INTO "AuthRateLimit" ("keyHash", "windowStart", "count", "expiresAt") VALUES (?, ?, 1, ?)\n` +
+        `ON CONFLICT("keyHash") DO UPDATE SET ` +
+        `"count" = CASE WHEN "AuthRateLimit"."windowStart" <= ? THEN 1 ELSE MIN("AuthRateLimit"."count" + 1, ?) END, ` +
+        `"windowStart" = CASE WHEN "AuthRateLimit"."windowStart" <= ? THEN excluded."windowStart" ELSE "AuthRateLimit"."windowStart" END, ` +
+        `"expiresAt" = excluded."expiresAt" ` +
+        `RETURNING "count", "windowStart"`,
+    ...(lifetime
+      ? [keyHash, windowStart, expiresAt, bucket.limit + 1]
+      : [keyHash, windowStart, expiresAt, cutoff, bucket.limit + 1, cutoff]),
+  ) as Array<{ count: number; windowStart: Date | string }>;
+  const row = rows[0];
   const count = row?.count ?? bucket.limit + 1;
   const started = row?.windowStart ? new Date(row.windowStart).getTime() : now.getTime();
   const retryAfterSeconds = Math.max(1, Math.ceil((started + bucket.windowMs - now.getTime()) / 1000));
   return count <= bucket.limit ? { allowed: true } : { allowed: false, retryAfterSeconds };
 }
 
-/**
- * DB-backed limits are shared across app instances. Only SHA-256 digests of
- * addresses/identifiers are persisted. The global gate runs first to bound
- * the number of per-IP rows an unauthenticated flood can create.
- */
+/** DB-backed limits store only SHA-256 digests of account/client identifiers. */
 export async function consumeAuthRateLimit(
   request: Request,
   kind: 'login' | 'register' | 'guest',
@@ -98,14 +95,23 @@ export async function consumeAuthRateLimit(
   const now = new Date();
   await cleanupExpired(now);
   const configured = limits[kind];
-  const global = await consume(configured.global, 'all', now);
-  if (!global.allowed) return global;
-  const ip = await consume(configured.ip, clientAddress(request), now);
-  if (!ip.allowed) return ip;
-  if (configured.identity && identity) {
-    const account = await consume(configured.identity, identity.trim().toLowerCase().slice(0, 254), now);
-    if (!account.allowed) return account;
+  const address = clientAddress(request);
+
+  if (address) {
+    const ip = await consume(configured.ip, address, now);
+    if (!ip.allowed) return ip;
   }
+
+  if (configured.identity && identity) {
+    // Registration uses an IP+identifier key so an attacker cannot lock an
+    // identifier for all clients. Login identity is a resolved account ID.
+    if (kind === 'login' || address) {
+      const identityKey = kind === 'register' ? `${address}\0${identity}` : identity;
+      const account = await consume(configured.identity, identityKey, now);
+      if (!account.allowed) return account;
+    }
+  }
+
   if (configured.lifetime) return consume(configured.lifetime, 'all', now);
   return { allowed: true };
 }

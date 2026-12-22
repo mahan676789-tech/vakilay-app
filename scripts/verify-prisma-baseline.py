@@ -35,12 +35,15 @@ def describe(conn):
         ))
         indexes = []
         for idx in conn.execute(f'PRAGMA index_list({quoted})'):
-            if not idx[2]:
-                continue
             name = idx[1]
             idxq = '"' + name.replace('"', '""') + '"'
             cols = tuple(r[2] for r in conn.execute(f'PRAGMA index_info({idxq})'))
-            indexes.append(cols)
+            origin = idx[3] if len(idx) > 3 else ''
+            partial = idx[4] if len(idx) > 4 else 0
+            definition = conn.execute(
+                "SELECT sql FROM sqlite_master WHERE type='index' AND name=?", (name,)
+            ).fetchone()
+            indexes.append((name, bool(idx[2]), origin, bool(partial), cols, definition[0] if definition else None))
         unique_indexes[table] = tuple(sorted(indexes))
     return tables, columns, foreign_keys, unique_indexes
 
@@ -53,27 +56,31 @@ def main():
         raise SystemExit(f'Not a file: {target}')
     if not BASELINE.is_file():
         raise SystemExit(f'Baseline migration missing: {BASELINE}')
+    actual = None
     try:
-        # SQLite's file: URI read-only mode is inconsistently handled by some
-        # Windows Python/SQLite builds. Open the existing file normally, then
-        # enforce connection-level read-only semantics before any query.
-        actual = sqlite3.connect(str(target))
-        actual.execute('PRAGMA query_only = ON')
-        # Avoid NamedTemporaryFile's still-open handle: Windows does not allow
-        # SQLite to reopen that file with default sharing semantics.
+        # Use SQLite's file URI read-only mode; query_only alone does not make
+        # the underlying connection OS-level read-only.
+        uri = target.as_uri() + '?mode=ro'
+        actual = sqlite3.connect(uri, uri=True)
+        # Avoid NamedTemporaryFile's still-open handle: Windows cannot reliably
+        # reopen that handle via SQLite's default sharing mode.
         with tempfile.TemporaryDirectory(prefix='vakilay-expected-schema-') as temp_dir:
             expected_path = Path(temp_dir) / 'expected.sqlite'
             expected = sqlite3.connect(str(expected_path))
-            expected.execute('PRAGMA foreign_keys=ON')
-            expected.executescript(BASELINE.read_text(encoding='utf-8'))
-            actual_desc = describe(actual)
-            expected_desc = describe(expected)
-            expected.close()
-        actual.close()
+            try:
+                expected.execute('PRAGMA foreign_keys=ON')
+                expected.executescript(BASELINE.read_text(encoding='utf-8'))
+                actual_desc = describe(actual)
+                expected_desc = describe(expected)
+            finally:
+                expected.close()
     except sqlite3.Error as exc:
         raise SystemExit(f'Cannot verify SQLite schema read-only: {exc}') from exc
+    finally:
+        if actual is not None:
+            actual.close()
 
-    labels = ('table set', 'columns/types/nullability/defaults/PKs', 'foreign keys', 'unique indexes')
+    labels = ('table set', 'columns/types/nullability/defaults/PKs', 'foreign keys', 'indexes')
     problems = []
     for label, got, want in zip(labels, actual_desc, expected_desc):
         if got == want:

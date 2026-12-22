@@ -105,9 +105,18 @@ insert_main_user(nulls, 'null-1', 'null1@example.invalid')
 insert_main_user(nulls, 'null-2', 'null2@example.invalid')
 nulls.close()
 
+# A single formatted legacy phone is canonicalized so normalized login and the
+# raw unique index refer to the same value (without deleting or merging users).
+alias = sqlite3.connect(':memory:')
+apply_baseline(alias)
+insert_main_user(alias, 'alias-user', 'alias@example.invalid', '+98 (912) 345-6789')
+apply_upgrade(alias)
+assert alias.execute('SELECT "phone" FROM "User" WHERE "id"=?', ('alias-user',)).fetchone()[0] == '09123456789'
+alias.close()
+
 # Equivalent Iranian phones in distinct formats: the migration must abort, and
 # neither account may be deleted or merged.
-for variant in ('+98 (912) 345-6789', '0098 912 345 6789', '۹۱۲۳۴۵۶۷۸۹'):
+for variant in ('+98 (912) 345-6789', '0098 912 345 6789', '۹۱۲۳۴۵۶۷۸۹', '+98\u200f (912) 345-6789'):
     collision = sqlite3.connect(':memory:')
     apply_baseline(collision)
     insert_main_user(collision, 'collision-1', 'c1@example.invalid', '09123456789')

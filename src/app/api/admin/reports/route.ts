@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { checkAdmin } from '@/lib/admin';
+import { checkAdmin, logAdminAction } from '@/lib/admin';
 
 // GET: list all reports (admin only)
 export async function GET() {
@@ -52,6 +52,7 @@ export async function POST(req: Request) {
     where: { id: reportId },
     data: { status },
   });
+  await logAdminAction(auth.user.id, auth.user.name, status, 'questionReport', reportId);
 
   return NextResponse.json({ success: true });
 }

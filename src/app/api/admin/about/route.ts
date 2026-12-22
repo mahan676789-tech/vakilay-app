@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { checkAdmin } from '@/lib/admin';
+import { checkAdmin, logAdminAction } from '@/lib/admin';
 
 // POST: update about-us content
 export async function POST(req: Request) {
@@ -27,5 +27,8 @@ export async function POST(req: Request) {
     }
   }
 
+  for (const update of updates) {
+    await logAdminAction(auth.user.id, auth.user.name, 'update', 'appConfig', update.key, { key: update.key });
+  }
   return NextResponse.json({ success: true, updated: updates.length });
 }

@@ -113,7 +113,7 @@ chk "پاسخ checkpoint با callback ثبت می‌شود" "grep -q 'const ans
 chk "submit صحت پاسخ‌ها را به API می‌فرستد" "grep -Fq 'answers: ansRaw.map(a => a.ok)' '$CP'"
 chk "دسته‌بندی و تطبیق handler دارند" "grep -q 'function CatQ' '$CP' && grep -q 'function MatchQ' '$CP'"
 chk "صحیح/غلط و جای خالی handler دارند" "grep -q 'function TfQ' '$CP' && grep -q 'function FillQ' '$CP'"
-chk "submit فقط یک بار در لحظه اجرا می‌شود" "grep -q 'submittingRef.current' '$CP'"
+chk "submit فقط یک بار در لحظه اجرا می‌شود" "grep -Fq 'if (submittingRef.current) return' '$CP' && grep -Fq 'submittingRef.current = true' '$CP'"
 
 
 echo ""
@@ -231,6 +231,7 @@ chk "examToRunner در adapters هست" "grep -q 'export function examToRunner' 
 
 # حالت آزمون جواب درست را تا ارسال نهایی آشکار نمی‌کند.
 chk "ExamFrame فقط در تمرین جواب را آشکار می‌کند" "grep -Fq \"mode === 'practice' && answered\" '$SRC/components/app/_runner/ExamFrame.tsx'"
+chk "پاسخ آزمون در پاسخ create ارسال نمی‌شود" "! grep -Fq 'correctChoice: q.correctChoice' '$SRC/app/api/exam/create/route.ts' && ! grep -Fq 'explanation: q.explanation' '$SRC/app/api/exam/create/route.ts'"
 chk "آزمون correctMap نمی‌سازد" "! grep -q 'correctMap:' '$EXAM'"
 
 # نقشه از وضعیت ایندکس‌محور ExamFrame می‌آید.

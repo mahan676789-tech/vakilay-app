@@ -45,7 +45,9 @@ export async function hashPassword(password: string): Promise<string> {
 }
 
 export async function verifyPassword(password: string, stored: string | null | undefined): Promise<boolean> {
-  if (!stored || !stored.includes(':') || password.length > 72) return false;
+  // Do not apply the new-password length policy to verification: legacy scrypt
+  // hashes were created from longer inputs and must remain usable for login.
+  if (!stored || !stored.includes(':')) return false;
   const [salt, hash] = stored.split(':');
   try {
     const test = await deriveScrypt(password, salt);

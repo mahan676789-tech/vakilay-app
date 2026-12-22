@@ -65,6 +65,12 @@ function setup() {
         Object.assign(user, data);
         return user;
       },
+      updateMany: async ({ where, data }) => {
+        const user = users.find((item) => item.id === where.id && item.passwordHash === where.passwordHash);
+        if (!user) return { count: 0 };
+        Object.assign(user, data);
+        return { count: 1 };
+      },
     },
     authSession: {
       create: async ({ data }) => {
@@ -173,13 +179,13 @@ test('login and guest endpoints enforce rate limits before expensive or mutating
 
 test('Iranian phone normalization canonicalizes country codes, separators and Persian/Arabic digits', () => {
   const phone = load('src/lib/phone.ts', {});
-  for (const candidate of ['09123456789', '+98 912 345 6789', '0098-(912)-345-6789', '۹۱۲۳۴۵۶۷۸۹', '٠٩١٢٣٤٥٦٧٨٩']) {
+  for (const candidate of ['09123456789', '+98 912 345 6789', '0098-(912)-345-6789', '۹۱۲۳۴۵۶۷۸۹', '٠٩١٢٣٤٥٦٧٨٩', '‏۰۹۱۲۳۴۵۶۷۸۹']) {
     assert.equal(phone.normalizeIranianPhone(candidate), '09123456789');
   }
   assert.equal(phone.normalizeIranianPhone('12345'), null);
 });
 
-test('password hashing is asynchronous, bounded input rejects >72 chars, and verify is async', async () => {
+test('new password hashing is bounded while legacy long scrypt passwords remain verifiable', async () => {
   const f = setup();
   let eventLoopRan = false;
   const pendingHash = f.auth.hashPassword('async-fixture-password');
@@ -188,8 +194,12 @@ test('password hashing is asynchronous, bounded input rejects >72 chars, and ver
   assert.equal(eventLoopRan, true);
   assert.equal(await f.auth.verifyPassword('async-fixture-password', hash), true);
   assert.equal(await f.auth.verifyPassword('wrong-fixture-password', hash), false);
-  await assert.rejects(f.auth.hashPassword('x'.repeat(73)), /too long/);
-  assert.equal(await f.auth.verifyPassword('x'.repeat(73), hash), false);
+  const legacyPassword = 'legacy-' + 'x'.repeat(80);
+  await assert.rejects(f.auth.hashPassword(legacyPassword), /too long/);
+  const legacySalt = 'legacy-fixture-salt';
+  const legacyHash = crypto.scryptSync(legacyPassword, legacySalt, 64).toString('hex');
+  assert.equal(await f.auth.verifyPassword(legacyPassword, `${legacySalt}:${legacyHash}`), true);
+  assert.equal(await f.auth.verifyPassword(legacyPassword + 'wrong', `${legacySalt}:${legacyHash}`), false);
 });
 
 test('raw ID and bogus/malformed token never authenticate; no fallback', async () => {
@@ -210,6 +220,11 @@ test('login stores only a token digest; tampering is rejected and expired row is
   f.users[1].passwordHash = await f.auth.hashPassword('fake-password');
   assert.equal((await f.routes.login.POST(req({ identifier: 'user@fixture.invalid', password: 'bad-fixture' }))).status, 401);
   assert.equal((await f.routes.login.POST(req({ identifier: 'user@fixture.invalid', password: 'fake-password' }))).status, 200);
+
+  const legacyPassword = 'legacy-' + 'x'.repeat(80);
+  const legacySalt = 'long-password-fixture-salt';
+  f.users[1].passwordHash = `${legacySalt}:${crypto.scryptSync(legacyPassword, legacySalt, 64).toString('hex')}`;
+  assert.equal((await f.routes.login.POST(req({ identifier: 'user@fixture.invalid', password: legacyPassword }))).status, 200);
 
   const cookie = f.cookie();
   const digest = crypto.createHash('sha256').update(cookie.value).digest('hex');
@@ -293,7 +308,7 @@ test('register and password change reject weak or overlong passwords', async () 
   assert.equal(shortRegistration.status, 400);
   assert.equal(longRegistration.status, 400);
   const longLogin = await f.routes.login.POST(req({ identifier: 'user@fixture.invalid', password: 'x'.repeat(73) }));
-  assert.equal(longLogin.status, 400);
+  assert.equal(longLogin.status, 401); // Unknown/incorrect password, but no length-based legacy lockout.
 
   f.users[1].passwordHash = await f.auth.hashPassword('old-fixture');
   const token = await f.auth.issueSession('user-fixture');
@@ -323,13 +338,23 @@ test('logout clears the browser cookie even when server-side revocation fails', 
   const f = setup();
   const token = await f.auth.issueSession('user-fixture');
   f.use({ name: f.auth.sessionCookieName(), value: token });
+  const originalDeleteMany = f.db.authSession.deleteMany;
   f.db.authSession.deleteMany = async () => { throw new Error('fixture-store-unavailable'); };
 
   const result = await f.routes.logout.POST();
   assert.equal(result.status, 503);
   assert.match(result.body.error, /باطل‌کردن نشست در سرور ناموفق بود/);
-  assert.equal(f.cookie().opts.maxAge, 0);
   assert.equal(f.sessions.size, 1); // DB outage means server revocation was not confirmed.
+  assert.deepEqual(f.cookies().map((cookie) => cookie.name), ['vakilo_uid']);
+  assert.equal(f.cookies()[0].opts.maxAge, 0);
+
+  // The session cookie was not cleared, so a retry can revoke the server row.
+  f.db.authSession.deleteMany = originalDeleteMany;
+  const retried = await f.routes.logout.POST();
+  assert.equal(retried.status, 200);
+  assert.equal(f.sessions.size, 0);
+  assert.equal(f.cookie().name, 'vakilo_uid');
+  assert.equal(f.cookies().some((cookie) => cookie.name === f.auth.sessionCookieName() && cookie.opts.maxAge === 0), true);
 });
 
 test('logout UI checks non-2xx and presents a visible server-revocation warning', () => {
@@ -355,6 +380,25 @@ test('password change keeps this device signed in and revokes other sessions', a
   assert.equal(await f.auth.getDefaultUser(), null);
   f.use(cookie(adminDevice));
   assert.equal((await f.auth.getDefaultUser()).id, 'admin-fixture');
+});
+
+test('concurrent password change compare-and-set fails without overwriting the newer hash', async () => {
+  const f = setup();
+  f.users[1].passwordHash = await f.auth.hashPassword('current-password');
+  const token = await f.auth.issueSession('user-fixture');
+  f.use({ name: f.auth.sessionCookieName(), value: token });
+  const newerHash = await f.auth.hashPassword('concurrent-new-password');
+  f.db.$transaction = async (callback) => {
+    const tx = Object.create(f.db);
+    tx.user = { ...f.db.user, updateMany: async () => {
+      f.users[1].passwordHash = newerHash; // another request won after verification
+      return { count: 0 };
+    } };
+    return callback(tx);
+  };
+  const response = await f.routes.profile.PATCH(req({ currentPassword: 'current-password', newPassword: 'this-is-a-new-password' }));
+  assert.equal(response.status, 409);
+  assert.equal(f.users[1].passwordHash, newerHash);
 });
 
 test('role gates yield 401 without session, 403 for user/guest, and allow ADMIN', async () => {

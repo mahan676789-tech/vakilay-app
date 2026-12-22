@@ -17,7 +17,7 @@ export async function POST() {
   const res = revokeFailed
     ? NextResponse.json({ success: false, error: 'کوکی این مرورگر پاک شد، اما باطل‌کردن نشست در سرور ناموفق بود؛ ممکن است نشست همچنان فعال باشد' }, { status: 503 })
     : NextResponse.json({ success: true });
-  res.cookies.set(sessionCookieName(), '', sessionCookieOptions(0));
+  if (!revokeFailed) res.cookies.set(sessionCookieName(), '', sessionCookieOptions(0));
   // Clear the legacy identifier cookie too; it is no longer accepted for auth,
   // but may still be present in browsers from the previous implementation.
   res.cookies.set('vakilo_uid', '', { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 0 });
