@@ -8,9 +8,12 @@
     "build:standalone": "next build && node scripts/copy-standalone.mjs",
     "start": "NODE_ENV=production bun .next/standalone/server.js 2>&1 | tee server.log",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit --incremental false",
+    "test": "node --test tests/agent02-session.cjs tests/agent02-rate-limit.integration.cjs && python3 tests/agent02-migration-test.py && bash tests/runner-guard.sh",
     "db:push": "prisma db push --accept-data-loss",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
     "db:reset": "prisma migrate reset"
   },
   "dependencies": {

@@ -27,7 +27,7 @@ export async function logAdminAction(
 export async function checkBuilder() {
   const { getDefaultUser } = await import('@/lib/auth');
   const user = await getDefaultUser();
-  if (!user) return { error: 'user not found', status: 404 } as const;
+  if (!user) return { error: 'user not found', status: 401 } as const;
   if (!user.isBuilder) return { error: 'دسترسی سازنده ندارید', status: 403 } as const;
   return { user } as const;
 }

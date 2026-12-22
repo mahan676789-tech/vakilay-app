@@ -5,7 +5,7 @@ import { getDefaultUser, bumpUserStreak } from '@/lib/auth';
 // POST: start a past exam - fetches questions from the template's questionIds
 export async function POST(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const { examTemplateId } = body;

@@ -1,6 +1,6 @@
 import { Lock } from 'lucide-react';
 import { redirect } from 'next/navigation';
-import { db } from '@/lib/db';
+import { getDefaultUser } from '@/lib/auth';
 import { AdminSidebar } from '@/components/admin/admin-sidebar';
 import './admin.css';
 
@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 // Admin layout — separate from main app, RTL sidebar
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   // Server-side auth check: must be ADMIN or isBuilder
-  const user = await db.user.findFirst({ orderBy: { createdAt: 'asc' } });
+  const user = await getDefaultUser();
   if (!user) {
     redirect('/');
   }

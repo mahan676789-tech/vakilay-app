@@ -3,13 +3,12 @@ export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { getDefaultUser } from '@/lib/auth';
+import { checkAdmin, logAdminAction } from '@/lib/admin';
 
 // GET: list all reports (admin only)
 export async function GET() {
-  const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
-  if (!user.isBuilder) return NextResponse.json({ error: 'admin access required' }, { status: 403 });
+  const auth = await checkAdmin();
+  if ('error' in auth) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
   const reports = await db.questionReport.findMany({
     orderBy: { createdAt: 'desc' },
@@ -39,9 +38,8 @@ export async function GET() {
 
 // POST: update report status
 export async function POST(req: Request) {
-  const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
-  if (!user.isBuilder) return NextResponse.json({ error: 'admin access required' }, { status: 403 });
+  const auth = await checkAdmin();
+  if ('error' in auth) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
   const body = await req.json().catch(() => ({}));
   const { reportId, status } = body;
@@ -54,6 +52,7 @@ export async function POST(req: Request) {
     where: { id: reportId },
     data: { status },
   });
+  await logAdminAction(auth.user.id, auth.user.name, status, 'questionReport', reportId);
 
   return NextResponse.json({ success: true });
 }

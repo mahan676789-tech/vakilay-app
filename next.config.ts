@@ -12,9 +12,6 @@ const withBundleAnalyzer = bundleAnalyzer({
 const nextConfig: NextConfig = {
   output: "standalone",
   /* config options here */
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   reactStrictMode: false,
   /* v13 — فقط آیکون‌های واقعاً import‌شده وارد بسته می‌شوند (web.dev/nextjs bundling)
      یکی از سریع‌ترین بردهای حجمی در Next.js */

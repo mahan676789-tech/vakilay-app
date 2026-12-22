@@ -8,7 +8,7 @@ import { getDefaultUser } from '@/lib/auth';
 // GET: full week plan
 export async function GET() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const now = new Date();
   const weekNumber = getWeekNumber(now);

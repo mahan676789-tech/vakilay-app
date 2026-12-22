@@ -5,7 +5,7 @@ import { buyStreakFreeze } from '@/lib/gamification';
 // POST: buy a streak freeze with coins
 export async function POST() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const result = await buyStreakFreeze(user.id);
 

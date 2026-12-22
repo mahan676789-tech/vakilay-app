@@ -199,7 +199,7 @@ export async function POST(
 ) {
   const { topicId } = await params;
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
   const allowedLesson = await db.lesson.findUnique({ where: { topicId }, select: { isUserCreated: true } });
   if (!allowedLesson || allowedLesson.isUserCreated) return NextResponse.json({ error: 'lesson not found' }, { status: 404 });
 

@@ -11,7 +11,7 @@ export async function GET(
 ) {
   const { slug } = await params;
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const subject = await db.subject.findUnique({
     where: { slug },

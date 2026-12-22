@@ -9,7 +9,7 @@ import { ensureDailyMissions } from '@/lib/gamification';
 // GET: today's daily missions for the user
 export async function GET() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   await ensureDailyMissions(user.id);
 

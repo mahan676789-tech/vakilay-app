@@ -5,7 +5,7 @@ import { getDefaultUser, bumpUserStreak } from '@/lib/auth';
 // POST: create a new exam (full or custom)
 export async function POST(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const { mode, subjectIds, questionCount, durationMin } = body;
@@ -90,8 +90,6 @@ export async function POST(req: Request) {
       index: idx + 1,
       stem: q.stem,
       choices: [q.choice1, q.choice2, q.choice3, q.choice4],
-      correctChoice: q.correctChoice, // sent only after submit for security
-      explanation: q.explanation,
       difficulty: q.difficulty,
       year: q.year,
       subject: q.topic.subject,

@@ -79,6 +79,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const setSearchOpen = useSearchStore((s) => s.setOpen);
   const reduceMotion = useReducedMotion();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
   const [splashDismissed, setSplashDismissed] = useState(false);
 
   // Stable callback so SplashPlayer's useEffect doesn't re-run on every render.
@@ -308,15 +309,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="px-3 py-1 border-t border-white/10 shrink-0">
                 <button
                   onClick={async () => {
-                    try { await fetch('/api/auth/logout', { method: 'POST' }); } catch {}
-                    setDrawerOpen(false);
-                    window.location.reload();
+                    setLogoutError(null);
+                    try {
+                      const response = await fetch('/api/auth/logout', { method: 'POST' });
+                      if (!response.ok) {
+                        const payload = await response.json().catch(() => null) as { error?: string } | null;
+                        setLogoutError(payload?.error ?? 'خروج از سرور تأیید نشد؛ ممکن است نشست روی دستگاه‌های دیگر فعال بماند.');
+                        return;
+                      }
+                      setDrawerOpen(false);
+                      window.location.reload();
+                    } catch {
+                      setLogoutError('ارتباط با سرور برقرار نشد؛ خروج از نشست سمت سرور تأیید نشده است. دوباره تلاش کن.');
+                    }
                   }}
                   className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-foreground/70 hover:bg-muted transition-all"
                 >
                   <LogOut className="w-5 h-5 shrink-0" />
                   <span className="flex-1 text-right">خروج از حساب</span>
                 </button>
+                {logoutError && (
+                  <p role="alert" className="px-3 py-2 text-xs leading-5 text-destructive">
+                    {logoutError}
+                  </p>
+                )}
               </div>
             </motion.div>
           </>

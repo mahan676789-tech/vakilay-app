@@ -4,9 +4,15 @@
 # ═══════════════════════════════════════════════════════════
 SRC="${1:-$(cd "$(dirname "$0")/.." && pwd)/src}"
 R="$SRC/components/app/_runner"
-export G_R_CSS="$R/runner.css"
-export G_RLV="$SRC/components/app/rich-lesson-view.tsx"
-export G_SRC="$SRC"
+# Convert MSYS paths only on Git Bash/Windows; on Linux/macOS keep POSIX paths.
+# cygpath is optional and never required by the Linux test suite.
+python_path() {
+  if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s\n' "$1"; fi
+}
+export G_R_CSS="$(python_path "$R/runner.css")"
+export G_RLV="$(python_path "$SRC/components/app/rich-lesson-view.tsx")"
+export G_SRC="$(python_path "$SRC")"
+export G_R_ANSWER="$(python_path "$R/AnswerRunner.tsx")"
 PASS=0; FAIL=0
 ok(){ PASS=$((PASS+1)); echo "  ✅ $1"; }
 no(){ FAIL=$((FAIL+1)); echo "  ❌ $1"; }
@@ -67,7 +73,7 @@ for sel in blocks:
     if sel.startswith('@'): continue
     # قاعدهٔ بی‌محصور؟
     first=sel.split(',')[0].strip()
-    allowed = (first.startswith('.ar-shell') or first.startswith('.ar-modal') or
+    allowed = (first.startswith('.ar-shell') or first.startswith('.ar-modal') or first.startswith('.xk ') or
                first.startswith(':where(html.light) .ar-shell') or
                first.startswith(':where(html.light) .ar-modal') or
                first.startswith(':where(html.light) .ar-qtable-wrap') or
@@ -92,39 +98,38 @@ print(';'.join(bad[:5]))
 sys.exit(1 if bad else 0)
 PY
 )
-chk "همهٔ قواعد CSS محصورند (زیر .ar-shell/.ar-modal/.cp-body-shared)" "[ -z \"\$UNSCOPED\" ]"
+chk "قواعد CSS زیر wrapperهای اختصاصی runner محصورند" "[ -z \"\$UNSCOPED\" ]"
 
 echo ""
 echo "═══ بخش ۳: CSS واقعاً بارگذاری می‌شود ═══"
 chk "runner.css در layout.tsx import شده" "grep -q 'runner.css' '$SRC/app/layout.tsx'"
 
 echo ""
-echo "═══ بخش ۴: اتصال checkpoint-block ═══"
+echo "═══ بخش ۴: checkpoint flow فعلی ═══"
 CP="$SRC/components/app/checkpoint-block.tsx"
-chk "AnswerRunner ایمپورت شده" "grep -q 'AnswerRunner' '$CP'"
-chk "checkpointToRunner ایمپورت شده" "grep -q 'checkpointToRunner' '$CP'"
-chk "ReportModal ایمپورت شده" "grep -q 'ReportModal' '$CP'"
-chk "نقشه در نقطهٔ کنترلی (باگ ۱)" "grep -q 'map={{' '$CP'"
-chk "گزارش در نقطهٔ کنترلی (باگ ۲)" "grep -q 'showReport' '$CP'"
-chk "بلوک قدیمی فقط برای categorize/match" "grep -q '!supportsShared' '$CP'"
-chk "بلوک جدید فقط برای mcq/tf/fill" "grep -q 'supportsShared &&' '$CP'"
-chk "submit دست‌نخورده (ansRaw.map)" "grep -q 'ansRaw.map' '$CP'"
-chk "answerQ دست‌نخورده" "grep -q 'const answerQ = useCallback' '$CP'"
+chk "سؤال‌های checkpoint نوع‌بندی شده‌اند" "grep -q 'export type CpQuestion =' '$CP'"
+chk "پاسخ‌های ذخیره‌شده به MCQ برمی‌گردند" "grep -Fq 'initialPick={answers[qi]?.pick}' '$CP'"
+chk "پاسخ checkpoint با callback ثبت می‌شود" "grep -q 'const answerQ = useCallback' '$CP'"
+chk "submit صحت پاسخ‌ها را به API می‌فرستد" "grep -Fq 'answers: ansRaw.map(a => a.ok)' '$CP'"
+chk "دسته‌بندی و تطبیق handler دارند" "grep -q 'function CatQ' '$CP' && grep -q 'function MatchQ' '$CP'"
+chk "صحیح/غلط و جای خالی handler دارند" "grep -q 'function TfQ' '$CP' && grep -q 'function FillQ' '$CP'"
+chk "submit فقط یک بار در لحظه اجرا می‌شود" "grep -Fq 'if (submittingRef.current) return' '$CP' && grep -Fq 'submittingRef.current = true' '$CP'"
+
 
 echo ""
-echo "═══ بخش ۵: اتصال practice-player ═══"
+echo "═══ بخش ۵: تمرین در ExamFrame ═══"
 PP="$SRC/components/app/practice-player.tsx"
-chk "AnswerRunner ایمپورت شده" "grep -q 'AnswerRunner' '$PP'"
+chk "قاب مشترک ExamFrame استفاده می‌شود" "grep -q 'import { ExamFrame }' '$PP'"
 chk "practiceToRunner ایمپورت شده" "grep -q 'practiceToRunner' '$PP'"
-chk "نقشه در تمرین" "grep -q 'map={{' '$PP'"
-chk "گزارش در تمرین" "grep -q 'setShowReportModal' '$PP'"
-chk "«سؤال بعدی» حذف شد" "! grep -q 'سوال بعدی' '$PP'"
-chk "«مشاهده نتیجه» از پنل می‌آید" "grep -q 'مشاهدهٔ نتیجه' '$PP'"
-chk "handleAnswer دست‌نخورده" "grep -q 'answerQuestion(q.id, choice, q.correctChoice)' '$PP'"
+chk "سؤال جاری به runner تبدیل می‌شود" "grep -q 'practiceToRunner(q, currentIndex)' '$PP'"
+chk "همهٔ سؤال‌ها برای نقشه تبدیل می‌شوند" "grep -Fq 'questions.map((qq, i) => practiceToRunner(qq, i))' '$PP'"
+chk "گزارش سؤال modal را باز می‌کند" "grep -q 'onReport={() => setShowReportModal(true)}' '$PP'"
+chk "نتیجه فقط پس از پاسخ‌ها قابل ثبت است" "grep -q 'allDone' '$PP'"
+chk "گزینهٔ ۰مبنا به answerQuestion با ۱مبنا می‌رود" "grep -Fq 'answerQuestion(q.id, choice, q.correctChoice)' '$PP' && grep -Fq 'handleAnswer(zeroBased + 1)' '$PP'"
 
 echo ""
 echo "═══ بخش ۶: پالت تاییدشده ═══"
-CSS="$R/runner.css"
+CSS="$(python_path "$R/runner.css")"
 chk "مرجانی #FF714D" "grep -q '#FF714D' '$CSS'"
 chk "مرجانی روشن #FF9C7E" "grep -q '#FF9C7E' '$CSS'"
 chk "پس‌زمینه #101014 (کنتراست نرم‌تر)" "grep -q '#101014' '$CSS'"
@@ -143,8 +148,8 @@ chk "دو کادر: .ar-qcard" "grep -q 'ar-qcard' '$R/runner.css'"
 chk "هم‌ارتفاع: align-items stretch" "grep -q 'align-items: stretch' '$R/runner.css'"
 chk "دکمهٔ قبلی بدون فلش" "! grep -A3 'ar-nav-prev' '$R/AnswerRunner.tsx' | grep -q 'svg'"
 FOOT_HAS_SVG=$(python3 -c "
-import io
-s = io.open('$R/AnswerRunner.tsx', encoding='utf-8').read()
+import io, os
+s = io.open(os.environ['G_R_ANSWER'], encoding='utf-8').read()
 i = s.find('ar-pfoot')
 j = s.find('</footer>', i)
 frag = s[i:j] if i >= 0 and j > i else 'NOTFOUND'
@@ -168,7 +173,7 @@ chk "فونت مدام روی shell" "grep -q 'var(--font-modam' '$R/runner.css'
 chk "سبز پاسخ درست --ar-ok" "grep -q -- '--ar-ok:' '$R/runner.css'"
 CARD_HEAD_COLOR=$(python3 -c "
 import io
-s = io.open('$R/runner.css', encoding='utf-8').read()
+s = io.open('$CSS', encoding='utf-8').read()
 i = s.find('.ar-shell .ar-card-head {')
 frag = s[i:i+400] if i >= 0 else ''
 import re
@@ -176,13 +181,37 @@ m = re.search(r'color:\s*var\((--ar-[a-z-]+)\)', frag)
 print(m.group(1) if m else 'NOTFOUND')
 ")
 chk "«پاسخ صحیح» مرجانی ماند (نه سبز)" "[ \"\$CARD_HEAD_COLOR\" = '--ar-brand' ]"
-chk "دور گزینهٔ درست سبز نیست" "bash "$(dirname "$0")/check-green.sh" opt-frame"
-chk "گزینهٔ درست روشن شده (surf-3)" "bash "$(dirname "$0")/check-green.sh" opt-bg"
-chk "مربع شمارهٔ درست سبز است" "bash "$(dirname "$0")/check-green.sh" num-green"
-chk "خود عدد سیاه است (هگز)" "bash "$(dirname "$0")/check-green.sh" num-black"
-chk "مربع شمارهٔ غلط قرمز است" "bash "$(dirname "$0")/check-green.sh" wrong-num"
-chk "دور گزینهٔ غلط قرمز نیست" "bash "$(dirname "$0")/check-green.sh" wrong-frame"
-chk "متن پاسخ سفید است (نه سبز)" "bash "$(dirname "$0")/check-green.sh" answer-text"
+GREEN_CSS=$(python3 - "$CSS" <<'PY'
+import io, re, sys
+css = re.sub(r'/\*.*?\*/', '', io.open(sys.argv[1], encoding='utf-8').read(), flags=re.S)
+def rule(selector):
+    m = re.search(re.escape(selector) + r'\s*\{([^}]*)\}', css)
+    return m.group(1) if m else ''
+correct = rule('.ar-shell .ar-opt.is-correct')
+correct_num = rule('.ar-shell .ar-opt.is-correct .ar-num')
+wrong = rule('.ar-shell .ar-opt.is-wrong')
+wrong_num = rule('.ar-shell .ar-opt.is-wrong .ar-num')
+answer = ' '.join((correct, wrong))
+checks = [
+    'yes' if 'border-color: var(--ar-line-3)' in correct and 'border-color: var(--ar-ok)' not in correct else 'no',
+    'yes' if 'background: var(--ar-surf-3)' in correct else 'no',
+    'yes' if 'background: var(--ar-ok)' in correct_num and 'border-color: var(--ar-ok)' in correct_num else 'no',
+    'yes' if 'color: #0A1512' in correct_num else 'no',
+    'yes' if 'background: var(--ar-bad)' in wrong_num else 'no',
+    'yes' if 'border-color: var(--ar-line-3)' in wrong and 'border-color: var(--ar-bad)' not in wrong else 'no',
+    'yes' if 'color: var(--ar-fg)' in answer else 'no',
+]
+print(' '.join(checks))
+PY
+)
+read -r OPT_FRAME OPT_BG NUM_GREEN NUM_BLACK WRONG_NUM WRONG_FRAME ANSWER_TEXT <<< "$GREEN_CSS"
+chk "دور گزینهٔ درست سبز نیست" "[ \"\$OPT_FRAME\" = 'yes' ]"
+chk "گزینهٔ درست روشن شده (surf-3)" "[ \"\$OPT_BG\" = 'yes' ]"
+chk "مربع شمارهٔ درست سبز است" "[ \"\$NUM_GREEN\" = 'yes' ]"
+chk "خود عدد تیره است" "[ \"\$NUM_BLACK\" = 'yes' ]"
+chk "مربع شمارهٔ غلط قرمز است" "[ \"\$WRONG_NUM\" = 'yes' ]"
+chk "دور گزینهٔ غلط قرمز نیست" "[ \"\$WRONG_FRAME\" = 'yes' ]"
+chk "متن پاسخ رنگ پیش‌زمینه دارد" "[ \"\$ANSWER_TEXT\" = 'yes' ]"
 chk "keyframes فنری ar-card-in" "grep -q '@keyframes ar-card-in' '$R/runner.css'"
 chk "keyframes ar-ok-pulse" "grep -q '@keyframes ar-ok-pulse' '$R/runner.css'"
 chk "keyframes ar-cell-in" "grep -q '@keyframes ar-cell-in' '$R/runner.css'"
@@ -196,23 +225,24 @@ echo "── آزمون (۱.۵ج) ──"
 EXAM="$SRC/components/app/exam-player.tsx"
 ADP="$SRC/components/app/_runner/adapters.ts"
 
-chk "آزمون از AnswerRunner استفاده می‌کند" "grep -q 'AnswerRunner' '$EXAM'"
-chk "آزمون از examToRunner استفاده می‌کند" "grep -q 'examToRunner' '$EXAM'"
+chk "آزمون از قاب ExamFrame استفاده می‌کند" "grep -q 'import { ExamFrame }' '$EXAM'"
+chk "سؤال‌های آزمون از آداپتر تبدیل می‌شوند" "grep -q 'import { examToRunner }' '$EXAM' && grep -q 'questions.map(examToRunner)' '$EXAM'"
 chk "examToRunner در adapters هست" "grep -q 'export function examToRunner' '$ADP'"
 
-# پاسخ درست در آزمون نباید فاش شود
-chk "آزمون revealCorrect: false دارد" "grep -q 'revealCorrect: false' '$EXAM'"
+# حالت آزمون جواب درست را تا ارسال نهایی آشکار نمی‌کند.
+chk "ExamFrame فقط در تمرین جواب را آشکار می‌کند" "grep -Fq \"mode === 'practice' && answered\" '$SRC/components/app/_runner/ExamFrame.tsx'"
+chk "پاسخ آزمون در پاسخ create ارسال نمی‌شود" "! grep -Fq 'correctChoice: q.correctChoice' '$SRC/app/api/exam/create/route.ts' && ! grep -Fq 'explanation: q.explanation' '$SRC/app/api/exam/create/route.ts'"
 chk "آزمون correctMap نمی‌سازد" "! grep -q 'correctMap:' '$EXAM'"
 
-# نقشه و نشان از runner می‌آید، نه پیاده‌سازی جدا
-chk "نقشهٔ آزمون از runner می‌آید (map=)" "grep -q 'map={{' '$EXAM'"
-chk "کاربرگ تکراری دسکتاپ حذف شد" "! grep -q 'کاربرگ پاسخ</h3>' '$EXAM'"
-chk "گرید تکراری موبایل حذف شد" "! grep -q 'Mobile answer grid' '$EXAM'"
+# نقشه از وضعیت ایندکس‌محور ExamFrame می‌آید.
+chk "نقشهٔ آزمون از runner state می‌آید" "grep -q 'answers={answersByIndex}' '$EXAM' && grep -q 'onJump={goToQuestion}' '$EXAM'"
+chk "کاربرگ تکراری دسکتاپ حذف شده" "! grep -q 'کاربرگ پاسخ</h3>' '$EXAM'"
+chk "گرید تکراری موبایل حذف شده" "! grep -q 'Mobile answer grid' '$EXAM'"
 
-# منطق ثبت دست‌نخورده
-chk "setAnswer دست‌نخورده است" "grep -q 'setAnswer(q.id, one)' '$EXAM'"
-chk "toggleFlag دست‌نخورده است" "grep -q 'toggleFlag(q.id)' '$EXAM'"
-chk "goToQuestion دست‌نخورده است" "grep -q 'goToQuestion(i)' '$EXAM'"
+# callbackها وضعیت store را با مبنای صحیح به‌روز می‌کنند.
+chk "انتخاب آزمون ۰مبنا را به setAnswer یک‌مبنا می‌کند" "grep -Fq 'setAnswer(q.id, zeroBased + 1)' '$EXAM'"
+chk "نشان آزمون به store وصل است" "grep -Fq 'toggleFlag(q.id)' '$EXAM'"
+chk "پرش نقشه به goToQuestion وصل است" "grep -q 'onJump={goToQuestion}' '$EXAM'"
 
 # ══════════ باگ دکمهٔ ناوبری (کشف ۲۰۲۶-۱۲-۰۹) ══════════
 echo ""

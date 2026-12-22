@@ -9,7 +9,7 @@ import { buildGoalPlan, jalaliToIso } from '@/lib/smart-planner';
 // POST: save wizard data and generate the SMART goal-based plan
 export async function POST(req: Request) {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const { studyDays, hoursPerDay, startTime, examDate, dailyGoalMinutes, focusSubjects, examType } = body;
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
 // GET: check if user has completed wizard
 export async function GET() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const plan = await db.studyPlan.findFirst({
     where: { userId: user.id, strategy: 'goal' },

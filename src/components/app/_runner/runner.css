@@ -180,7 +180,7 @@
 }
 
 /* ═══ باگ ۱۳ — زمینهٔ سؤال در ExamFrame ═══ */
-.shell-body .stem-ctx {
+.xk .shell-body .stem-ctx {
   font-size: .86rem;
   line-height: 1.85;
   opacity: .72;
@@ -190,7 +190,7 @@
 
 /* ═══ باگ ۱۴ — کادر توضیح پاسخ ═══
    پنل قبلاً فقط گزینهٔ درست را نشان می‌داد و «چرا» را حذف می‌کرد. */
-.shell-body .answer .explain {
+.xk .shell-body .answer .explain {
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--ar-line-2, rgba(128,128,128,.22));

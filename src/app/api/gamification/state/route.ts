@@ -8,7 +8,7 @@ import { getGamificationState } from '@/lib/gamification';
 // GET: full gamification state for HUD
 export async function GET() {
   const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 401 });
 
   const state = await getGamificationState(user.id);
   if (!state) return NextResponse.json({ error: 'state not found' }, { status: 500 });

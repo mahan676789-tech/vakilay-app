@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { getDefaultUser } from '@/lib/auth';
+import { checkAdmin, logAdminAction } from '@/lib/admin';
 
 // POST: update about-us content
 export async function POST(req: Request) {
-  const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  const auth = await checkAdmin();
+  if ('error' in auth) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
   const body = await req.json().catch(() => ({}));
   const { mission, vision, team, features, contact, version } = body;
@@ -27,5 +27,8 @@ export async function POST(req: Request) {
     }
   }
 
+  for (const update of updates) {
+    await logAdminAction(auth.user.id, auth.user.name, 'update', 'appConfig', update.key, { key: update.key });
+  }
   return NextResponse.json({ success: true, updated: updates.length });
 }
