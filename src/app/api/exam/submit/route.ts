@@ -102,7 +102,7 @@ export async function POST(req: Request) {
      چون زمان فعال هرگز نمی‌تواند از کل زمان از شروع بیشتر باشد. */
   const rawClient = Number((body as { durationSec?: unknown })?.durationSec);
   const durationSec = Number.isFinite(rawClient) && rawClient > 0
-    ? Math.min(Math.floor(rawClient), wallSec)
+    ? Math.max(1, Math.min(Math.floor(rawClient), wallSec))
     : wallSec;
 
   // Clear old answers and save new ones

@@ -28,7 +28,7 @@ export interface PracticeQuestion {
   realQuestionId?: string;
 }
 
-export type PracticeMode = 'subject' | 'random' | 'mistakes' | 'unlimited' | 'chapter' | 'truefalse' | 'blank' | 'flashcard-session';
+export type PracticeMode = 'subject' | 'mistakes' | 'chapter' | 'truefalse' | 'flashcard-session';
 
 interface PracticeAnswer {
   choice: number;
@@ -94,8 +94,11 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
   startSession: (questions, mode, label) => {
     /* ── آیا برای همین مبحث، جلسهٔ نیمه‌تمام هست؟ ── */
     let restored = null;
+    /* «اشتباهات من» و «مرور نشان‌شده‌ها» همیشه باید سؤال‌های تازه بیاورند؛
+       ادامهٔ جلسهٔ قدیمی آن‌ها را غلط نشان می‌داد. */
+    const FRESH_ONLY_LABELS = ['اشتباهات من', 'مرور نشان‌شده‌ها'];
     try {
-      restored = loadPracticeResumeFor(label);
+      restored = FRESH_ONLY_LABELS.includes(label) ? null : loadPracticeResumeFor(label);
     } catch {
       /* localStorage در حالت خصوصی — بی‌صدا نادیده بگیر */
       restored = null;
@@ -249,7 +252,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     /* ═══ ۲۰۲۶-۱۲-۱۰ — جلسهٔ تمام‌شده نباید ادامه پیشنهاد بدهد ═══
        همان باگ آزمون: اگر ذخیره پاک نشود، جلسهٔ مرده دوباره
        برمی‌گردد. حالا همان لحظه پاک می‌شود. */
-    try { clearPracticeResume(); } catch { /* ignore */ }
+    try { clearPracticeResume(state.modeLabel); } catch { /* ignore */ }
 
     set({
       sessionResult: {

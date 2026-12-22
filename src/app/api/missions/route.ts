@@ -1,3 +1,5 @@
+import { COINS_ENABLED } from '@/lib/xp-config';
+import { XP_ENABLED } from '@/lib/xp-config';
 // Always dynamic: per-user / live DB state — never cache
 export const dynamic = 'force-dynamic';
 
@@ -94,14 +96,14 @@ export async function POST(req: Request) {
   });
 
   // Award XP and coins
-  const newXp = user.xp + um.mission.xpReward;
-  const newLevel = Math.floor(Math.sqrt(newXp / 50)) + 1;
+  const newXp = XP_ENABLED ? user.xp + um.mission.xpReward : user.xp;
+  const newLevel = XP_ENABLED ? Math.floor(Math.sqrt(newXp / 50)) + 1 : user.level;
   await db.user.update({
     where: { id: user.id },
     data: {
       xp: newXp,
       level: newLevel,
-      coins: { increment: um.mission.coinReward },
+      coins: { increment: COINS_ENABLED ? um.mission.coinReward : 0 },
     },
   });
 
@@ -111,15 +113,15 @@ export async function POST(req: Request) {
       userId: user.id,
       type: 'mission',
       title: `ماموریت «${um.mission.title}» تکمیل شد`,
-      detail: `${um.mission.xpReward} امتیاز اضافه دریافت کردید`,
+      detail: 'ماموریت روزانه تکمیل شد',
       xp: um.mission.xpReward,
     },
   });
 
   return NextResponse.json({
     success: true,
-    xpEarned: um.mission.xpReward,
-    coinsEarned: um.mission.coinReward,
+    xpEarned: XP_ENABLED ? um.mission.xpReward : 0,
+    coinsEarned: COINS_ENABLED ? um.mission.coinReward : 0,
     leveledUp: newLevel > user.level,
     newLevel,
   });

@@ -89,6 +89,7 @@ export async function GET() {
         subjectIcon: s.icon,
         questionCount: t._count.questions,
         duration: t.lesson?.duration || 10,
+        hasLesson: !!t.lesson && t.lesson.isUserCreated !== true,
         isRead,
         mastery,
         masteryTier: getMasteryTier(mastery),
@@ -102,6 +103,7 @@ export async function GET() {
 
   // Sort by priority (highest first) and take top 3
   const recommendations = allTopics
+    .filter(t => t.hasLesson)
     .sort((a, b) => b.priority - a.priority)
     .slice(0, 3);
 

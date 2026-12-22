@@ -501,7 +501,6 @@ export function CheckpointBlock({ checkpoint, onCompleted }: Props) {
       if (d.xpEarned > 0) {
         setXpFloat(d.xpEarned);
         window.setTimeout(() => setXpFloat(null), 1700);
-        toast.success(<><span dir="ltr">+{toFaDigits(d.xpEarned)}</span> امتیاز تجربه</>);
         window.dispatchEvent(new CustomEvent('vakilo:gamification', { detail: { type: 'xp_gained', data: { xpEarned: d.xpEarned } } }));
       }
     } catch (e: unknown) {
@@ -533,22 +532,6 @@ export function CheckpointBlock({ checkpoint, onCompleted }: Props) {
 
   return (
     <div className="cp-block" data-cp-id={checkpoint.id} ref={blockRef}>
-      {/* v11: عدد XP شناور — حس برد به سبک دولینگو */}
-      <AnimatePresence>
-        {xpFloat !== null && (
-          <motion.div
-            key="xp-float"
-            initial={{ opacity: 0, y: 16, scale: 0.7 }}
-            animate={{ opacity: 1, y: -42, scale: 1 }}
-            exit={{ opacity: 0, y: -58 }}
-            transition={{ duration: 1.05, ease: 'easeOut' }}
-            className="pointer-events-none absolute inset-x-0 top-14 z-10 text-center text-lg font-extrabold"
-            style={{ color: 'var(--gold, #E86747)', textShadow: '0 2px 14px rgba(232,103,71,.65)' }}
-          >
-            <span dir="ltr" style={{ display: 'inline-block', unicodeBidi: 'isolate' }}>+{toFaDigits(xpFloat)} XP</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
       {/* هدر */}
       <div className="cp-head">
         <div className="flex items-center gap-2 min-w-0">

@@ -31,7 +31,11 @@ const EXAM_TYPES = [
 
 export const EXAM_TYPE_LABELS: Record<string, string> = {
   vekalat: 'کانون وکلا',
-  eskoda: 'اسکودا' };
+  eskoda: 'اسکودا',
+  // برچسب‌های قدیمی: فقط برای نمایش هدف‌های ذخیره‌شدهٔ کاربران قبلی
+  qazaviat: 'قضاوت',
+  sardaftari: 'سردفتری',
+};
 
 export function StudyWizard({ onComplete, onClose }: { onComplete: () => void; onClose: () => void }) {
   const [step, setStep] = useState(0);

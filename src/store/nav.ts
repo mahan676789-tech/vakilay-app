@@ -10,7 +10,6 @@ export type View =
   | { name: 'lesson'; topicId: string; focusMode?: boolean }
   | { name: 'quiz-result'; attemptId: string }
   | { name: 'achievements' }
-  | { name: 'avatar-shop' }
   | { name: 'activities' }
   | { name: 'analytics' }
   | { name: 'exam-config' }

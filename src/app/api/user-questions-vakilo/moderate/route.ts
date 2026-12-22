@@ -1,3 +1,4 @@
+import { COINS_ENABLED } from '@/lib/xp-config';
 // Always dynamic: per-user / live DB state — never cache
 export const dynamic = 'force-dynamic';
 
@@ -103,7 +104,7 @@ export async function POST(req: Request) {
     await addXp(question.authorId, xpAmount);
     await db.user.update({
       where: { id: question.authorId },
-      data: { coins: { increment: coinAmount } },
+      data: { coins: { increment: COINS_ENABLED ? coinAmount : 0 } },
     });
 
     // Check for "question-creator" badge (3 approved questions)

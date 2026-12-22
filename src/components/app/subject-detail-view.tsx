@@ -345,7 +345,7 @@ export function SubjectDetailView({ slug }: { slug: string }) {
       </div>
 
       <div className="text-center text-xs text-muted-foreground pt-2">
-        برای هر مبحث ابتدا درس را بخوانید و سپس آزمون مبحث را بدهید تا بیشترین امتیاز را کسب کنید
+        برای هر مبحث ابتدا درس را بخوانید و سپس آزمون مبحث را بدهید تا به خوبی مسلط شوید
       </div>
     </div>
   );

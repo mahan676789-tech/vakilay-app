@@ -316,13 +316,13 @@ function RichLessonViewInner({ html, css, topicId, subjectId, topicTitle, questi
               body: JSON.stringify({ topicId, correct, total }),
             });
             const d = await r.json();
-            if (!r.ok) throw new Error(d.error || 'خطا در ثبت امتیاز');
+            if (!r.ok) throw new Error(d.error || 'خطا در ثبت');
             if (d.alreadyAwarded) {
-              toast.info('امتیاز این درسنامه قبلاً ثبت شده است');
+              toast.info('این درسنامه قبلاً ثبت شده است');
               return;
             }
             if (d.xpEarned > 0) {
-              toast.success(`آفرین! ${toFaDigits(correct)} پاسخ درست از ${toFaDigits(total)} — +${toFaDigits(d.xpEarned)} امتیاز XP${d.perfect ? ' و پاداش کامل بودن 🏆' : ''}`);
+              toast.success(`آفرین! ${toFaDigits(correct)} پاسخ درست از ${toFaDigits(total)}`);
               window.dispatchEvent(new CustomEvent('vakilo:gamification', { detail: { type: 'xp_gained', data: { xpEarned: d.xpEarned } } }));
             }
           } catch {
@@ -731,7 +731,7 @@ const CHECKPOINT_CSS = `
 }
 :where(html.light) .cp-prev{color:#52525B;border-color:rgba(20,20,22,.14)}
 .cp-prev:hover:not(:disabled){border-color:rgba(232,103,71,.4);color:#F68656;transform:translateY(-1px)}
-:where(html.light) .cp-prev:hover:not(:disabled){color:#45348F;border-color:rgba(232,103,71,.55)}
+:where(html.light) .cp-prev:hover:not(:disabled){color:#8F4F34;border-color:rgba(232,103,71,.55)}
 .cp-prev:disabled{opacity:.4;cursor:default;transform:none}
 
 /* نتیجه */
@@ -770,7 +770,7 @@ const CHECKPOINT_CSS = `
   font-size:.8rem;font-weight:800;cursor:pointer;transition:all .18s;
   background:rgba(232,103,71,.10);border:1.5px solid var(--goldline,rgba(232,103,71,.38));color:var(--gold2,#F68656);
 }
-:where(html.light) .rl-root .rl-law-chip{color:#45348F}
+:where(html.light) .rl-root .rl-law-chip{color:#8F4F34}
 .rl-root .rl-law-chip:hover{transform:translateY(-1px);box-shadow:0 5px 14px -6px rgba(232,103,71,.5);background:rgba(232,103,71,.16)}
 
 /* ─── کاهش کادرها: متن ساده‌تر، فضای بیشتر ─── */

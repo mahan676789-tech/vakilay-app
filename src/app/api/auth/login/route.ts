@@ -3,16 +3,9 @@ export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { getDefaultUser, verifyPassword, SESSION_COOKIE } from '@/lib/auth';
-
-const MOBILE_RE = /^(?:\+98|0098|98|0)?9\d{9}$/;
-
-function normalizePhone(raw: string): string | null {
-  const m = raw.replace(/[\s-]/g, '').match(MOBILE_RE);
-  if (!m) return null;
-  const digits = m[0].replace(/^\+98|^0098|^98/, '0');
-  return digits.startsWith('0') ? digits : `0${digits}`;
-}
+import { verifyPassword, issueSession, sessionCookieName, sessionCookieOptions, PasswordHashCapacityError } from '@/lib/auth';
+import { consumeAuthRateLimit } from '@/lib/auth-rate-limit';
+import { normalizeIranianPhone } from '@/lib/phone';
 
 // POST: login with موبایل / ایمیل / نام کاربری قدیمی + رمز عبور
 export async function POST(req: Request) {
@@ -26,19 +19,43 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'شماره/ایمیل و رمز عبور الزامی است' }, { status: 400 });
   }
 
-  // Also ensure a default user exists for fallback scenarios
-  await getDefaultUser();
-
   const or: Array<Record<string, string>> = [
     { email: identifier.toLowerCase() },
     { email: `${identifier.toLowerCase()}@vakilo.ir` }, // legacy usernames
   ];
-  const phone = normalizePhone(identifier);
+  const phone = normalizeIranianPhone(identifier);
   if (phone) or.push({ phone });
-
   const user = await db.user.findFirst({ where: { OR: or } });
 
-  if (!user || !verifyPassword(password, user.passwordHash)) {
+  let throttle;
+  try {
+    // Use the resolved account ID so accepted aliases share the same bucket.
+    throttle = await consumeAuthRateLimit(req, 'login', user?.id ?? '');
+  } catch (error) {
+    console.error('[auth/login] rate-limit store unavailable', error);
+    return NextResponse.json({ error: 'ورود موقتاً در دسترس نیست؛ دوباره تلاش کن' }, { status: 503 });
+  }
+  if (!throttle.allowed) {
+    return NextResponse.json(
+      { error: 'تعداد تلاش‌های ورود زیاد است؛ کمی بعد دوباره امتحان کن' },
+      { status: 429, headers: { 'Retry-After': String(throttle.retryAfterSeconds) } },
+    );
+  }
+
+  if (password.length > 72 && !user) {
+    // Bound expensive work for unknown accounts without locking out an existing
+    // legacy account whose scrypt hash was made from a longer password.
+    return NextResponse.json({ error: 'اطلاعات ورود اشتباه است' }, { status: 401 });
+  }
+
+  let passwordValid = false;
+  try {
+    passwordValid = Boolean(user && await verifyPassword(password, user.passwordHash));
+  } catch (error) {
+    if (!(error instanceof PasswordHashCapacityError)) throw error;
+    return NextResponse.json({ error: 'سرور موقتاً مشغول است؛ کمی بعد دوباره تلاش کن' }, { status: 503 });
+  }
+  if (!user || !passwordValid) {
     return NextResponse.json({ error: 'اطلاعات ورود اشتباه است' }, { status: 401 });
   }
 
@@ -46,11 +63,15 @@ export async function POST(req: Request) {
     success: true,
     user: { id: user.id, name: user.name, email: user.email, phone: user.phone, role: user.role },
   });
-  res.cookies.set(SESSION_COOKIE, user.id, {
-    httpOnly: true,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: 60 * 60 * 24 * 365,
-  });
+  let token: string;
+  try {
+    token = await issueSession(user.id, user.passwordHash!);
+  } catch (error) {
+    if (error instanceof Error && error.message === 'credentials changed') {
+      return NextResponse.json({ error: 'اطلاعات ورود اشتباه است' }, { status: 401 });
+    }
+    throw error;
+  }
+  res.cookies.set(sessionCookieName(), token, sessionCookieOptions());
   return res;
 }

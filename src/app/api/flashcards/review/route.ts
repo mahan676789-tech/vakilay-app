@@ -1,3 +1,4 @@
+import { HEARTS_ENABLED } from '@/lib/xp-config';
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { getDefaultUser } from '@/lib/auth';
@@ -109,7 +110,7 @@ export async function POST(req: Request) {
   });
   // Use a simpler approach: every 10th flashcard review session grants a heart
   let heartRecovered = false;
-  if (reviewedCount > 0 && reviewedCount % heartsThreshold === 0) {
+  if (HEARTS_ENABLED && reviewedCount > 0 && reviewedCount % heartsThreshold === 0) {
     const result = await recoverHearts(user.id);
     // Note: recoverHearts is for time-based recovery; here we want to FORCE-add 1 heart
     // Actually, the spec says "تمرین مرور فلش‌کارت ده کارتی یک قلب فوری" — review 10 cards = +1 heart instantly

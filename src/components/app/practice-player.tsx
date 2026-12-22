@@ -14,7 +14,7 @@ import CountUp from '@/components/react-bits/CountUp';
 import { X, Check, Clock, Zap, Target, Award, RotateCcw, AlertCircle, BookText, CheckCircle2, XCircle } from 'lucide-react';
 import { ExamFrame } from './_runner/ExamFrame';
 import type { RunnerQuestion } from './_runner/types';
-import { practiceToRunner } from './_runner/adapters';
+import { practiceToRunner, type PracticeQuestionRaw } from './_runner/adapters';
 import './_runner/exam2.css';
 import { ReportModal } from './_runner/ReportModal';
 import { toFaDigits, getIcon, getColor } from '@/lib/icons';
@@ -232,10 +232,10 @@ export function PracticePlayer() {
   };
 
   /* ─── تبدیل به ExamFrame ─── */
-  const runnerQ: RunnerQuestion = practiceToRunner(q, currentIndex);
+  const runnerQ: RunnerQuestion = practiceToRunner(q as unknown as PracticeQuestionRaw, currentIndex);
 
   /* همهٔ سؤالات با correctChoice — ExamFrame خودش reveal را کنترل می‌کند */
-  const allRunnerQs: RunnerQuestion[] = questions.map((qq, i) => practiceToRunner(qq, i));
+  const allRunnerQs: RunnerQuestion[] = questions.map((qq, i) => practiceToRunner(qq as unknown as PracticeQuestionRaw, i));
 
   const answersByIndex: Record<number, number> = {};
   questions.forEach((qq, i) => {
@@ -420,16 +420,6 @@ function SessionSummary({
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-2 mb-6">
-          <motion.div
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="glass-card rounded-xl p-3 text-center"
-          >
-            <Zap className="w-5 h-5 mx-auto mb-1 text-[var(--gold)]" />
-            <p className="text-lg font-bold tabular-nums">+<CountUp to={result.xp} fa duration={1.6} /></p>
-            <p className="text-[10px] text-muted-foreground">امتیاز</p>
-          </motion.div>
           <motion.div
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}

@@ -214,12 +214,7 @@ export function AchievementsView() {
                                 <CheckCircle2 className="w-3 h-3 ml-1" />
                                 {b.earnedAt ? formatRelativeTime(b.earnedAt) : 'کسب شده'}
                               </Badge>
-                            ) : (
-                              <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
-                                <Gem className="w-3 h-3" />
-                                +{toFaDigits(b.xpReward)} امتیاز
-                              </span>
-                            )}
+                            ) : null}
                           </div>
                         </div>
                       </div>
@@ -235,8 +230,7 @@ export function AchievementsView() {
       <Card className="bg-muted/30">
         <CardContent className="p-5 text-center">
           <p className="text-sm text-muted-foreground leading-7">
-            برای کسب نشان‌های پلاتینی، باید به سطح ۲۰ برسید یا ۱۰۰ روز پیاپی فعال باشید.
-            هر نشان پلاتینی ۵۰۰ امتیاز اضافه دارد!
+            برای کسب نشان‌های پلاتینی، باید ۱۰۰ روز پیاپی فعال باشید.
           </p>
         </CardContent>
       </Card>

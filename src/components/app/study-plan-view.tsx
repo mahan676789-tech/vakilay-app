@@ -71,7 +71,7 @@ export function StudyPlanView() {
     });
     if (r.ok) {
       const result = await r.json();
-      toast.success(`+${toFaDigits(result.xpEarned)} امتیاز!`, { description: 'کار انجام شد' });
+      toast.success('کار انجام شد');
       // Vibrate if available
       if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(50);
       loadData();

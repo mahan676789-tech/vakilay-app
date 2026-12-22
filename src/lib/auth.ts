@@ -1,55 +1,149 @@
 import { db } from '@/lib/db';
-import { randomBytes, scryptSync, timingSafeEqual } from 'crypto';
+import type { Prisma } from '@prisma/client';
+import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 
-// ---------- Password hashing (scrypt with per-user salt) ----------
-export function hashPassword(password: string): string {
-  const salt = randomBytes(16).toString('hex');
-  const hash = scryptSync(password, salt, 64).toString('hex');
-  return `${salt}:${hash}`;
+// scrypt is asynchronous and bounded: no synchronous CPU work on the request
+// event loop, at most four active jobs, and a finite queue against CPU/memory DoS.
+const SCRYPT_CONCURRENCY = 2;
+const SCRYPT_QUEUE_LIMIT = 8;
+export class PasswordHashCapacityError extends Error {
+  constructor() { super('password hashing capacity reached'); this.name = 'PasswordHashCapacityError'; }
+}
+const scryptWaiters: Array<() => void> = [];
+let activeScrypt = 0;
+
+function deriveScrypt(password: string, salt: string): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const start = () => {
+      activeScrypt += 1;
+      scrypt(password, salt, 64, { N: 16_384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (error, key) => {
+        activeScrypt -= 1;
+        const next = scryptWaiters.shift();
+        if (next) next();
+        if (error) reject(error);
+        else resolve(key as Buffer);
+      });
+    };
+    if (activeScrypt < SCRYPT_CONCURRENCY) {
+      start();
+      return;
+    }
+    if (scryptWaiters.length >= SCRYPT_QUEUE_LIMIT) {
+      reject(new PasswordHashCapacityError());
+      return;
+    }
+    scryptWaiters.push(start);
+  });
 }
 
-export function verifyPassword(password: string, stored: string | null | undefined): boolean {
+// ---------- Password hashing (async scrypt with per-user salt) ----------
+export async function hashPassword(password: string): Promise<string> {
+  if (password.length > 72) throw new Error('password too long');
+  const salt = randomBytes(16).toString('hex');
+  const hash = await deriveScrypt(password, salt);
+  return `${salt}:${hash.toString('hex')}`;
+}
+
+export async function verifyPassword(password: string, stored: string | null | undefined): Promise<boolean> {
+  // Do not apply the new-password length policy to verification: legacy scrypt
+  // hashes were created from longer inputs and must remain usable for login.
   if (!stored || !stored.includes(':')) return false;
   const [salt, hash] = stored.split(':');
   try {
-    const test = scryptSync(password, salt, 64);
+    const test = await deriveScrypt(password, salt);
     const expected = Buffer.from(hash, 'hex');
     return expected.length === test.length && timingSafeEqual(expected, test);
-  } catch {
+  } catch (error) {
+    if (error instanceof PasswordHashCapacityError) throw error;
     return false;
   }
 }
 
-// ---------- Session cookie helpers ----------
-export const SESSION_COOKIE = 'vakilo_uid';
+// A legacy user ID is never a valid bearer credential.
+export const SESSION_COOKIE = '__Host-vakilo_session';
+const SESSION_SECONDS = 60 * 60 * 24 * 365;
+const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/; // 32 CSPRNG bytes in canonical base64url
+const SESSION_CLEANUP_INTERVAL = 5 * 60 * 1000;
+let lastSessionCleanupAt = 0;
 
-// Helper to get the current user.
-// 1) If a session cookie (vakilo_uid) exists and matches a user → that user.
-// 2) Otherwise fall back to the first (default) user, creating it if needed.
-export async function getDefaultUser() {
-  // Try session cookie (server-side request scope only)
-  try {
-    const { cookies } = await import('next/headers');
-    const store = await cookies();
-    const uid = store.get(SESSION_COOKIE)?.value;
-    if (uid) {
-      const sessionUser = await db.user.findUnique({ where: { id: uid } });
-      if (sessionUser) return sessionUser;
+export async function cleanupExpiredSessions() {
+  const nowMs = Date.now();
+  if (nowMs - lastSessionCleanupAt < SESSION_CLEANUP_INTERVAL) return;
+  const now = new Date(nowMs);
+  await db.authSession.deleteMany({ where: { expiresAt: { lte: now } } });
+  lastSessionCleanupAt = nowMs;
+}
+
+function tokenHash(token: string) {
+  return createHash('sha256').update(token, 'utf8').digest('hex');
+}
+
+/** Hash a well-formed bearer token for use in an AuthSession query. */
+export function getSessionTokenHash(token: string) {
+  if (!TOKEN_PATTERN.test(token)) throw new Error('invalid session token');
+  return tokenHash(token);
+}
+
+/** Create a session inside a caller-owned transaction (e.g. with a guest user). */
+export async function createSessionInTransaction(tx: Prisma.TransactionClient, userId: string) {
+  const token = randomBytes(32).toString('base64url');
+  await tx.authSession.create({ data: {
+    tokenHash: tokenHash(token), userId,
+    expiresAt: new Date(Date.now() + SESSION_SECONDS * 1000),
+  } });
+  return token;
+}
+
+export async function issueSession(userId: string, verifiedPasswordHash?: string) {
+  // Serialize verification with password change/revocation. A stale successful
+  // verification must not create a new session after credentials were changed.
+  return db.$transaction(async (tx) => {
+    if (verifiedPasswordHash !== undefined) {
+      const current = await tx.user.findUnique({ where: { id: userId }, select: { passwordHash: true } });
+      if (!current || current.passwordHash !== verifiedPasswordHash) throw new Error('credentials changed');
     }
-  } catch {
-    // Not in a request scope (e.g. script) — fall through
-  }
+    return createSessionInTransaction(tx, userId);
+  });
+}
 
-  const user = await db.user.findFirst({ orderBy: { createdAt: 'asc' } });
-  if (!user) {
-    return db.user.create({
-      data: {
-        name: 'دانشجوی حقوق',
-        email: 'student@hoghousyar.ir',
-      },
-    });
+// Secure in all environments; browsers generally require HTTPS (localhost may be exempt).
+export function sessionCookieName() { return SESSION_COOKIE; }
+export function sessionCookieOptions(maxAge = SESSION_SECONDS) {
+  return { httpOnly: true, sameSite: 'lax' as const, secure: true, path: '/', maxAge };
+}
+
+export async function getSessionToken() {
+  const { cookies } = await import('next/headers');
+  const token = (await cookies()).get(sessionCookieName())?.value;
+  return token && TOKEN_PATTERN.test(token) ? token : null;
+}
+
+export async function revokeSession(token: string | null) {
+  if (token && TOKEN_PATTERN.test(token)) {
+    await db.authSession.deleteMany({ where: { tokenHash: tokenHash(token) } });
   }
-  return user;
+}
+
+export async function getDefaultUser() {
+  await cleanupExpiredSessions();
+  const token = await getSessionToken();
+  if (!token) return null;
+  const hash = tokenHash(token);
+  const session = await db.authSession.findUnique({
+    where: { tokenHash: hash }, include: { user: true },
+  });
+  if (!session) return null;
+
+  const now = new Date();
+  if (session.expiresAt.getTime() <= now.getTime()) {
+    // Delete only the expired session observed above. The predicate keeps a
+    // concurrent replacement/refresh from being removed accidentally.
+    await db.authSession.deleteMany({
+      where: { tokenHash: hash, expiresAt: { lte: now } },
+    });
+    return null;
+  }
+  return session.user;
 }
 
 const todayStr = () => new Date().toISOString().slice(0, 10);

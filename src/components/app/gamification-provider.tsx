@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { LevelUpModal } from './level-up-modal';
 import { useSoundSettingsSync, feedback } from '@/lib/sound';
 
 // v21: سیستم قلب حذف شد (درخواست کاربر) — فقط XP، سطح و دستاورد باقی مانده
@@ -51,14 +50,6 @@ export function GamificationProvider({ children }: { children: React.ReactNode }
   return (
     <>
       {children}
-
-      {/* Level up modal */}
-      {levelUps.length > 0 && (
-        <LevelUpModal
-          levelUps={levelUps}
-          onClose={() => setLevelUps([])}
-        />
-      )}
     </>
   );
 }

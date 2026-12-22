@@ -28,8 +28,10 @@ export function GridBackdrop() {
 
     const onScroll = () => {
       target = window.scrollY;
+      if (typeof start === 'function') start();
     };
 
+    let running = false;
     const tick = () => {
       // میان‌یابی نرم — پارالاکس با تأخیرِ مطلوب، نه چسبیده به اسکرول
       current += (target - current) * 0.09;
@@ -37,11 +39,22 @@ export function GridBackdrop() {
       const n = glowRef.current;
       if (g) g.style.transform = `translate3d(0, ${(-current * 0.12).toFixed(2)}px, 0)`;
       if (n) n.style.transform = `translate3d(0, ${(-current * 0.22).toFixed(2)}px, 0)`;
-      raf = window.requestAnimationFrame(tick);
+      // وقتی به هدف رسید، حلقه را متوقف کن (مصرف CPU و باتری)
+      if (Math.abs(target - current) > 0.05) {
+        raf = window.requestAnimationFrame(tick);
+      } else {
+        running = false;
+      }
+    };
+    const start = () => {
+      if (!running) {
+        running = true;
+        raf = window.requestAnimationFrame(tick);
+      }
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    raf = window.requestAnimationFrame(tick);
+    start();
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.cancelAnimationFrame(raf);
