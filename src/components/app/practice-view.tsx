@@ -194,7 +194,7 @@ export function PracticeView() {
             onChange={(i) => switchMode((Object.keys(MODE_META) as ModeKey[])[i])}
             color="#C14E33"
             activeTextColor="#ffffff"
-            colors={['#E86747', '#F68656', '#E86747', '#8f79ec']}
+            colors={['#E86747', '#F68656', '#E86747', '#EC9B79']}
             size="sm"
             frame={false}
             theme={appTheme}

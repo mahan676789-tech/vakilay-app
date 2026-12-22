@@ -90,8 +90,6 @@ export async function POST(req: Request) {
       index: idx + 1,
       stem: q.stem,
       choices: [q.choice1, q.choice2, q.choice3, q.choice4],
-      correctChoice: q.correctChoice, // sent only after submit for security
-      explanation: q.explanation,
       difficulty: q.difficulty,
       year: q.year,
       subject: q.topic.subject,

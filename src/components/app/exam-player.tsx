@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useExamStore } from '@/store/exam';
 import { Card, CardContent } from '@/components/ui/card';
@@ -50,6 +50,7 @@ export function ExamPlayer() {
   } = useExamStore();
 
   const [timeLeft, setTimeLeft] = useState(0);
+  const submitRef = useRef<() => void>(() => {});
   const [showFinishConfirm, setShowFinishConfirm] = useState(false);
   const [showResult, setShowResult] = useState(false);
   const [reviewMode, setReviewMode] = useState(false);
@@ -74,11 +75,10 @@ export function ExamPlayer() {
       setTimeLeft(remaining);
       if (remaining <= 0) {
         clearInterval(interval);
-        handleSubmit();
+        submitRef.current(); // همیشه آخرین handleSubmit (با پاسخ‌های به‌روز)
       }
     }, 500);
     return () => clearInterval(interval);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isActive, startTime, totalSec]);
 
   /* ─── ذخیرهٔ خودکار ───
@@ -286,6 +286,7 @@ export function ExamPlayer() {
   };
 
   /* ─── تبدیل به RunnerQuestion برای ExamFrame ─── */
+  submitRef.current = () => { void handleSubmit(); };
   const runnerQuestions: RunnerQuestion[] = questions.map((raw, i) => ({
     id: raw.id,
     index: i + 1,
@@ -664,7 +665,7 @@ function ShareCard({ result, onClose }: any) {
     ctx.fillText(toFaDigits(result.score), 300, 200);
     ctx.font = '20px sans-serif';
     ctx.fillStyle = '#8B8B93';
-    ctx.fillText(`از ${toFaDigits(result.maxScore)} امتیاز`, 300, 240);
+    ctx.fillText(`از ${toFaDigits(result.maxScore)} نمره`, 300, 240);
 
     // Percentage
     const pct = Math.round((result.score / result.maxScore) * 100);

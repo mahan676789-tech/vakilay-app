@@ -170,8 +170,8 @@ export function WelcomeBanner() {
                   >
                     <GuideItem
                       icon={Trophy}
-                      title="امتیاز بگیر و رشد کن"
-                      desc="XP جمع کن، سطح بگیر، و نشان‌های طلایی کسب کن"
+                      title="مطالعه کن و پیشرفت کن"
+                      desc="درس بخوان، تمرین کن و نشان‌های خودت را بگیر"
                       color="#FBBF24"
                       softColor="rgba(251, 191, 36, 0.14)"
                     />

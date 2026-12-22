@@ -113,7 +113,6 @@ export function AnalyticsView() {
   // Chart data
   const weeklyXpData = data.weeklyStats.map((s) => ({
     name: new Date(s.date).toLocaleDateString('fa-IR', { weekday: 'short' }),
-    امتیاز: s.xpEarned,
     سوال: s.questionsAns,
   }));
 
@@ -145,20 +144,12 @@ export function AnalyticsView() {
       {/* Summary cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <SummaryCard
-          icon={Zap}
-          label="امتیاز کل"
-          value={toFaDigits(u.xp)}
-          trend={xpTrendUp ? `+${toFaDigits(data.trends.xpTrend)}٪` : `${toFaDigits(data.trends.xpTrend)}٪`}
-          trendUp={xpTrendUp}
-          gradient="from-amber-400 to-orange-500"
-        />
-        <SummaryCard
           icon={Target}
           label="دقت کلی"
           value={`${toFaDigits(u.accuracy)}٪`}
           trend={`${toFaDigits(u.totalCorrect)}/${toFaDigits(u.totalQuestions)}`}
           trendUp={u.accuracy >= 70}
-          gradient="from-violet-400 to-indigo-600"
+          gradient="from-orange-400 to-orange-600"
         />
         <SummaryCard
           icon={Award}
@@ -166,7 +157,7 @@ export function AnalyticsView() {
           value={toFaDigits(u.totalQuizzes)}
           trend={`این هفته: ${toFaDigits(data.trends.thisWeekQuizzes)}`}
           trendUp={true}
-          gradient="from-violet-400 to-purple-500"
+          gradient="from-orange-400 to-orange-500"
         />
         <SummaryCard
           icon={BookOpen}
@@ -178,56 +169,13 @@ export function AnalyticsView() {
         />
       </div>
 
-      {/* Weekly XP chart */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <TrendingUp className="w-4 h-4 text-primary" />
-            پیشرفت امتیاز در ۳۰ روز اخیر
-          </CardTitle>
-          <CardDescription className="text-xs">
-            مجموع امتیاز کسب‌شده در هر روز
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ResponsiveContainer width="100%" height={260}>
-            <LineChart data={weeklyXpData} margin={{ top: 5, right: 5, bottom: 5, left: -20 }}>
-              <defs>
-                <linearGradient id="xpGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#E86747" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="#E86747" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
-              <XAxis dataKey="name" tick={{ fontSize: 11, fontFamily: 'inherit' }} />
-              <YAxis tick={{ fontSize: 11, fontFamily: 'inherit' }} />
-              <Tooltip
-                contentStyle={{
-                  fontFamily: 'inherit',
-                  fontSize: 12,
-                  borderRadius: 8,
-                  border: '1px solid rgba(0,0,0,0.1)',
-                }}
-              />
-              <Line
-                type="monotone"
-                dataKey="امتیاز"
-                stroke="#E86747"
-                strokeWidth={3}
-                dot={{ fill: '#E86747', r: 3 }}
-                activeDot={{ r: 6, fill: '#E86747' }}
-              />
-            </LineChart>
-          </ResponsiveContainer>
-        </CardContent>
-      </Card>
 
       {/* Subject mastery radar + Difficulty pie */}
       <div className="grid lg:grid-cols-2 gap-4">
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
-              <Brain className="w-4 h-4 text-violet-500" />
+              <Brain className="w-4 h-4 text-orange-500" />
               تسلط در دروس مختلف
             </CardTitle>
             <CardDescription className="text-xs">
@@ -334,7 +282,7 @@ export function AnalyticsView() {
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
-            <Activity className="w-4 h-4 text-violet-500" />
+            <Activity className="w-4 h-4 text-orange-500" />
             پیشرفت در هر درس
           </CardTitle>
         </CardHeader>
@@ -396,7 +344,7 @@ export function AnalyticsView() {
               {data.recentAttempts.slice(0, 8).map((a) => (
                 <div key={a.id} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors">
                   <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                    a.isExam ? 'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-400' :
+                    a.isExam ? 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-400' :
                     a.accuracy >= 70 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' :
                     a.accuracy >= 50 ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400' :
                     'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-400'
@@ -419,11 +367,6 @@ export function AnalyticsView() {
                     }`}>
                       {toFaDigits(a.accuracy)}٪
                     </span>
-                    {a.xpEarned > 0 && (
-                      <Badge variant="outline" className="text-[10px] text-amber-600 border-amber-300">
-                        +{toFaDigits(a.xpEarned)}
-                      </Badge>
-                    )}
                   </div>
                 </div>
               ))}

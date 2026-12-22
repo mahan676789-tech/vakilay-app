@@ -52,7 +52,7 @@ const TIER_COLORS: Record<string, string> = {
   bronze: '#E08A2E',
   silver: '#A8A8B0',
   gold: '#E86747',
-  platinum: '#E86747',
+  platinum: '#D7DEE6',
 };
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -564,8 +564,6 @@ function paintScaleStation(
   // آستانه ایکس‌پی
   ctx.font = '700 24px ' + canvasFontFamily() + ', Tahoma, sans-serif';
   ctx.fillStyle = unlocked ? '#5B4A0F' : day ? 'rgba(26,40,72,0.62)' : gold;
-  const xpLabel = item.xp === 0 ? 'همراه همیشگی' : `${toFaDigits(item.xp)} ایکس‌پی`;
-  ctx.fillText(xpLabel, cx, cy + 90);
 }
 
 interface SignEntry {
@@ -1418,13 +1416,6 @@ export function ProgressRoad3D({ user }: { user: RoadUser }) {
             <div className="absolute inset-0 shimmer" />
           </div>
         </div>
-        <span
-          className="shrink-0 font-display text-sm sm:text-base font-extrabold tabular-nums leading-none"
-          style={{ color: 'var(--gold-light)' }}
-          title="سطح بعدی که به آن می‌رسی"
-        >
-          سطح {toFaDigits(user.level + 1)}
-        </span>
       </div>
     </div>
   );

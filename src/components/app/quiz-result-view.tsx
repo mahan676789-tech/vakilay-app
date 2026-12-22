@@ -138,12 +138,7 @@ export function QuizResultView({ attemptId }: { attemptId: string }) {
           </div>
 
           {/* Stats row */}
-          <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
-            <div className="bg-white/15 rounded-xl p-3">
-              <Zap className="w-4 h-4 mx-auto mb-1 text-amber-300" />
-              <p className="text-lg font-bold tabular-nums">+{toFaDigits(data.xpEarned)}</p>
-              <p className="text-[10px] text-white/80">امتیاز</p>
-            </div>
+          <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3">
             <div className="bg-white/15 rounded-xl p-3">
               <Target className="w-4 h-4 mx-auto mb-1 text-emerald-300" />
               <p className="text-lg font-bold tabular-nums">{toFaDigits(accuracy)}٪</p>
@@ -164,13 +159,6 @@ export function QuizResultView({ attemptId }: { attemptId: string }) {
             </div>
           )}
 
-          {/* Level up banner */}
-          {data.leveledUp && (
-            <div className="mt-4 bg-amber-400 text-amber-950 rounded-xl p-3 flex items-center justify-center gap-2 pop-in glow-pulse">
-              <Crown className="w-5 h-5" />
-              <span className="font-bold">تبریک! به سطح {toFaDigits(data.newLevel)} رسیدید</span>
-            </div>
-          )}
 
           {/* New badges */}
           {data.newBadges.length > 0 && (

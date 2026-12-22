@@ -1,7 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
-import { loadResumeFor, clearResume } from '@/lib/exam-resume';
+import { loadResume, clearResume } from '@/lib/exam-resume';
 
 export interface ExamQuestion {
   id: string;
@@ -12,6 +12,7 @@ export interface ExamQuestion {
   // فقط /api/exam/submit پس از پایان آزمون برمی‌گرداند.
   correctChoice?: number;
   explanation?: string;
+  legalRef?: string;
   difficulty: string;
   year?: string | null;
   subject?: { title: string; color: string; slug: string; icon: string };
@@ -98,9 +99,11 @@ export const useExamStore = create<ExamState>((set, get) => ({
        اینجا (تنها نقطهٔ شروع آزمون) چک می‌کنیم آیا ذخیره‌ای برای
        همین آزمون هست. اگر هست، شروع را متوقف و از ExamPlayer
        می‌خواهیم بپرسد. هیچ فایل دیگری لازم نیست عوض شود. */
-    let saved: ReturnType<typeof loadResumeFor> = null;
+    let saved: ReturnType<typeof loadResume> = null;
     try {
-      saved = loadResumeFor(data.title ?? '');
+      /* هر آزمون نیمه‌تمامی (حتی دیگری) را حفظ می‌کنیم؛ بدون پرسیدن،
+         ذخیرهٔ قبلی بی‌صدا بازنویسی می‌شد. */
+      saved = loadResume();
     } catch {
       saved = null;
     }

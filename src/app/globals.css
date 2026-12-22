@@ -89,7 +89,7 @@
 
 /* ===== Vakilo Design System — v26: مونوکروم (سیاه/سفید/خاکستری خنثی) + نارنجی به‌عنوان تنها اکسنت =====
    نام‌های --gold* و --green* میراث نامی نسخه‌های قبلی‌اند؛ مقدارشان از v26 نارنجی است.
-   پالت قبلی (بنفش یاسی #B7A6F6) در v26 به نارنجی (#E86747) تغییر کرد. */
+   پالت قبلی (بنفش یاسی #F6BEA6) در v26 به نارنجی (#E86747) تغییر کرد. */
 :root {
   --radius: 1.25rem;
   /* Backgrounds — خنثی (زینک)؛ بدون ته‌رنگ */
@@ -609,7 +609,7 @@
 .vakilo-road-sheen {
   position: absolute;
   inset: -20% 0;
-  background: linear-gradient(100deg, transparent 30%, rgba(196,181,249,0.06) 46%, rgba(246,134,86,0.10) 50%, rgba(196,181,249,0.06) 54%, transparent 70%);
+  background: linear-gradient(100deg, transparent 30%, rgba(181,201,249,0.06) 46%, rgba(246,134,86,0.10) 50%, rgba(181,201,249,0.06) 54%, transparent 70%);
   background-size: 240% 100%;
   animation: vakilo-sheen 5.5s linear infinite;
 }
@@ -633,7 +633,7 @@
 .vakilo-target-ring {
   width: 30px;
   height: 12px;
-  border: 1.5px solid rgba(196,181,249,0.9);
+  border: 1.5px solid rgba(181,201,249,0.9);
   border-radius: 999px;
   transform: translateX(-50%);
   animation: vakilo-ring 1.6s ease-out infinite;
@@ -655,9 +655,9 @@
   animation: vakilo-spin 0.9s linear infinite;
 }
 @keyframes vakilo-spin {
-  0% { box-shadow: inset 0 0 0 1.5px rgba(196,181,249,0.0); }
-  50% { box-shadow: inset 0 0 0 1.5px rgba(196,181,249,0.55); }
-  100% { box-shadow: inset 0 0 0 1.5px rgba(196,181,249,0.0); }
+  0% { box-shadow: inset 0 0 0 1.5px rgba(181,201,249,0.0); }
+  50% { box-shadow: inset 0 0 0 1.5px rgba(181,201,249,0.55); }
+  100% { box-shadow: inset 0 0 0 1.5px rgba(181,201,249,0.0); }
 }
 
 /* حالت کاهش حرکت */

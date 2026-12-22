@@ -53,7 +53,6 @@ export function ActivitiesView() {
     groups[label].push(a);
   }
 
-  const totalXp = data.activities.reduce((sum, a) => sum + a.xp, 0);
 
   return (
     <div className="space-y-5">
@@ -69,21 +68,6 @@ export function ActivitiesView() {
         </div>
       </header>
 
-      {/* Summary card */}
-      <Card className="bg-[var(--accent)] border-[var(--gold)]/30">
-        <CardContent className="p-5 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-lg">
-            <Zap className="w-6 h-6" />
-          </div>
-          <div className="flex-1">
-            <p className="text-sm text-muted-foreground">مجموع امتیاز اخیر</p>
-            <p className="text-2xl font-bold tabular-nums">
-              {toFaDigits(totalXp)} <span className="text-sm font-normal text-muted-foreground">امتیاز</span>
-            </p>
-          </div>
-          <Trophy className="w-8 h-8 text-amber-400" />
-        </CardContent>
-      </Card>
 
       {/* Timeline */}
       <div className="space-y-5">

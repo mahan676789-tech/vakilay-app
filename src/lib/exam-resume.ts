@@ -3,14 +3,16 @@
  * تصمیم مالک ۲۰۲۶-۱۲-۱۰: گزینهٔ «ب» — تایمر در حین خروج می‌ایستد.
  *
  * چرا localStorage و نه API؟
- *   چون `/api/exam/resume` وجودش معلوم نیست. اگر بنویسیم و نباشد،
- *   دوباره همان باگ دروغ (`toast.success` بدون ذخیره) تکرار می‌شود.
- *   localStorage همیشه هست، آفلاین هم کار می‌کند، و «خروج موقت»
- *   در همین مرورگر انجام می‌شود — پس همین کافی است.
+ *   این کار برای «خروج موقت» در همان مرورگر کافی و سریع است و آفلاین هم کار می‌کند.
+ *   توجه: یک روت `/api/exam/resume` در این پروژه هست، ولی ذخیرهٔ سمت سرور
+ *   برای نسخه‌ی فعلی لازم نیست. کلید ذخیره با شناسهٔ کاربر جدا شده است
+ *   (ماژول session-owner).
  *
  * اگر بعداً API سروری خواستیم، کافی است این فایل را عوض کنیم.
  * بقیهٔ کد به این جزئیات کاری ندارد.
  */
+
+import { isResumeOwnerKnown, notifyResumeChanged } from '@/lib/session-owner';
 
 const KEY = 'vakilay-exam-resume-v1';
 
@@ -50,6 +52,7 @@ export interface ResumeSnapshot {
 export function saveResume(snap: ResumeSnapshot): boolean {
   try {
     localStorage.setItem(KEY, JSON.stringify(snap));
+    notifyResumeChanged();
     return true;
   } catch {
     /* حالت خصوصی مرورگر یا پر بودن فضا */
@@ -59,6 +62,7 @@ export function saveResume(snap: ResumeSnapshot): boolean {
 
 /* ── خواندن ── */
 export function loadResume(): ResumeSnapshot | null {
+  if (!isResumeOwnerKnown()) return null; // مالکیت نامشخص: چیزی نخوان
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
@@ -82,6 +86,7 @@ export function loadResume(): ResumeSnapshot | null {
 
 /* ── پاک کردن ── */
 export function clearResume(): void {
+  notifyResumeChanged();
   try {
     localStorage.removeItem(KEY);
   } catch {

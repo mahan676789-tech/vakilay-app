@@ -524,7 +524,7 @@ export function AnalyticsDashboard() {
                 icon={Award}
                 label="بهترین نمره آزمون"
                 value={toFaDigits(data.records.bestExamScore)}
-                unit="امتیاز"
+                unit="نمره"
                 iconColor="text-[#E86747]"
               />
             </div>

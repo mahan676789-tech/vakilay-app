@@ -1,0 +1,2 @@
+# This migration targets the provider declared in schema.prisma.
+provider = "sqlite"

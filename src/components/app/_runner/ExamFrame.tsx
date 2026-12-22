@@ -159,7 +159,7 @@ function examMetrics(n: number, boxH: number, boxW: number): Cells {
        ۱. حداقل ۳ ستون — ۲ ستون هیچ‌وقت خوب نیست در ۲۴۰px
        ۲. سقف ارتفاع ۶۴px — نه ۱۴۰
        ۳. هدف نسبت ۱.۲ — تا اینجا بی‌جریمه، بعدش افت شدید
-       ۴. امتیاز: ۴۵٪ پر بودن + ۵۵٪ شکل
+       ۴. نمره: ۴۵٪ پر بودن + ۵۵٪ شکل
      ═══════════════════════════════════════════════════════════════════ */
   /* ═══ ۲۰۲۶-۱۲-۱۰ (بار دوم) ═══
      مالک گفت: «هنوز بزرگ هستند، طبق همان کاری که با هم کردیم کوچک شوند.»
@@ -373,7 +373,8 @@ export function ExamFrame({
      آیکون را layout.tsx می‌دهد (favicon); اینجا عنوان را زنده عوض می‌کنیم. */
   useEffect(() => {
     const prev = document.title;
-    document.title = 'وکیلای';
+    const kind = mode === 'practice' ? 'تمرین' : 'آزمون';
+    document.title = subjectTitle ? `${subjectTitle} — ${kind} | وکیلای` : `${kind} | وکیلای`;
     return () => { document.title = prev; };
   }, [mode, subjectTitle]);
 
