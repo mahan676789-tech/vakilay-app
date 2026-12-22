@@ -5,7 +5,7 @@ import { db } from '@/lib/db';
 export type AuthThrottleResult = { allowed: true } | { allowed: false; retryAfterSeconds: number };
 
 type Bucket = { scope: string; limit: number; windowMs: number };
-type LimitConfig = { ip: Bucket; identity?: Bucket; lifetime?: Bucket };
+type LimitConfig = { ip: Bucket; identity?: Bucket; lifetime?: Bucket; global?: Bucket };
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const CENTURY = 100 * 365 * 24 * HOUR;
@@ -26,6 +26,7 @@ const limits: Record<'login' | 'register' | 'guest', LimitConfig> = {
   },
   guest: {
     ip: { scope: 'guest:ip', limit: 4, windowMs: HOUR },
+    global: { scope: 'guest:global', limit: 500, windowMs: HOUR },
     // Hard ceiling protects the DB from cumulative test-account growth.
     lifetime: { scope: 'guest:lifetime', limit: 50_000, windowMs: CENTURY },
   },
@@ -105,11 +106,17 @@ export async function consumeAuthRateLimit(
   if (configured.identity && identity) {
     // Registration uses an IP+identifier key so an attacker cannot lock an
     // identifier for all clients. Login identity is a resolved account ID.
-    if (kind === 'login' || address) {
-      const identityKey = kind === 'register' ? `${address}\0${identity}` : identity;
+    if (kind === 'login' || address || kind === 'register') {
+      // Without a trusted IP, still enforce a per-identity registration limit.
+      const identityKey = kind === 'register' && address ? `${address}\0${identity}` : identity;
       const account = await consume(configured.identity, identityKey, now);
       if (!account.allowed) return account;
     }
+  }
+
+  if (configured.global) {
+    const global = await consume(configured.global, 'all', now);
+    if (!global.allowed) return global;
   }
 
   if (configured.lifetime) return consume(configured.lifetime, 'all', now);

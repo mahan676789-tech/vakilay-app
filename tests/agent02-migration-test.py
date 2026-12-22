@@ -124,8 +124,10 @@ for variant in ('+98 (912) 345-6789', '0098 912 345 6789', '۹۱۲۳۴۵۶۷۸۹
     try:
         apply_upgrade(collision)
         raise AssertionError(f'canonical duplicate-phone migration unexpectedly succeeded for {variant!r}')
-    except sqlite3.IntegrityError:
-        pass
+    except sqlite3.IntegrityError as exc:
+        assert '_AuthPhoneCanonicalGuard.canonical' in str(exc), (
+            f'expected canonical-phone uniqueness failure, got unrelated IntegrityError: {exc}'
+        )
     assert collision.execute('SELECT COUNT(*) FROM "User"').fetchone()[0] == 2
     assert {r[0] for r in collision.execute('SELECT "id" FROM "User"')} == {'collision-1', 'collision-2'}
     collision.close()
@@ -148,5 +150,24 @@ with tempfile.TemporaryDirectory(prefix='vakilay-baseline-fixture-') as temp_dir
     wrong_result = subprocess.run([sys.executable, str(checker), str(wrong_path)], capture_output=True, text=True)
     assert wrong_result.returncode != 0, 'verifier accepted a schema missing User.email'
     assert 'BASELINE MISMATCH' in wrong_result.stdout
+
+    extra_objects_path = Path(temp_dir) / 'extra-schema-objects.sqlite'
+    extra_db = sqlite3.connect(extra_objects_path)
+    apply_baseline(extra_db)
+    extra_db.execute('CREATE VIEW fixture_view AS SELECT id FROM "User"')
+    extra_db.execute('CREATE TRIGGER fixture_trigger AFTER INSERT ON "User" BEGIN SELECT 1; END')
+    extra_db.close()
+    extra_result = subprocess.run([sys.executable, str(checker), str(extra_objects_path)], capture_output=True, text=True)
+    assert extra_result.returncode != 0, 'verifier accepted extra view/trigger objects'
+    assert 'views/triggers' in extra_result.stdout
+
+    generated_path = Path(temp_dir) / 'generated-column.sqlite'
+    generated_db = sqlite3.connect(generated_path)
+    apply_baseline(generated_db)
+    generated_db.execute('ALTER TABLE "User" ADD COLUMN fixture_generated TEXT GENERATED ALWAYS AS (email) VIRTUAL')
+    generated_db.close()
+    generated_result = subprocess.run([sys.executable, str(checker), str(generated_path)], capture_output=True, text=True)
+    assert generated_result.returncode != 0, 'verifier accepted an extra generated column'
+    assert 'User' in generated_result.stdout
 
 print('SQLite migrations: fresh-from-zero PASS; exact-main-schema synthetic upgrade/data preserved PASS; normalized phone collision abort/no deletion PASS; read-only baseline verifier accept/reject PASS; FK/cascade PASS')

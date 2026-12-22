@@ -23,11 +23,20 @@ def describe(conn):
     columns = {}
     foreign_keys = {}
     unique_indexes = {}
+    # Include non-table schema objects so views/triggers cannot be silently
+    # added or omitted when deciding whether the baseline matches.
+    schema_objects = tuple(sorted(
+        (row[0], row[1], row[2], row[3])
+        for row in conn.execute(
+            "SELECT type, name, tbl_name, sql FROM sqlite_master "
+            "WHERE type IN ('view', 'trigger') AND name NOT LIKE 'sqlite_%'"
+        )
+    ))
     for table in sorted(tables):
         quoted = '"' + table.replace('"', '""') + '"'
         columns[table] = tuple(
             (r[1], (r[2] or '').upper(), r[3], r[4], r[5])
-            for r in conn.execute(f'PRAGMA table_info({quoted})')
+            for r in conn.execute(f'PRAGMA table_xinfo({quoted})')
         )
         foreign_keys[table] = tuple(sorted(
             (r[2], r[3], r[4], r[5].upper(), r[6].upper())
@@ -45,7 +54,7 @@ def describe(conn):
             ).fetchone()
             indexes.append((name, bool(idx[2]), origin, bool(partial), cols, definition[0] if definition else None))
         unique_indexes[table] = tuple(sorted(indexes))
-    return tables, columns, foreign_keys, unique_indexes
+    return tables, columns, foreign_keys, unique_indexes, schema_objects
 
 
 def main():
@@ -80,17 +89,19 @@ def main():
         if actual is not None:
             actual.close()
 
-    labels = ('table set', 'columns/types/nullability/defaults/PKs', 'foreign keys', 'indexes')
+    labels = ('table set', 'columns/types/nullability/defaults/PKs/generated columns', 'foreign keys', 'indexes', 'views/triggers')
     problems = []
     for label, got, want in zip(labels, actual_desc, expected_desc):
         if got == want:
             continue
         if label == 'table set':
             problems.append(f'{label}: missing={sorted(want-got)}, extra={sorted(got-want)}')
-        else:
+        elif isinstance(got, dict) and isinstance(want, dict):
             keys = set(got) | set(want)
             changed = [key for key in sorted(keys) if got.get(key) != want.get(key)]
             problems.append(f'{label} differ on: {", ".join(changed[:12])}' + (' …' if len(changed) > 12 else ''))
+        else:
+            problems.append(f'{label} differ')
     if problems:
         print('BASELINE MISMATCH — do NOT mark the baseline migration applied.')
         for problem in problems:

@@ -38,11 +38,11 @@ If `_prisma_migrations` already contains history, inspect it first; do not blind
 
 - Existing guest/local-ID sessions are not transferred. Users sign in again; old guest sessions are intentionally not migrated.
 - `AuthSession` stores only a digest of a random bearer token. Expired sessions are removed with an `expiresAt <= now` predicate, opportunistically during auth maintenance; a presented expired row is also deleted conditionally.
-- `AuthRateLimit` stores SHA-256 digests, not raw IP addresses or identifiers. Login, registration, and guest creation use database-backed fixed windows; guest creation has per-IP/hour and global/hour limits plus a hard 50,000-account lifetime ceiling to bound test-account growth.
+- `AuthRateLimit` stores SHA-256 digests, not raw IP addresses or identifiers. Login, registration, and guest creation use database-backed fixed windows; guest creation is limited to 4 per trusted IP per hour (when configured), 500 globally per hour, plus a hard 50,000-account lifetime ceiling to bound test-account growth.
 - Password scrypt uses asynchronous Node crypto with a small concurrency limit and bounded queue; API password inputs over 72 characters are rejected before verification/hashing.
 
 No migration, baseline stamp, reset, or `db:push` is authorized on an operational database by this PR's test suite.
 
 ## Trusted client IP for authentication throttles
 
-Set `AUTH_TRUSTED_IP_HEADER` to a single header that the trusted ingress overwrites (for example, `x-vakilo-client-ip`). The ingress must remove any client-supplied value of that header and set it from the actual connection address. The application does not trust `x-forwarded-for`, `x-real-ip`, or other forwarding headers by default. If no trusted header is configured, per-IP buckets are skipped; account-based login buckets and the guest lifetime ceiling still apply. Do not expose a deployment relying on IP throttling until this proxy boundary is configured and verified.
+Set `AUTH_TRUSTED_IP_HEADER` to a single header that the trusted ingress overwrites (for example, `x-vakilo-client-ip`). The ingress must remove any client-supplied value of that header and set it from the actual connection address. The application does not trust `x-forwarded-for`, `x-real-ip`, or other forwarding headers by default. If no trusted header is configured, per-IP buckets are skipped; account-based login and registration buckets, the guest global hourly ceiling, and the guest lifetime ceiling still apply. Do not expose a deployment relying on per-IP throttling until this proxy boundary is configured and verified.

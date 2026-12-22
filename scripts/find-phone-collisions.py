@@ -16,7 +16,9 @@ FORMAT_MARKS = set(chr(code) for code in (0x061C, 0x200C, 0x200D, 0x200E, 0x200F
 def canonical(value):
     value = value.translate(DIGITS)
     value = ''.join(char for char in value if char not in FORMAT_MARKS)
-    value = re.sub(r'[ ().+\-\t\r\n]', '', value.strip())
+    # Match the migration's explicit ASCII formatting characters only; Python's
+    # str.strip() removes a much broader Unicode whitespace set than SQL does.
+    value = re.sub(r'[ ().+\-\t\r\n]', '', value)
     if value.startswith('0098') and len(value) == 14:
         return '0' + value[4:]
     if value.startswith('98') and len(value) == 12:

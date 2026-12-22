@@ -36,6 +36,7 @@ function setup() {
   const users = [
     { id: 'admin-fixture', name: 'Admin Fixture', email: 'admin@fixture.invalid', role: 'ADMIN', isBuilder: false, passwordHash: null },
     { id: 'user-fixture', name: 'User Fixture', email: 'user@fixture.invalid', role: 'USER', isBuilder: false, passwordHash: null },
+    { id: 'builder-fixture', name: 'Builder Fixture', email: 'builder@fixture.invalid', role: 'USER', isBuilder: true, passwordHash: null },
   ];
   const sessions = new Map();
   const db = {
@@ -286,6 +287,7 @@ test('guest and registration user/session creation rolls back as one transaction
 
 test('phone registration maps concurrent unique-index violation to 409', async () => {
   const f = setup();
+  const initialUserCount = f.users.length;
   f.db.user.findFirst = async () => null; // registration pre-check loses a race
   f.db.user.create = async () => {
     const error = new Error('fixture unique violation');
@@ -297,7 +299,7 @@ test('phone registration maps concurrent unique-index violation to 409', async (
   const result = await f.routes.register.POST(req({ name: 'Fixture New', identifier: '09123456789', password: 'fixture-password' }));
   assert.equal(result.status, 409);
   assert.match(result.body.error, /شماره موبایل/);
-  assert.equal(f.users.length, 2);
+  assert.equal(f.users.length, initialUserCount);
   assert.equal(f.sessions.size, 0);
 });
 
@@ -345,10 +347,10 @@ test('logout clears the browser cookie even when server-side revocation fails', 
   assert.equal(result.status, 503);
   assert.match(result.body.error, /باطل‌کردن نشست در سرور ناموفق بود/);
   assert.equal(f.sessions.size, 1); // DB outage means server revocation was not confirmed.
-  assert.deepEqual(f.cookies().map((cookie) => cookie.name), ['vakilo_uid']);
-  assert.equal(f.cookies()[0].opts.maxAge, 0);
+  assert.deepEqual(f.cookies().map((cookie) => cookie.name), [f.auth.sessionCookieName(), 'vakilo_uid']);
+  assert.equal(f.cookies().every((cookie) => cookie.opts.maxAge === 0), true);
 
-  // The session cookie was not cleared, so a retry can revoke the server row.
+  // The browser credential is cleared, while the server row remains until a successful revoke.
   f.db.authSession.deleteMany = originalDeleteMany;
   const retried = await f.routes.logout.POST();
   assert.equal(retried.status, 200);
@@ -505,6 +507,11 @@ test('admin reports and moderation routes use the shared ADMIN-or-builder guard'
   f.use({ name: f.auth.sessionCookieName(), value: token });
   assert.equal((await reports.GET()).status, 200);
   assert.equal((await reports.POST(req({ reportId: 'report-fixture', status: 'resolved' }))).status, 200);
+  assert.equal((await moderation.GET({ url: 'http://fixture.invalid/api?status=pending' })).status, 200);
+
+  token = await f.auth.issueSession('builder-fixture');
+  f.use({ name: f.auth.sessionCookieName(), value: token });
+  assert.equal((await reports.GET()).status, 200);
   assert.equal((await moderation.GET({ url: 'http://fixture.invalid/api?status=pending' })).status, 200);
 });
 
