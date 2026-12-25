@@ -25,6 +25,11 @@ export function isResumeOwnerKnown(): boolean {
   return currentOwner !== null;
 }
 
+/** شناسهٔ کاربر فعلی برای ذخیره‌ها (null = نامشخص) */
+export function currentResumeOwner(): string | null {
+  return currentOwner;
+}
+
 /** هنگام بالا آمدن برنامه صدا زده می‌شود. */
 export async function initResumeOwner(): Promise<void> {
   let id = 'guest';

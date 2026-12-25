@@ -54,7 +54,7 @@ def assert_upgraded(connection):
     indexes = {r[1] for r in connection.execute('PRAGMA index_list("User")')}
     assert 'User_phone_key' in indexes
     assert 'User_phone_canonical_key' not in indexes  # canonical guard is temporary only
-    assert connection.execute("SELECT name FROM sqlite_master WHERE name='_AuthPhoneCanonicalGuard'").fetchone() is None
+    assert connection.execute("SELECT name FROM sqlite_temp_master WHERE name='_AuthPhoneCanonicalGuard'").fetchone() is None
 
 
 # Case A: fresh database from zero: baseline then additive upgrade.
@@ -145,7 +145,7 @@ with tempfile.TemporaryDirectory(prefix='vakilay-baseline-fixture-') as temp_dir
     wrong_path = Path(temp_dir) / 'missing-column.sqlite'
     wrong_db = sqlite3.connect(wrong_path)
     apply_baseline(wrong_db)
-    wrong_db.execute('DROP TABLE "Subject"')
+    wrong_db.execute('ALTER TABLE "User" RENAME COLUMN "email" TO "emailLegacy"')
     wrong_db.close()
     wrong_result = subprocess.run([sys.executable, str(checker), str(wrong_path)], capture_output=True, text=True)
     assert wrong_result.returncode != 0, 'verifier accepted a schema missing User.email'

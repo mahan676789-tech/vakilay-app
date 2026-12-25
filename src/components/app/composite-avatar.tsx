@@ -27,7 +27,7 @@ interface CompositeAvatarProps {
 const RARITY_GLOW: Record<string, string> = {
   common: 'none',
   rare: '0 0 12px rgba(232, 103, 71, 0.5)',
-  epic: '0 0 16px rgba(92, 138, 246, 0.6)',
+  epic: '0 0 16px rgba(246, 134, 86, 0.6)',
   legendary: '0 0 20px rgba(232, 103, 71, 0.7)',
 };
 

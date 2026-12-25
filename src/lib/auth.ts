@@ -1,3 +1,4 @@
+import { COINS_ENABLED } from '@/lib/xp-config';
 import { db } from '@/lib/db';
 import type { Prisma } from '@prisma/client';
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
@@ -69,9 +70,14 @@ let lastSessionCleanupAt = 0;
 export async function cleanupExpiredSessions() {
   const nowMs = Date.now();
   if (nowMs - lastSessionCleanupAt < SESSION_CLEANUP_INTERVAL) return;
-  const now = new Date(nowMs);
-  await db.authSession.deleteMany({ where: { expiresAt: { lte: now } } });
+  // Reserve the interval before awaiting so concurrent requests skip the write.
   lastSessionCleanupAt = nowMs;
+  try {
+    await db.authSession.deleteMany({ where: { expiresAt: { lte: new Date(nowMs) } } });
+  } catch (error) {
+    lastSessionCleanupAt = 0;
+    throw error;
+  }
 }
 
 function tokenHash(token: string) {
@@ -178,7 +184,7 @@ export async function addXp(userId: string, amount: number) {
     data: {
       xp: newXp,
       level: newLevel,
-      coins: { increment: Math.floor(amount / 5) },
+      coins: { increment: COINS_ENABLED ? Math.floor(amount / 5) : 0 },
     },
   });
 

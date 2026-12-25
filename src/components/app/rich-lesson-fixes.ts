@@ -91,6 +91,7 @@ export const RL_FIX_CSS = `
 :where(html.light) .rl-root svg [fill="#A3A3AB"]{fill:#52525B}
 :where(html.light) .rl-root svg [fill="#F08050"]{fill:#55555C}
 :where(html.light) .rl-root svg [fill="#FCD0BD"]{fill:#A8735C}
+:where(html.light) .rl-root svg [fill="#CDBDFC"]{fill:#A8735C}
 :where(html.light) .rl-root svg [fill="#D9C77A"]{fill:#C14E33}
 :where(html.light) .rl-root svg [fill="#B8A15E"]{fill:#C14E33}
 :where(html.light) .rl-root svg text[fill="#F0D875"]{fill:#C14E33}

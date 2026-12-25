@@ -448,6 +448,7 @@ export async function bumpStreak(userId: string): Promise<{ streak: number; exte
 }
 
 export async function buyStreakFreeze(userId: string): Promise<{ success: boolean; freezeCount: number; coinsSpent: number; error?: string }> {
+  if (!COINS_ENABLED) return { success: false, freezeCount: 0, coinsSpent: 0, error: 'سکه غیرفعال است' };
   const cost = await getConfigInt('streak_freeze_cost', 30);
   const maxFreeze = await getConfigInt('streak_freeze_max', 5);
   const user = await db.user.findUnique({ where: { id: userId } });

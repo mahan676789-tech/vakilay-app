@@ -63,7 +63,7 @@ html.light {
 
   /* Gradients — adjusted for light bg */
   --grad-gold: linear-gradient(135deg, #F08050 0%, #E86747 35%, #D25A3D 70%, #A33F27 100%);
-  --grad-gold-soft: linear-gradient(135deg, rgba(166,190,246,0.15) 0%, rgba(73,111,200,0.08) 100%);
+  --grad-gold-soft: linear-gradient(135deg, rgba(246,134,86,0.15) 0%, rgba(232,103,71,0.08) 100%);
   --grad-xp: linear-gradient(90deg, #E86747 0%, #D25A3D 55%, #C14E33 100%);
   --grad-streak: linear-gradient(90deg, #F97316 0%, #DC2626 100%);
   --grad-success: linear-gradient(135deg, #10B981 0%, #059669 100%);
@@ -203,7 +203,6 @@ html.light .text-sky-500 { color: #C14E33 !important; }
 html.light .text-emerald-500 { color: #059669 !important; }
 html.light .text-amber-500 { color: #D97706 !important; }
 html.light .text-rose-500 { color: #DC2626 !important; }
-html.light .text-orange-400 { color: #C2410C !important; }
 html.light .text-orange-500 { color: #C2410C !important; }
 
 /* Background patterns (dot grids) */

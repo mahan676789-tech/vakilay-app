@@ -23,6 +23,7 @@ const limits: Record<'login' | 'register' | 'guest', LimitConfig> = {
   register: {
     ip: { scope: 'register:ip', limit: 8, windowMs: HOUR },
     identity: { scope: 'register:identity-client', limit: 5, windowMs: HOUR },
+    global: { scope: 'register:global', limit: 100, windowMs: HOUR },
   },
   guest: {
     ip: { scope: 'guest:ip', limit: 4, windowMs: HOUR },
@@ -51,9 +52,15 @@ function clientAddress(request: Request): string | null {
 
 async function cleanupExpired(now: Date) {
   if (now.getTime() - lastCleanupAt < CLEANUP_INTERVAL) return;
-  await db.authSession.deleteMany({ where: { expiresAt: { lte: now } } });
-  await db.authRateLimit.deleteMany({ where: { expiresAt: { lte: now } } });
+  // Reserve the interval before awaiting so concurrent requests skip the cleanup.
   lastCleanupAt = now.getTime();
+  try {
+    await db.authSession.deleteMany({ where: { expiresAt: { lte: now } } });
+    await db.authRateLimit.deleteMany({ where: { expiresAt: { lte: now } } });
+  } catch (error) {
+    lastCleanupAt = 0;
+    throw error;
+  }
 }
 
 async function consume(bucket: Bucket, rawKey: string, now: Date): Promise<AuthThrottleResult> {
@@ -108,7 +115,7 @@ export async function consumeAuthRateLimit(
     // identifier for all clients. Login identity is a resolved account ID.
     if (kind === 'login' || address || kind === 'register') {
       // Without a trusted IP, still enforce a per-identity registration limit.
-      const identityKey = kind === 'register' && address ? `${address}\0${identity}` : identity;
+      const identityKey = address ? `${address}\0${identity}` : identity;
       const account = await consume(configured.identity, identityKey, now);
       if (!account.allowed) return account;
     }

@@ -381,8 +381,8 @@ function AccountSettingsCard({ currentName }: { currentName: string }) {
 
   const savePassword = async () => {
     setPassMsg(null);
-    if (newPassword.length < 4) {
-      setPassMsg({ ok: false, text: 'رمز جدید باید حداقل ۴ کاراکتر باشد' });
+    if (newPassword.length < 8) {
+      setPassMsg({ ok: false, text: 'رمز جدید باید حداقل ۸ کاراکتر باشد' });
       return;
     }
     if (newPassword !== confirmPassword) {

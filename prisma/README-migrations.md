@@ -10,7 +10,7 @@ A fresh database runs both migrations from zero:
 ```sh
 npm ci
 npx prisma generate
-npm run db:migrate:deploy
+npx prisma migrate deploy
 ```
 
 ## Existing SQLite database at the pre-PR #14 schema
@@ -29,7 +29,7 @@ Only after a backup and after testing on a disposable copy that matches exactly,
 ```sh
 # DATABASE_URL must point to the reviewed copy, never a live DB during rehearsal.
 npx prisma migrate resolve --applied 20261220000000_main_schema_baseline
-npm run db:migrate:deploy
+npx prisma migrate deploy
 ```
 
 If `_prisma_migrations` already contains history, inspect it first; do not blindly stamp a second baseline. During actual rollout, repeat verification and backup under the deployment's change controls. The unique-index migration stops on exact or canonically equivalent duplicates (including common country-code/separator and Persian/Arabic digit variants); it does not modify accounts. Resolve collisions manually only after account-owner review.

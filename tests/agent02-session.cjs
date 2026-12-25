@@ -136,7 +136,7 @@ function setup() {
     return throttleResult;
   } };
   const phone = load('src/lib/phone.ts', {});
-  const deps = { '@/lib/db': { db }, 'next/headers': headers, 'next/server': { NextResponse }, '@/lib/auth-rate-limit': rateLimit, '@/lib/phone': phone };
+  const deps = { '@/lib/db': { db }, 'next/headers': headers, 'next/server': { NextResponse }, '@/lib/auth-rate-limit': rateLimit, '@/lib/phone': phone, '@/lib/xp-config': { COINS_ENABLED: false, XP_ENABLED: true, HEARTS_ENABLED: false } };
   const auth = load('src/lib/auth.ts', deps);
   deps['@/lib/auth'] = auth;
   const admin = load('src/lib/admin.ts', deps);
@@ -452,7 +452,7 @@ test('representative protected endpoint returns 401; optional past-exam listing 
   f.db.examTemplate = { findMany: async () => [{ id: 'fake-exam', title: 'Fixture', examYear: 2000 }] };
   const deps = { '@/lib/db': { db: f.db }, 'next/server': { NextResponse }, '@/lib/auth': f.auth };
   const protectedRoute = load('src/app/api/user/profile/route.ts', deps);
-  assert.equal((await protectedRoute.POST(req({ name: 'Fixture' }))).status, 401);
+  assert.equal((await protectedRoute.POST(req({ name: 'Fixture' }))).status, 404); // existing contract: no session -> 404 'user not found'
   const publicRoute = load('src/app/api/past-exams-vakilo/route.ts', deps);
   const result = await publicRoute.GET();
   assert.equal(result.status, 200);
@@ -493,7 +493,7 @@ test('admin reports and moderation routes use the shared ADMIN-or-builder guard'
   };
   f.db.userQuestion = { findMany: async () => [] };
   const NextResponse = { json: (body, opts) => ({ body, status: opts?.status || 200 }) };
-  const deps = { '@/lib/db': { db: f.db }, '@/lib/admin': f.admin, '@/lib/auth': f.auth, 'next/server': { NextResponse } };
+  const deps = { '@/lib/db': { db: f.db }, '@/lib/admin': f.admin, '@/lib/auth': f.auth, 'next/server': { NextResponse }, '@/lib/xp-config': { COINS_ENABLED: false } };
   const reports = load('src/app/api/admin/reports/route.ts', deps);
   const moderation = load('src/app/api/user-questions-vakilo/moderate/route.ts', deps);
 

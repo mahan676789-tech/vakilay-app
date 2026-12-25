@@ -2,6 +2,7 @@
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
+import { createHash } from 'crypto';
 import { db } from '@/lib/db';
 import { getDefaultUser } from '@/lib/auth';
 import { GET as getStudyRecommendations } from '../study-plan/route';
@@ -9,6 +10,8 @@ import { GET as getStudyRecommendations } from '../study-plan/route';
 export async function GET(req: Request) {
   const user = await getDefaultUser();
   if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  // Same derivation as lesson/[topicId] viewerId, used as the localStorage key.
+  const viewerId = createHash('sha256').update(user.id).digest('hex').slice(0, 16);
 
   const subject = await db.subject.findUnique({
     where: { slug: 'civil-law' },
@@ -22,7 +25,7 @@ export async function GET(req: Request) {
       },
     },
   });
-  if (!subject) return NextResponse.json({ userId: user.id, target: null });
+  if (!subject) return NextResponse.json({ userId: user.id, viewerId, target: null });
   const available = subject.topics.filter(topic => topic.title !== 'درس‌نامه‌های من' && !!topic.lesson && !topic.lesson.isUserCreated);
   const unread = available.filter(topic => !topic.progress.some(row => row.isRead));
   const requested = new URL(req.url).searchParams.get('resume');
@@ -53,6 +56,7 @@ export async function GET(req: Request) {
   if (!topic) { topic = unread[0] || available[0]; source = 'next'; }
   return NextResponse.json({
     userId: user.id,
+    viewerId,
     target: topic ? { topicId: topic.id, topicTitle: topic.title, subjectTitle: subject.title, source } : null,
   });
 }

@@ -12,7 +12,7 @@
  * بقیهٔ کد به این جزئیات کاری ندارد.
  */
 
-import { isResumeOwnerKnown, notifyResumeChanged } from '@/lib/session-owner';
+import { currentResumeOwner, isResumeOwnerKnown, notifyResumeChanged } from '@/lib/session-owner';
 
 const KEY = 'vakilay-exam-resume-v1';
 
@@ -46,12 +46,16 @@ export interface ResumeSnapshot {
   negativeScoreRatio: number;
   correctScore: number;
   savedAt: number;
+  /** شناسهٔ حسابی که این ذخیره متعلق به اوست */
+  ownerId?: string;
 }
 
 /* ── نوشتن ── */
 export function saveResume(snap: ResumeSnapshot): boolean {
   try {
-    localStorage.setItem(KEY, JSON.stringify(snap));
+    const owner = currentResumeOwner();
+    if (!owner) return false; // مالکیت نامشخص: ننویس
+    localStorage.setItem(KEY, JSON.stringify({ ...snap, ownerId: owner }));
     notifyResumeChanged();
     return true;
   } catch {
@@ -69,6 +73,7 @@ export function loadResume(): ResumeSnapshot | null {
     const s = JSON.parse(raw) as ResumeSnapshot;
     /* اعتبارسنجی پایه — دادهٔ فاسد را دور بریز */
     if (!s || typeof s.attemptId !== 'string' || !Array.isArray(s.flagged)) return null;
+    if (s.ownerId !== currentResumeOwner()) return null; // ذخیرهٔ حساب دیگر
     if (typeof s.elapsedSec !== 'number' || typeof s.durationMin !== 'number') return null;
     /* ═══ محافظ دادهٔ فاسد ═══
        اگر elapsedSec منفی یا بزرگ‌تر از کل آزمون باشد، داده دور ریخته می‌شود.
@@ -86,12 +91,12 @@ export function loadResume(): ResumeSnapshot | null {
 
 /* ── پاک کردن ── */
 export function clearResume(): void {
-  notifyResumeChanged();
   try {
     localStorage.removeItem(KEY);
   } catch {
     /* ignore */
   }
+  notifyResumeChanged(); // after removal, so listeners see the new state
 }
 
 /* ── آیا ذخیره‌ای هست؟ (بدون بارگذاری کامل) ── */

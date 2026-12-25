@@ -54,7 +54,13 @@ def describe(conn):
             ).fetchone()
             indexes.append((name, bool(idx[2]), origin, bool(partial), cols, definition[0] if definition else None))
         unique_indexes[table] = tuple(sorted(indexes))
-    return tables, columns, foreign_keys, unique_indexes, schema_objects
+    table_sql = tuple(sorted(
+        ('table-sql', name, ' '.join((sql or '').split()).lower())
+        for name, sql in conn.execute(
+            "SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+        )
+    ))
+    return tables, columns, foreign_keys, unique_indexes, tuple(sorted(schema_objects + table_sql))
 
 
 def main():

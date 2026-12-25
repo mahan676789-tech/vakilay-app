@@ -125,6 +125,7 @@ export function ExamPlayer() {
       title?: string; answers?: Record<string, number>;
       currentIndex?: number; elapsedSec?: number; durationMin?: number;
     };
+    const sameExam = snap.title === pendingResumeChoice.incoming?.title;
     const answered = Object.keys(snap.answers ?? {}).length;
     const atQ = (snap.currentIndex ?? 0) + 1;
     const elapsedSec = Math.max(0, Number(snap.elapsedSec) || 0);
@@ -143,11 +144,12 @@ export function ExamPlayer() {
                   سؤال {toFaDigits(atQ)} · {toFaDigits(answered)} پاسخ داده‌ای ·
                   {' '}{toFaDigits(spentMin)} دقیقه رفته · {toFaDigits(leftMin)} دقیقه مانده
                 </p>
-                <p className="resume-hint">
+                {!sameExam && <p className="resume-hint">این آزمون با آزمون نیمه‌تمام قبلی فرق دارد. اگر آزمون جدید را شروع کنی، پیشرفت قبلی حذف می‌شود.</p>}
+                <p className="resume-hint" style={sameExam ? undefined : { display: 'none' }}>
                   از همان‌جا ادامه بدهی یا از اول شروع کنی؟
                 </p>
                 <div className="resume-actions">
-                  <button type="button" className="btn primary" onClick={applyResume}>
+                  <button type="button" className="btn primary" onClick={applyResume} style={sameExam ? undefined : { display: 'none' }}>
                     ادامهٔ آزمون قبلی
                   </button>
                   <button type="button" className="btn ghost" onClick={applyFresh}>

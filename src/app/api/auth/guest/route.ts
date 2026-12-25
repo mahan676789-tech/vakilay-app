@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   if (!throttle.allowed) {
     return NextResponse.json(
       { error: 'ساخت حساب مهمان فعلاً به سقف مجاز رسیده است' },
-      { status: 429 },
+      { status: 429, headers: { 'Retry-After': String(throttle.retryAfterSeconds) } },
     );
   }
 
