@@ -2,6 +2,7 @@
 
 import { create } from 'zustand';
 import { loadResume, clearResume } from '@/lib/exam-resume';
+import { abandonExamAttempt } from '@/lib/exam-abandon';
 
 export interface ExamQuestion {
   id: string;
@@ -212,8 +213,10 @@ export const useExamStore = create<ExamState>((set, get) => ({
   applyFresh: () => {
     const pend = get().pendingResumeChoice;
     if (!pend) return;
-    const { incoming } = pend;
+    const { incoming, snapshot } = pend;
     try { clearResume(); } catch { /* ignore */ }
+    /* تلاش قبلی دیگر ادامه داده نمی‌شود: روی سرور رهاشده ثبت شود */
+    abandonExamAttempt(snapshot?.attemptId);
     set({
       attemptId: incoming.attemptId,
       mode: incoming.mode,
@@ -237,7 +240,12 @@ export const useExamStore = create<ExamState>((set, get) => ({
   },
 
   /* ═══ «لغو» — هیچ کاری نکن، برگرد به همان صفحه ═══ */
-  cancelResume: () => set({ pendingResumeChoice: null }),
+  cancelResume: () => {
+    const pend = get().pendingResumeChoice;
+    set({ pendingResumeChoice: null });
+    /* تلاشِ تازه‌ای که ساخته شده ولی استفاده نشد، رهاشده ثبت شود */
+    abandonExamAttempt(pend?.incoming?.attemptId);
+  },
 
   /* ═══ بازیابی از «خروج موقت» ═══
      startTime را «حالا منهای زمان مصرف‌شده» می‌گذاریم.
