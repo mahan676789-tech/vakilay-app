@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, Target, Zap, Coins } from 'lucide-react';
+import { Check, Target } from 'lucide-react';
 import { toFaDigits, getIcon } from '@/lib/icons';
 import { getColor } from '@/lib/icons';
 import { feedback } from '@/lib/sound';
@@ -146,12 +146,6 @@ function MissionRow({ mission, index }: { mission: Mission; index: number }) {
           <span className={`text-xs font-bold tabular-nums ${isComplete ? 'text-emerald-400' : 'text-foreground'}`}>
             {toFaDigits(Math.min(mission.progress, mission.mission.target))}/{toFaDigits(mission.mission.target)}
           </span>
-          <div className="flex items-center gap-1 text-[9px] text-muted-foreground">
-            <Zap className="w-2.5 h-2.5 text-amber-400" />
-            <span>{toFaDigits(mission.mission.xpReward)}</span>
-            <Coins className="w-2.5 h-2.5 text-amber-400 mr-0.5" />
-            <span>{toFaDigits(mission.mission.coinReward)}</span>
-          </div>
         </div>
       </div>
 

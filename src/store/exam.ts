@@ -1,7 +1,8 @@
 'use client';
 
 import { create } from 'zustand';
-import { loadResumeFor, clearResume } from '@/lib/exam-resume';
+import { loadResume, clearResume } from '@/lib/exam-resume';
+import { abandonExamAttempt } from '@/lib/exam-abandon';
 
 export interface ExamQuestion {
   id: string;
@@ -12,6 +13,7 @@ export interface ExamQuestion {
   // فقط /api/exam/submit پس از پایان آزمون برمی‌گرداند.
   correctChoice?: number;
   explanation?: string;
+  legalRef?: string;
   difficulty: string;
   year?: string | null;
   subject?: { title: string; color: string; slug: string; icon: string };
@@ -98,9 +100,11 @@ export const useExamStore = create<ExamState>((set, get) => ({
        اینجا (تنها نقطهٔ شروع آزمون) چک می‌کنیم آیا ذخیره‌ای برای
        همین آزمون هست. اگر هست، شروع را متوقف و از ExamPlayer
        می‌خواهیم بپرسد. هیچ فایل دیگری لازم نیست عوض شود. */
-    let saved: ReturnType<typeof loadResumeFor> = null;
+    let saved: ReturnType<typeof loadResume> = null;
     try {
-      saved = loadResumeFor(data.title ?? '');
+      /* هر آزمون نیمه‌تمامی (حتی دیگری) را حفظ می‌کنیم؛ بدون پرسیدن،
+         ذخیرهٔ قبلی بی‌صدا بازنویسی می‌شد. */
+      saved = loadResume();
     } catch {
       saved = null;
     }
@@ -170,6 +174,11 @@ export const useExamStore = create<ExamState>((set, get) => ({
     const pend = get().pendingResumeChoice;
     if (!pend) return;
     const { snapshot: snap, incoming } = pend;
+    /* محافظ: پیشرفت یک آزمون را با سؤال‌های آزمون دیگری ترکیب نکن.
+       (cubic: ادامه‌ی آزمون نامرتبط، سؤال‌های قدیمی را با عنوان جدید نشان می‌داد) */
+    if (!incoming || snap?.title !== incoming.title) return;
+    /* تلاشِ تازه‌ای که ساخته شد ولی استفاده نمی‌شود، رهاشده ثبت شود */
+    abandonExamAttempt(incoming.attemptId);
     const raw = Number(snap.elapsedSec);
     const elapsedSec = Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : 0;
 
@@ -206,8 +215,10 @@ export const useExamStore = create<ExamState>((set, get) => ({
   applyFresh: () => {
     const pend = get().pendingResumeChoice;
     if (!pend) return;
-    const { incoming } = pend;
+    const { incoming, snapshot } = pend;
     try { clearResume(); } catch { /* ignore */ }
+    /* تلاش قبلی دیگر ادامه داده نمی‌شود: روی سرور رهاشده ثبت شود */
+    abandonExamAttempt(snapshot?.attemptId);
     set({
       attemptId: incoming.attemptId,
       mode: incoming.mode,
@@ -231,7 +242,12 @@ export const useExamStore = create<ExamState>((set, get) => ({
   },
 
   /* ═══ «لغو» — هیچ کاری نکن، برگرد به همان صفحه ═══ */
-  cancelResume: () => set({ pendingResumeChoice: null }),
+  cancelResume: () => {
+    const pend = get().pendingResumeChoice;
+    set({ pendingResumeChoice: null });
+    /* تلاشِ تازه‌ای که ساخته شده ولی استفاده نشد، رهاشده ثبت شود */
+    abandonExamAttempt(pend?.incoming?.attemptId);
+  },
 
   /* ═══ بازیابی از «خروج موقت» ═══
      startTime را «حالا منهای زمان مصرف‌شده» می‌گذاریم.

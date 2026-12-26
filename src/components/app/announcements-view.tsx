@@ -27,6 +27,7 @@ const EXAM_TYPES = [
   { value: 'all', label: 'همه', icon: Globe },
   { value: 'vekalat', label: 'آزمون وکالت', icon: VakiloScaleIcon },
   { value: 'sanjesh', label: 'آزمون‌های آزمایشی', icon: GraduationCap },
+  { value: 'sardaftari', label: 'سردفتری', icon: Info },
   { value: 'general', label: 'سایر', icon: Info },
 ];
 

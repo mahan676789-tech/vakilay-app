@@ -23,6 +23,9 @@ import { AnimationEffectsProvider } from '@/components/app/animation-effects';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePracticeStore } from '@/store/practice';
 import { useExamStore } from '@/store/exam';
+import { useEffect, useState } from 'react';
+import { hasResume } from '@/lib/exam-resume';
+import { RESUME_CHANGED_EVENT } from '@/lib/session-owner';
 
 /* ─────────────────────────────────────────────────────────────
    v11 — بسته‌شکافی: نمای‌های سنگین/کم‌استفاده با next/dynamic
@@ -64,9 +67,21 @@ export default function Home() {
      «از اول»). پس این شرط false می‌شد، ExamPlayer رندر نمی‌شد و
      مودال هرگز روی صفحه نمی‌آمد — مالک کلیک می‌کرد و هیچ اتفاقی
      نمی‌افتاد. */
-  const examActive = useExamStore(
+  const examInStore = useExamStore(
     (s) => s.isActive || !!s.result || !!s.pendingResumeChoice
   );
+  /* ═══ کارت «آزمون ذخیره‌شده» در صفحهٔ اصلی ═══
+     ExamPlayer کارت را فقط وقتی نشان می‌دهد که رندر شود؛ ولی صفحه فقط در
+     صورت examActive آن را رندر می‌کرد. حالا روی داشبورد، وقتی ذخیرهٔ
+     نیمه‌تمام هست، همین کارت دیده می‌شود. */
+  const [savedExam, setSavedExam] = useState(false);
+  useEffect(() => {
+    const refresh = () => setSavedExam(hasResume());
+    refresh();
+    window.addEventListener(RESUME_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(RESUME_CHANGED_EVENT, refresh);
+  }, []);
+  const examActive = examInStore || (savedExam && view.name === 'dashboard');
 
   // Exam player takes priority
   if (examActive) {

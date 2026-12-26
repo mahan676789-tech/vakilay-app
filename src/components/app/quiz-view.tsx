@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import {
   Clock, ChevronLeft, ChevronRight, X, CheckCircle2, AlertCircle, Trophy,
-  Bookmark, Lightbulb, Brain, Award,
+  Bookmark, Lightbulb, Brain,
 } from 'lucide-react';
 import { toFaDigits } from '@/lib/icons';
 
@@ -367,22 +367,6 @@ export function QuizView() {
         </CardContent>
       </Card>
 
-      {/* Exam bonus info */}
-      {isExam && (
-        <Card className="bg-orange-50 dark:bg-orange-950/20 border-orange-200 dark:border-violet-500/30">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-orange-500 text-white flex items-center justify-center shrink-0">
-              <Award className="w-5 h-5" />
-            </div>
-            <div className="text-xs">
-              <p className="font-medium text-orange-900 dark:text-orange-100">پاداش آزمون شبیه‌ساز</p>
-              <p className="text-muted-foreground">
-                امتیاز در این آزمون {toFaDigits(1.5)} برابر محاسبه می‌شود و با دقت بالای ۷۰٪، ۵۰ امتیاز اضافه دریافت می‌کنید
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      )}
     </div>
   );
 }

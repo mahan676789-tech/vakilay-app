@@ -1,10 +1,13 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { getDefaultUser } from '@/lib/auth';
+import { COINS_ENABLED } from '@/lib/xp-config';
 
 // POST: purchase an avatar item with coins
 // Body: { itemId: string }
 export async function POST(req: Request) {
+  // فروشگاه آواتار حذف شده و سکه غیرفعال است: خرید مجاز نیست.
+  if (!COINS_ENABLED) return NextResponse.json({ error: 'این قابلیت غیرفعال است' }, { status: 404 });
   const user = await getDefaultUser();
   if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
 

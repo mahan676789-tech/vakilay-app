@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
 import {
-  User, Trophy, Zap, Target, Award, BookOpen, Brain, Coins,
+  User, Trophy, Target, Award, BookOpen, Brain,
   Flame, TrendingUp, ChevronLeft, Crown, Calendar, Activity as ActivityIcon,
   Medal, Star, CheckCircle2, Gift, Volume2, Smartphone,
   KeyRound, Save, AlertCircle,
@@ -19,7 +19,7 @@ import { ScaleMascot } from './scale-mascot';
 import { AchievementsView } from './achievements-view';
 import { ActivitiesView } from './activities-view';
 import { PushNotificationManager } from './push-notification-manager';
-import { getEquipped, normalizeEquipped, nextUnlock, type EquippedScale } from '@/lib/scale-unlocks';
+import { getEquipped, normalizeEquipped, type EquippedScale } from '@/lib/scale-unlocks';
 
 interface ProfileData {
   user: {
@@ -105,8 +105,6 @@ function ProfileOverview() {
   }
 
   const u = data.user;
-  const xpInLevel = u.xp - data.progress.currentLevelXp;
-  const xpForNext = data.progress.nextLevelXp - data.progress.currentLevelXp;
 
   // Group earned badges by tier
   const earnedBadges = data.badges.earned;
@@ -138,49 +136,7 @@ function ProfileOverview() {
           </div>
 
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold mb-1">{u.name}</h1>
-          <p className="text-white/80 text-xs sm:text-sm mb-4">دانشجوی حقوق · سطح {toFaDigits(u.level)}</p>
-
-          {/* Level progress */}
-          <div className="max-w-md mx-auto">
-            <div className="flex items-center justify-between text-[10px] sm:text-xs text-white/90 mb-1.5">
-              <span className="flex items-center gap-1">
-                <Zap className="w-3.5 h-3.5" />
-                {toFaDigits(u.xp)} امتیاز
-              </span>
-              <span>{toFaDigits(xpInLevel)} / {toFaDigits(xpForNext)} تا سطح بعد</span>
-            </div>
-            <div className="h-2.5 bg-white/20 rounded-full overflow-hidden">
-              <div
-                className="h-full rounded-full transition-all duration-700"
-                style={{
-                  width: `${Math.max(2, data.progress.levelProgress * 100)}%`,
-                  background: 'var(--grad-xp)',
-                  boxShadow: '0 0 12px rgba(232,103,71,0.40)',
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Next scale unlock — نردبان ایکس‌پی */}
-          {(() => {
-            const nextU = nextUnlock(u.xp || 0);
-            if (!nextU) return (
-              <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] sm:text-[11px] font-bold"
-                style={{ background: 'rgba(232,103,71,0.18)', border: '1px solid rgba(232,103,71,0.4)', color: 'var(--gold-light)' }}>
-                تمام اقلام ترازو قفل‌گشایی شد
-              </div>
-            );
-            return (
-              <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] sm:text-[11px] font-bold"
-                style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.22)' }}>
-                <Gift className="w-3 h-3 text-[var(--gold-light)]" />
-                <span className="text-white/90">
-                  هدیه بعدی ترازو: <span className="font-extrabold" style={{ color: 'var(--gold-light)' }}>{nextU.title}</span>{' '}
-                  <span className="tabular-nums">در {toFaDigits(nextU.xp)} ایکس‌پی</span>
-                </span>
-              </div>
-            );
-          })()}
+          <p className="text-white/80 text-xs sm:text-sm mb-4">دانشجوی حقوق</p>
 
           {/* Tier badges summary — gold-only palette */}
           <div className="mt-5 flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
@@ -256,12 +212,6 @@ function ProfileOverview() {
           gradient="from-amber-400 to-yellow-500"
           onClick={() => setView({ name: 'achievements' })}
         />
-        <StatCard
-          icon={Coins}
-          label="سکه‌ها"
-          value={toFaDigits(u.coins)}
-          gradient="from-amber-500 to-orange-500"
-        />
       </div>
 
       {/* Rank card */}
@@ -277,15 +227,6 @@ function ProfileOverview() {
               <span className="text-sm font-normal text-muted-foreground mr-1">از {toFaDigits(13)}</span>
             </p>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            className="shrink-0"
-            onClick={() => setView({ name: 'achievements' })}
-          >
-            مشاهده
-            <ChevronLeft className="w-4 h-4" />
-          </Button>
         </CardContent>
       </Card>
 
@@ -440,8 +381,8 @@ function AccountSettingsCard({ currentName }: { currentName: string }) {
 
   const savePassword = async () => {
     setPassMsg(null);
-    if (newPassword.length < 4) {
-      setPassMsg({ ok: false, text: 'رمز جدید باید حداقل ۴ کاراکتر باشد' });
+    if (newPassword.length < 8) {
+      setPassMsg({ ok: false, text: 'رمز جدید باید حداقل ۸ کاراکتر باشد' });
       return;
     }
     if (newPassword !== confirmPassword) {

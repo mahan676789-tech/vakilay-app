@@ -217,6 +217,7 @@ export function AnswerRunner({
               if (answered) {
                 if (isCorrect) cls += ' is-correct';
                 else if (isWrongPick) cls += ' is-wrong';
+                else if (isPicked) cls += ' is-picked';
                 else cls += ' is-dim';
               } else if (isPicked) {
                 cls += ' is-picked';

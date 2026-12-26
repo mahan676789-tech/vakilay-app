@@ -309,7 +309,7 @@ export function ReviewView() {
       }));
 
       if (isCorrect) {
-        toast.success(`+${result.xpEarned} امتیاز · مرور بعدی: ${toFaDigits(result.nextInterval)} روز بعد`, {
+        toast.success(`مرور بعدی: ${toFaDigits(result.nextInterval)} روز بعد`, {
           duration: 2000,
         });
       } else {
@@ -357,10 +357,6 @@ export function ReviewView() {
               <div className="bg-white/15 rounded-xl p-3">
                 <p className="text-2xl font-bold tabular-nums">{toFaDigits(sessionStats.total)}</p>
                 <p className="text-[10px] text-white/80">کل مرور</p>
-              </div>
-              <div className="bg-white/15 rounded-xl p-3">
-                <p className="text-2xl font-bold tabular-nums">+{toFaDigits(sessionStats.xpEarned)}</p>
-                <p className="text-[10px] text-white/80">امتیاز</p>
               </div>
             </div>
           </CardContent>
@@ -454,12 +450,6 @@ export function ReviewView() {
                 {toFaDigits(sessionStats.total - sessionStats.correct)}
               </p>
               <p className="text-[10px] text-muted-foreground">اشتباه</p>
-            </div>
-            <div className="text-center">
-              <p className="font-bold text-amber-600 dark:text-amber-400 tabular-nums">
-                +{toFaDigits(sessionStats.xpEarned)}
-              </p>
-              <p className="text-[10px] text-muted-foreground">امتیاز</p>
             </div>
           </CardContent>
         </Card>

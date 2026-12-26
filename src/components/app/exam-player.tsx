@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useExamStore } from '@/store/exam';
 import { Card, CardContent } from '@/components/ui/card';
@@ -50,6 +50,7 @@ export function ExamPlayer() {
   } = useExamStore();
 
   const [timeLeft, setTimeLeft] = useState(0);
+  const submitRef = useRef<() => void>(() => {});
   const [showFinishConfirm, setShowFinishConfirm] = useState(false);
   const [showResult, setShowResult] = useState(false);
   const [reviewMode, setReviewMode] = useState(false);
@@ -74,11 +75,10 @@ export function ExamPlayer() {
       setTimeLeft(remaining);
       if (remaining <= 0) {
         clearInterval(interval);
-        handleSubmit();
+        submitRef.current(); // همیشه آخرین handleSubmit (با پاسخ‌های به‌روز)
       }
     }, 500);
     return () => clearInterval(interval);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isActive, startTime, totalSec]);
 
   /* ─── ذخیرهٔ خودکار ───
@@ -125,6 +125,7 @@ export function ExamPlayer() {
       title?: string; answers?: Record<string, number>;
       currentIndex?: number; elapsedSec?: number; durationMin?: number;
     };
+    const sameExam = snap.title === pendingResumeChoice.incoming?.title;
     const answered = Object.keys(snap.answers ?? {}).length;
     const atQ = (snap.currentIndex ?? 0) + 1;
     const elapsedSec = Math.max(0, Number(snap.elapsedSec) || 0);
@@ -143,11 +144,12 @@ export function ExamPlayer() {
                   سؤال {toFaDigits(atQ)} · {toFaDigits(answered)} پاسخ داده‌ای ·
                   {' '}{toFaDigits(spentMin)} دقیقه رفته · {toFaDigits(leftMin)} دقیقه مانده
                 </p>
-                <p className="resume-hint">
+                {!sameExam && <p className="resume-hint">این آزمون با آزمون نیمه‌تمام قبلی فرق دارد. اگر آزمون جدید را شروع کنی، پیشرفت قبلی حذف می‌شود.</p>}
+                <p className="resume-hint" style={sameExam ? undefined : { display: 'none' }}>
                   از همان‌جا ادامه بدهی یا از اول شروع کنی؟
                 </p>
                 <div className="resume-actions">
-                  <button type="button" className="btn primary" onClick={applyResume}>
+                  <button type="button" className="btn primary" onClick={applyResume} style={sameExam ? undefined : { display: 'none' }}>
                     ادامهٔ آزمون قبلی
                   </button>
                   <button type="button" className="btn ghost" onClick={applyFresh}>
@@ -286,6 +288,7 @@ export function ExamPlayer() {
   };
 
   /* ─── تبدیل به RunnerQuestion برای ExamFrame ─── */
+  submitRef.current = () => { void handleSubmit(); };
   const runnerQuestions: RunnerQuestion[] = questions.map((raw, i) => ({
     id: raw.id,
     index: i + 1,
@@ -664,7 +667,7 @@ function ShareCard({ result, onClose }: any) {
     ctx.fillText(toFaDigits(result.score), 300, 200);
     ctx.font = '20px sans-serif';
     ctx.fillStyle = '#8B8B93';
-    ctx.fillText(`از ${toFaDigits(result.maxScore)} امتیاز`, 300, 240);
+    ctx.fillText(`از ${toFaDigits(result.maxScore)} نمره`, 300, 240);
 
     // Percentage
     const pct = Math.round((result.score / result.maxScore) * 100);

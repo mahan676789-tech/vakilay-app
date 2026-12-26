@@ -77,7 +77,7 @@ export function QuestionCreateView() {
       });
       const result = await r.json();
       if (!r.ok) throw new Error(result.error || 'خطا');
-      toast.success(`سوال ثبت شد! +${toFaDigits(result.xpEarned)} امتیاز`, {
+      toast.success(`سوال ثبت شد!`, {
         description: 'پس از بررسی مدیر، در بانک عمومی منتشر خواهد شد',
       });
       // Reset
@@ -97,7 +97,6 @@ export function QuestionCreateView() {
         </div>
         <div>
           <h1 className="text-xl sm:text-2xl font-bold">ساخت سوال جدید</h1>
-          <p className="text-xs sm:text-sm text-muted-foreground">+{toFaDigits(10)} امتیاز برای ثبت</p>
         </div>
       </header>
 
@@ -232,7 +231,7 @@ export function QuestionCreateView() {
         <CardContent className="p-3 flex items-start gap-2">
           <Award className="w-4 h-4 text-[var(--gold)] mt-0.5 shrink-0" />
           <p className="text-[11px] text-muted-foreground leading-5">
-            هر سوال تأییدشده +۵۰ امتیاز و +۱۰ سکه. بعد از ۳ سوال تأییدشده، نشان «سوال‌ساز» فعال می‌شود!
+            بعد از ۳ سوال تأییدشده، نشان «سوال‌ساز» فعال می‌شود!
           </p>
         </CardContent>
       </Card>

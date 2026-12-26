@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Activity as ActivityIcon, Zap, Trophy } from 'lucide-react';
+import { Activity as ActivityIcon, Trophy } from 'lucide-react';
 import {ACTIVITY_ICONS, formatRelativeTime, toFaDigits } from '@/lib/icons'
 
 interface ActivityItem {
@@ -53,7 +53,6 @@ export function ActivitiesView() {
     groups[label].push(a);
   }
 
-  const totalXp = data.activities.reduce((sum, a) => sum + a.xp, 0);
 
   return (
     <div className="space-y-5">
@@ -69,21 +68,6 @@ export function ActivitiesView() {
         </div>
       </header>
 
-      {/* Summary card */}
-      <Card className="bg-[var(--accent)] border-[var(--gold)]/30">
-        <CardContent className="p-5 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-lg">
-            <Zap className="w-6 h-6" />
-          </div>
-          <div className="flex-1">
-            <p className="text-sm text-muted-foreground">مجموع امتیاز اخیر</p>
-            <p className="text-2xl font-bold tabular-nums">
-              {toFaDigits(totalXp)} <span className="text-sm font-normal text-muted-foreground">امتیاز</span>
-            </p>
-          </div>
-          <Trophy className="w-8 h-8 text-amber-400" />
-        </CardContent>
-      </Card>
 
       {/* Timeline */}
       <div className="space-y-5">
@@ -105,12 +89,6 @@ export function ActivitiesView() {
                           {a.detail && <p className="text-xs text-muted-foreground truncate">{a.detail}</p>}
                         </div>
                         <div className="flex flex-col items-end shrink-0">
-                          {a.xp > 0 && (
-                            <span className="text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
-                              <Zap className="w-3 h-3" />
-                              +{toFaDigits(a.xp)}
-                            </span>
-                          )}
                           <span className="text-[10px] text-muted-foreground">{formatRelativeTime(a.createdAt)}</span>
                         </div>
                       </div>

@@ -6,7 +6,7 @@ import { CivilFamilyIcon } from './requested-icons';
 import styles from './home-hero.module.css';
 
 type Target = { topicId: string; topicTitle: string; subjectTitle: string; source: 'resume' | 'recommended' | 'next' };
-type Result = { userId: string; target: Target | null };
+type Result = { userId: string; viewerId?: string; target: Target | null };
 const HOLD_MS = 1050;
 
 export function DashboardView() {
@@ -34,7 +34,7 @@ export function DashboardView() {
         };
         let result = await read('/api/home-target');
         let last: string | null = null;
-        try { last = localStorage.getItem('vakilay-last-open:' + result.userId); } catch { /* disabled storage */ }
+        try { last = localStorage.getItem('vakilay-last-open:' + (result.viewerId ?? '')); } catch { /* disabled storage */ }
         if (last && result.target?.topicId !== last) {
           // A stale local hint or a failed second request must not hide a valid target.
           try { result = await read('/api/home-target?resume=' + encodeURIComponent(last)); }

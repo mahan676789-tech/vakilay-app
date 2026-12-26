@@ -366,9 +366,7 @@ export function LessonView({ topicId, focusMode: initialFocus = false }: { topic
       if (result.earnedXp > 0) {
         setJustCompleted(true);
         setShowNextCard(true);
-        toast.success(`درس تکمیل شد! +${toFaDigits(result.earnedXp)} امتیاز`, {
-          description: result.leveledUp ? `تبریک! به سطح ${toFaDigits(result.newLevel)} رسیدید` : undefined,
-        });
+        toast.success('درس تکمیل شد!');
         // Stay on the lesson — the next-step card below suggests what to do next
       } else {
         // قبلاً خوانده شده — کارت قدم بعدی (درس بعدی / بازگشت به سرفصل) نشان داده می‌شود
@@ -519,7 +517,7 @@ export function LessonView({ topicId, focusMode: initialFocus = false }: { topic
                   showCount={false}
                   size={26}
                   corner={999}
-                  likedColor="#c9baf9"
+                  likedColor="#F9CDBA"
                   idleColor="rgba(255,255,255,0.85)"
                   pillColor="rgba(255,255,255,0.18)"
                   textColor="#ffffff"
@@ -573,8 +571,8 @@ export function LessonView({ topicId, focusMode: initialFocus = false }: { topic
               as="button"
               onClick={markComplete}
               disabled={completing || justCompleted || data.isRead || cpBlocking}
-              color="#e6ddff"
-              trailColor="#8f79ec"
+              color="#FFE7DD"
+              trailColor="#EC9B79"
               backgroundColor="var(--gold)"
               textColor="var(--navy)"
               borderColor="rgba(255,255,255,0.26)"

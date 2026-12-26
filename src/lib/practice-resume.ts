@@ -29,7 +29,10 @@
  *   localStorage همیشه هست، آفلاین هم کار می‌کند.
  */
 
-const KEY = 'vakilay-practice-resume-v1';
+import { currentResumeOwner, isResumeOwnerKnown, notifyResumeChanged } from '@/lib/session-owner';
+
+const KEY = 'vakilay-practice-resume-v2';
+const LEGACY_KEY = 'vakilay-practice-resume-v1';
 
 export interface PracticeResumeSnapshot {
   /** کلید تطبیق — همان modeLabel («تمرین هدفمند: مدنی» یا «جا خالی مدنی») */
@@ -45,6 +48,8 @@ export interface PracticeResumeSnapshot {
   /** کدام سؤال باز بود */
   currentIndex: number;
   savedAt: number;
+  /** شناسهٔ حسابی که این ذخیره متعلق به اوست */
+  ownerId?: string;
 }
 
 
@@ -69,62 +74,117 @@ export function sanitizeAnswers(
   return out;
 }
 
-/* ── نوشتن ── */
-export function savePracticeResume(snap: PracticeResumeSnapshot): boolean {
+/* ── هر مبحث یک اسلات جدا دارد (کلید = label) ──
+   قبلاً یک اسلات برای همه بود؛ شروع تمرین روی مبحث دیگر، جلسهٔ قبلی را پاک می‌کرد. */
+const MAX_SLOTS = 10;
+
+function isValidSnapshot(s: unknown): s is PracticeResumeSnapshot {
+  if (!s || typeof s !== 'object') return false;
+  const x = s as PracticeResumeSnapshot;
+  if (typeof x.label !== 'string' || !x.label) return false;
+  if (!Array.isArray(x.questions) || x.questions.length === 0) return false;
+  if (!x.answers || typeof x.answers !== 'object') return false;
+  if (!Array.isArray(x.bookmarks)) return false;
+  if (typeof x.currentIndex !== 'number' || !Number.isFinite(x.currentIndex)) return false;
+  if (x.currentIndex < 0 || x.currentIndex >= x.questions.length) return false;
+  if (typeof x.savedAt !== 'number' || !Number.isFinite(x.savedAt)) return false;
+  return true;
+}
+
+function readAll(): Record<string, PracticeResumeSnapshot> {
   try {
-    localStorage.setItem(KEY, JSON.stringify(snap));
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return migrateLegacy();
+    const obj = JSON.parse(raw);
+    return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
+  } catch {
+    return {};
+  }
+}
+
+/* مهاجرت یک‌باره‌ی نسخه‌ی قبلی (یک اسلات) به نسخه‌ی جدید.
+   فقط وقتی مالک مشخص است انجام می‌شود و تنها پس از تبدیل موفق، کلید قدیمی پاک می‌شود. */
+function migrateLegacy(): Record<string, PracticeResumeSnapshot> {
+  try {
+    const owner = currentResumeOwner();
+    const raw = localStorage.getItem(LEGACY_KEY);
+    if (!owner || !raw) return {};
+    const old = JSON.parse(raw);
+    if (!isValidSnapshot(old)) {
+      localStorage.removeItem(LEGACY_KEY);
+      return {};
+    }
+    const migrated: PracticeResumeSnapshot = { ...old, ownerId: owner };
+    const map = { [migrated.label]: migrated };
+    localStorage.setItem(KEY, JSON.stringify(map));
+    localStorage.removeItem(LEGACY_KEY);
+    return map;
+  } catch {
+    return {};
+  }
+}
+
+function writeAll(map: Record<string, PracticeResumeSnapshot>): boolean {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(map));
     return true;
   } catch {
-    /* حالت خصوصی مرورگر یا پر بودن فضا */
     return false;
   }
 }
 
-/* ── خواندن ── */
+/* ── نوشتن ── */
+export function savePracticeResume(snap: PracticeResumeSnapshot): boolean {
+  const owner = currentResumeOwner();
+  if (!owner) return false; // مالکیت نامشخص: ننویس
+  const map = readAll();
+  map[snap.label] = { ...snap, ownerId: owner };
+  // فقط جدیدترین اسلات‌ها را نگه دار
+  const kept = Object.fromEntries(
+    Object.entries(map)
+      .sort((a, b) => (b[1]?.savedAt ?? 0) - (a[1]?.savedAt ?? 0))
+      .slice(0, MAX_SLOTS),
+  );
+  const ok = writeAll(kept);
+  notifyResumeChanged();
+  return ok;
+}
+
+/* ── خواندن: جدیدترین ذخیرهٔ معتبر ── */
 export function loadPracticeResume(): PracticeResumeSnapshot | null {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return null;
-    const s = JSON.parse(raw) as PracticeResumeSnapshot;
-
-    /* اعتبارسنجی — دادهٔ فاسد را دور بریز */
-    if (!s || typeof s.label !== 'string' || !s.label) return null;
-    if (!Array.isArray(s.questions) || s.questions.length === 0) return null;
-    if (!s.answers || typeof s.answers !== 'object') return null;
-    if (!Array.isArray(s.bookmarks)) return null;
-    if (typeof s.currentIndex !== 'number' || !Number.isFinite(s.currentIndex)) return null;
-    if (s.currentIndex < 0) return null;
-    if (s.currentIndex >= s.questions.length) return null;
-    if (typeof s.savedAt !== 'number' || !Number.isFinite(s.savedAt)) return null;
-
-    return s;
-  } catch {
-    return null;
-  }
+  if (!isResumeOwnerKnown()) return null; // مالکیت نامشخص: چیزی نخوان
+  const valid = Object.values(readAll())
+    .filter(isValidSnapshot)
+    .filter(s => s.ownerId === currentResumeOwner())
+    .sort((a, b) => b.savedAt - a.savedAt);
+  return valid[0] ?? null;
 }
 
-/* ── آیا برای این مبحث ذخیره‌ای هست؟ ──
-   تصمیم مالک: «همان درس/مبحث»
-   تطبیق دقیق روی label — نه شامل‌بودن، چون «تمرین تصادفی» و
-   «تمرین نامحدود» نباید قاطی شوند. */
+/* ── خواندن برای یک مبحث مشخص ── */
 export function loadPracticeResumeFor(label: string): PracticeResumeSnapshot | null {
-  const s = loadPracticeResume();
-  if (!s) return null;
-  return s.label === label ? s : null;
+  if (!isResumeOwnerKnown()) return null;
+  const s = readAll()[label];
+  return isValidSnapshot(s) && s.label === label && s.ownerId === currentResumeOwner() ? s : null;
 }
 
-/* ── پاک کردن ── */
-export function clearPracticeResume(): void {
+/* ── پاک کردن: با label فقط همان مبحث، بدون label همه ── */
+export function clearPracticeResume(label?: string): void {
   try {
-    localStorage.removeItem(KEY);
+    if (label === undefined) {
+      localStorage.removeItem(KEY);
+    } else {
+      const map = readAll();
+      delete map[label];
+      writeAll(map);
+    }
   } catch {
     /* ignore */
   }
+  notifyResumeChanged();
 }
 
 /* ── آیا ذخیره‌ای هست؟ ── */
 export function hasPracticeResume(): boolean {
-  // مخفی نگه‌داشتن خطای localStorage در حالت خصوصی
   try {
     return loadPracticeResume() !== null;
   } catch {

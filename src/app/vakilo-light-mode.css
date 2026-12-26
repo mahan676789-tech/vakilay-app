@@ -50,8 +50,8 @@ html.light {
   /* Brand tokens — از v22 به سبز اشاره می‌کنند */
   --green: #C14E33;
   --green-light: #D25A3D;
-  --green-dark: #45348F;
-  --green-deep: #38297E;
+  --green-dark: #8F4F34;
+  --green-deep: #7E4229;
   --gold: var(--green);
   --gold-light: var(--green-light);
   --gold-dark: var(--green-dark);
@@ -59,11 +59,11 @@ html.light {
   --navy-light: #27272A;
   --navy-lighter: #3F3F46;
   --owl-blue: #C14E33;
-  --owl-blue-dark: #45348F;
+  --owl-blue-dark: #8F4F34;
 
   /* Gradients — adjusted for light bg */
   --grad-gold: linear-gradient(135deg, #F08050 0%, #E86747 35%, #D25A3D 70%, #A33F27 100%);
-  --grad-gold-soft: linear-gradient(135deg, rgba(183,166,246,0.15) 0%, rgba(95,73,200,0.08) 100%);
+  --grad-gold-soft: linear-gradient(135deg, rgba(246,134,86,0.15) 0%, rgba(232,103,71,0.08) 100%);
   --grad-xp: linear-gradient(90deg, #E86747 0%, #D25A3D 55%, #C14E33 100%);
   --grad-streak: linear-gradient(90deg, #F97316 0%, #DC2626 100%);
   --grad-success: linear-gradient(135deg, #10B981 0%, #059669 100%);
@@ -192,18 +192,17 @@ html.light .text-muted-foreground {
   color: #55555C !important;
 }
 
-/* text-emerald-400 / amber-400 / rose-400 / sky-400 / violet-400 — darken in light mode */
+/* text-emerald-400 / amber-400 / rose-400 / sky-400 / orange-400 — darken in light mode */
 html.light .text-emerald-400 { color: #059669 !important; }
 html.light .text-amber-400 { color: #D97706 !important; }
 html.light .text-amber-300 { color: #B45309 !important; }
 html.light .text-rose-400 { color: #DC2626 !important; }
 html.light .text-sky-400 { color: #C14E33 !important; }
-html.light .text-violet-400 { color: #C14E33 !important; }
+html.light .text-orange-400 { color: #C14E33 !important; }
 html.light .text-sky-500 { color: #C14E33 !important; }
 html.light .text-emerald-500 { color: #059669 !important; }
 html.light .text-amber-500 { color: #D97706 !important; }
 html.light .text-rose-500 { color: #DC2626 !important; }
-html.light .text-orange-400 { color: #C2410C !important; }
 html.light .text-orange-500 { color: #C2410C !important; }
 
 /* Background patterns (dot grids) */

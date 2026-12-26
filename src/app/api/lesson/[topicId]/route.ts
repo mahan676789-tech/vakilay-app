@@ -1,3 +1,4 @@
+import { createHash } from 'crypto';
 // Always dynamic: per-user / live DB state — never cache
 export const dynamic = 'force-dynamic';
 
@@ -168,7 +169,7 @@ export async function GET(
   ]);
 
   return NextResponse.json({
-    viewerId: user?.id || null,
+    viewerId: user ? createHash('sha256').update(user.id).digest('hex').slice(0, 16) : null,
     topic: {
       id: topic.id,
       title: topic.title,
@@ -264,7 +265,7 @@ export async function POST(
     // Check for "all-read" badge
     const allLessonsCount = await db.lesson.count({ where: { isUserCreated: false } });
     const readLessonsCount = await db.topicProgress.count({
-      where: { userId: user.id, isRead: true },
+      where: { userId: user.id, isRead: true, topic: { lesson: { is: { isUserCreated: false } } } },
     });
     if (readLessonsCount >= allLessonsCount) {
       const allReadBadge = await db.badge.findUnique({ where: { slug: 'all-read' } });

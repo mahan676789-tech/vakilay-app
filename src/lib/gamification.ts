@@ -1,3 +1,4 @@
+import { COINS_ENABLED, HEARTS_ENABLED, XP_ENABLED } from '@/lib/xp-config';
 import { db } from '@/lib/db';
 import { updateWeeklyStat } from '@/lib/auth';
 
@@ -219,7 +220,7 @@ export async function awardXp(
     }
   }
 
-  const totalCoins = coinsAmount + levelUpCoins;
+  const totalCoins = COINS_ENABLED ? coinsAmount + levelUpCoins : 0;
 
   // Update user
   const updated = await db.user.update({
@@ -268,15 +269,16 @@ function getXpActivityTitle(source: XpSource, xp: number, coins: number): string
     case 'correct_answer': return `پاسخ درست (+${xp} XP)`;
     case 'lesson_read': return `خواندن درس‌نامه (+${xp} XP)`;
     case 'flashcard_review': return `مرور فلش‌کارت (+${xp} XP)`;
-    case 'exam_completion': return `پایان آزمون (+${xp} XP, +${coins} سکه)`;
-    case 'achievement': return `دستاورد جدید (+${coins} سکه)`;
-    case 'user_question_approved': return `سوال تایید شد (+${xp} XP, +${coins} سکه)`;
+    case 'exam_completion': return 'پایان آزمون';
+    case 'achievement': return 'دستاورد جدید';
+    case 'user_question_approved': return 'سوال تایید شد';
     default: return `+${xp} XP`;
   }
 }
 
 // ============ Hearts ============
 export async function loseHeart(userId: string): Promise<{ hearts: number; lost: boolean; outOfHearts: boolean }> {
+  if (!HEARTS_ENABLED) return { hearts: 0, lost: false, outOfHearts: false };
   const maxHearts = await getConfigInt('hearts_max', 5);
   const user = await db.user.findUnique({ where: { id: userId } });
   if (!user) return { hearts: 0, lost: false, outOfHearts: false };
@@ -304,6 +306,7 @@ export async function loseHeart(userId: string): Promise<{ hearts: number; lost:
 }
 
 export async function recoverHearts(userId: string): Promise<{ hearts: number; recovered: number }> {
+  if (!HEARTS_ENABLED) return { hearts: 0, recovered: 0 };
   const maxHearts = await getConfigInt('hearts_max', 5);
   const recoveryMinutes = await getConfigInt('hearts_recovery_minutes', 30);
   const user = await db.user.findUnique({ where: { id: userId } });
@@ -343,6 +346,7 @@ export async function recoverHearts(userId: string): Promise<{ hearts: number; r
 }
 
 export async function refillHeartsWithCoins(userId: string): Promise<{ success: boolean; hearts: number; coinsSpent: number; error?: string }> {
+  if (!HEARTS_ENABLED) return { success: false, hearts: 0, coinsSpent: 0, error: 'این قابلیت حذف شده است' };
   const maxHearts = await getConfigInt('hearts_max', 5);
   const refillCost = await getConfigInt('hearts_refill_cost', 50);
   const user = await db.user.findUnique({ where: { id: userId } });
@@ -444,6 +448,7 @@ export async function bumpStreak(userId: string): Promise<{ streak: number; exte
 }
 
 export async function buyStreakFreeze(userId: string): Promise<{ success: boolean; freezeCount: number; coinsSpent: number; error?: string }> {
+  if (!COINS_ENABLED) return { success: false, freezeCount: 0, coinsSpent: 0, error: 'سکه غیرفعال است' };
   const cost = await getConfigInt('streak_freeze_cost', 30);
   const maxFreeze = await getConfigInt('streak_freeze_max', 5);
   const user = await db.user.findUnique({ where: { id: userId } });
@@ -513,7 +518,7 @@ async function checkAchievements(userId: string, user: { streak: number; level: 
         where: { id: userId },
         data: {
           xp: { increment: a.xpReward },
-          coins: { increment: await getConfigInt('coin_per_achievement', 10) },
+          coins: { increment: COINS_ENABLED ? await getConfigInt('coin_per_achievement', 10) : 0 },
         },
       });
       await updateWeeklyStat(userId, { xpEarned: a.xpReward });
@@ -562,6 +567,7 @@ export async function updateMissionProgress(
   userId: string,
   event: { type: string; amount: number },
 ): Promise<void> {
+  if (event.type === 'xp_today' && !XP_ENABLED) return;
   const today = todayStr();
   await ensureDailyMissions(userId);
 
@@ -592,7 +598,7 @@ export async function updateMissionProgress(
         where: { id: userId },
         data: {
           xp: { increment: m.xpReward },
-          coins: { increment: m.coinReward },
+          coins: { increment: COINS_ENABLED ? m.coinReward : 0 },
         },
       });
       await updateWeeklyStat(userId, { xpEarned: m.xpReward });
@@ -600,7 +606,7 @@ export async function updateMissionProgress(
         data: {
           userId,
           type: 'mission',
-          title: `هدف روزانه تکمیل شد: ${m.title} (+${m.xpReward} XP, +${m.coinReward} سکه)`,
+          title: `هدف روزانه تکمیل شد: ${m.title}`,
           detail: m.description,
           xp: m.xpReward,
         },
@@ -626,7 +632,7 @@ const LEAGUE_COLORS: Record<string, { bg: string; text: string; gradient: string
   gold: { bg: 'bg-amber-400/15', text: 'text-amber-300', gradient: 'from-amber-300 to-yellow-600' },
   platinum: { bg: 'bg-cyan-400/15', text: 'text-cyan-300', gradient: 'from-cyan-300 to-teal-500' },
   diamond: { bg: 'bg-sky-400/15', text: 'text-sky-300', gradient: 'from-sky-300 to-blue-500' },
-  champion: { bg: 'bg-fuchsia-400/15', text: 'text-orange-300', gradient: 'from-orange-400 to-orange-600' },
+  champion: { bg: 'bg-orange-400/15', text: 'text-orange-300', gradient: 'from-orange-400 to-orange-600' },
 };
 
 export function getLeagueLabel(tier: string): string {

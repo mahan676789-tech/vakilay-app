@@ -3,14 +3,16 @@
  * تصمیم مالک ۲۰۲۶-۱۲-۱۰: گزینهٔ «ب» — تایمر در حین خروج می‌ایستد.
  *
  * چرا localStorage و نه API؟
- *   چون `/api/exam/resume` وجودش معلوم نیست. اگر بنویسیم و نباشد،
- *   دوباره همان باگ دروغ (`toast.success` بدون ذخیره) تکرار می‌شود.
- *   localStorage همیشه هست، آفلاین هم کار می‌کند، و «خروج موقت»
- *   در همین مرورگر انجام می‌شود — پس همین کافی است.
+ *   این کار برای «خروج موقت» در همان مرورگر کافی و سریع است و آفلاین هم کار می‌کند.
+ *   توجه: یک روت `/api/exam/resume` در این پروژه هست، ولی ذخیرهٔ سمت سرور
+ *   برای نسخه‌ی فعلی لازم نیست. کلید ذخیره با شناسهٔ کاربر جدا شده است
+ *   (ماژول session-owner).
  *
  * اگر بعداً API سروری خواستیم، کافی است این فایل را عوض کنیم.
  * بقیهٔ کد به این جزئیات کاری ندارد.
  */
+
+import { currentResumeOwner, isResumeOwnerKnown, notifyResumeChanged } from '@/lib/session-owner';
 
 const KEY = 'vakilay-exam-resume-v1';
 
@@ -44,12 +46,17 @@ export interface ResumeSnapshot {
   negativeScoreRatio: number;
   correctScore: number;
   savedAt: number;
+  /** شناسهٔ حسابی که این ذخیره متعلق به اوست */
+  ownerId?: string;
 }
 
 /* ── نوشتن ── */
 export function saveResume(snap: ResumeSnapshot): boolean {
   try {
-    localStorage.setItem(KEY, JSON.stringify(snap));
+    const owner = currentResumeOwner();
+    if (!owner) return false; // مالکیت نامشخص: ننویس
+    localStorage.setItem(KEY, JSON.stringify({ ...snap, ownerId: owner }));
+    notifyResumeChanged();
     return true;
   } catch {
     /* حالت خصوصی مرورگر یا پر بودن فضا */
@@ -59,12 +66,14 @@ export function saveResume(snap: ResumeSnapshot): boolean {
 
 /* ── خواندن ── */
 export function loadResume(): ResumeSnapshot | null {
+  if (!isResumeOwnerKnown()) return null; // مالکیت نامشخص: چیزی نخوان
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
     const s = JSON.parse(raw) as ResumeSnapshot;
     /* اعتبارسنجی پایه — دادهٔ فاسد را دور بریز */
     if (!s || typeof s.attemptId !== 'string' || !Array.isArray(s.flagged)) return null;
+    if (s.ownerId !== currentResumeOwner()) return null; // ذخیرهٔ حساب دیگر
     if (typeof s.elapsedSec !== 'number' || typeof s.durationMin !== 'number') return null;
     /* ═══ محافظ دادهٔ فاسد ═══
        اگر elapsedSec منفی یا بزرگ‌تر از کل آزمون باشد، داده دور ریخته می‌شود.
@@ -87,6 +96,7 @@ export function clearResume(): void {
   } catch {
     /* ignore */
   }
+  notifyResumeChanged(); // after removal, so listeners see the new state
 }
 
 /* ── آیا ذخیره‌ای هست؟ (بدون بارگذاری کامل) ── */

@@ -1,15 +1,17 @@
+import { COINS_ENABLED } from '@/lib/xp-config';
 // Always dynamic: per-user / live DB state — never cache
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
+import { checkAdmin } from '@/lib/admin';
 import { db } from '@/lib/db';
 import { getDefaultUser, addXp, addXp as addXpRaw } from '@/lib/auth';
 
 // GET: moderation queue (admin only)
 export async function GET(req: Request) {
-  const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
-  if (!user.isBuilder) return NextResponse.json({ error: 'admin access required' }, { status: 403 });
+  const check = await checkAdmin();
+  if ('error' in check) return NextResponse.json({ error: check.error }, { status: check.status });
+  const user = check.user;
 
   const { searchParams } = new URL(req.url);
   const status = searchParams.get('status') || 'pending';
@@ -48,9 +50,9 @@ export async function GET(req: Request) {
 
 // POST: approve, reject (with reason), or edit+approve
 export async function POST(req: Request) {
-  const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
-  if (!user.isBuilder) return NextResponse.json({ error: 'admin access required' }, { status: 403 });
+  const check = await checkAdmin();
+  if ('error' in check) return NextResponse.json({ error: check.error }, { status: check.status });
+  const user = check.user;
 
   const body = await req.json().catch(() => ({}));
   const { action, questionId, rejectReason, editData } = body;
@@ -103,7 +105,7 @@ export async function POST(req: Request) {
     await addXp(question.authorId, xpAmount);
     await db.user.update({
       where: { id: question.authorId },
-      data: { coins: { increment: coinAmount } },
+      data: { coins: { increment: COINS_ENABLED ? coinAmount : 0 } },
     });
 
     // Check for "question-creator" badge (3 approved questions)
@@ -123,7 +125,7 @@ export async function POST(req: Request) {
       }
     }
 
-    return NextResponse.json({ success: true, approved: true, xpAwarded: xpAmount, coinsAwarded: coinAmount });
+    return NextResponse.json({ success: true, approved: true, xpAwarded: xpAmount, coinsAwarded: COINS_ENABLED ? coinAmount : 0 });
   }
 
   if (action === 'reject') {

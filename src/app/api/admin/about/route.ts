@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { getDefaultUser } from '@/lib/auth';
+import { checkAdmin } from '@/lib/admin';
 
 // POST: update about-us content
 export async function POST(req: Request) {
-  const user = await getDefaultUser();
-  if (!user) return NextResponse.json({ error: 'user not found' }, { status: 404 });
+  const check = await checkAdmin();
+  if ('error' in check) return NextResponse.json({ error: check.error }, { status: check.status });
 
   const body = await req.json().catch(() => ({}));
   const { mission, vision, team, features, contact, version } = body;

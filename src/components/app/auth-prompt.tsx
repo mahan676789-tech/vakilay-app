@@ -85,8 +85,8 @@ export function AuthPrompt() {
       setError('شماره موبایل یا ایمیل را وارد کن');
       return;
     }
-    if (password.length < 4) {
-      setError('رمز عبور باید حداقل ۴ کاراکتر باشد');
+    if (password.length < 8 || password.length > 72) {
+      setError('رمز عبور باید بین ۸ تا ۷۲ کاراکتر باشد');
       return;
     }
     setBusy(true);
@@ -263,6 +263,7 @@ export function AuthPrompt() {
                     onChange={(e) => setPassword(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && (mode === 'login' ? handleLogin() : handleRegister())}
                     placeholder="رمز عبور"
+                    minLength={mode === 'register' ? 8 : undefined}
                     maxLength={72}
                     className="w-full h-12 pr-10 pl-4 rounded-2xl text-sm font-medium outline-none transition-all focus:border-[var(--gold)]"
                     style={inputStyle}
