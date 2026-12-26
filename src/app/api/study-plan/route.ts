@@ -109,7 +109,7 @@ export async function GET() {
 
   // Daily target: 30 minutes of study
   // - 1 unread lesson (10-15 min) + 1 quiz (10 min) + 1 review (5 min) = ~30 min
-  const unreadTopics = allTopics.filter((t) => !t.isRead).slice(0, 2);
+  const unreadTopics = allTopics.filter((t) => !t.isRead && t.hasLesson).slice(0, 2);
   const lowMasteryTopics = allTopics.filter((t) => t.isRead && t.mastery < 70 && t.totalAnswered > 0).slice(0, 2);
   const reviewTopics = allTopics.filter((t) => t.isRead && t.mastery >= 70).slice(0, 1);
 

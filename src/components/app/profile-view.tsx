@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
 import {
-  User, Trophy, Zap, Target, Award, BookOpen, Brain,
+  User, Trophy, Target, Award, BookOpen, Brain,
   Flame, TrendingUp, ChevronLeft, Crown, Calendar, Activity as ActivityIcon,
   Medal, Star, CheckCircle2, Gift, Volume2, Smartphone,
   KeyRound, Save, AlertCircle,

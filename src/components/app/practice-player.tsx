@@ -232,8 +232,6 @@ export function PracticePlayer() {
   };
 
   /* ─── تبدیل به ExamFrame ─── */
-  const runnerQ: RunnerQuestion = practiceToRunner(q as unknown as PracticeQuestionRaw, currentIndex);
-
   /* همهٔ سؤالات با correctChoice — ExamFrame خودش reveal را کنترل می‌کند */
   const allRunnerQs: RunnerQuestion[] = questions.map((qq, i) => practiceToRunner(qq as unknown as PracticeQuestionRaw, i));
 

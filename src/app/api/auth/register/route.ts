@@ -56,6 +56,22 @@ export async function POST(req: Request) {
     }
   }
 
+  // Rate-limit BEFORE the existence checks below, so probing already-registered
+  // identifiers also consumes the register IP, identity and global buckets.
+  let throttle;
+  try {
+    throttle = await consumeAuthRateLimit(req, 'register', phone ?? email ?? '');
+  } catch (error) {
+    console.error('[auth/register] rate-limit store unavailable', error);
+    return NextResponse.json({ error: 'ثبت‌نام موقتاً در دسترس نیست؛ دوباره تلاش کن' }, { status: 503 });
+  }
+  if (!throttle.allowed) {
+    return NextResponse.json(
+      { error: 'تعداد تلاش‌های ثبت‌نام زیاد است؛ کمی بعد دوباره امتحان کن' },
+      { status: 429, headers: { 'Retry-After': String(throttle.retryAfterSeconds) } },
+    );
+  }
+
   // Fast user-facing checks. The unique DB indexes remain the source of truth
   // under concurrent requests.
   if (phone) {
@@ -69,23 +85,6 @@ export async function POST(req: Request) {
     if (byEmail) {
       return NextResponse.json({ error: 'این ایمیل قبلاً ثبت شده است' }, { status: 409 });
     }
-  }
-
-  // Rate-limit only syntactically valid, available identifiers. The limiter keys
-  // registrations by trusted client address plus canonical identifier, preventing
-  // one source from locking the target identifier for everyone else.
-  let throttle;
-  try {
-    throttle = await consumeAuthRateLimit(req, 'register', phone ?? email ?? '');
-  } catch (error) {
-    console.error('[auth/register] rate-limit store unavailable', error);
-    return NextResponse.json({ error: 'ثبت‌نام موقتاً در دسترس نیست؛ دوباره تلاش کن' }, { status: 503 });
-  }
-  if (!throttle.allowed) {
-    return NextResponse.json(
-      { error: 'تعداد تلاش‌های ثبت‌نام زیاد است؛ کمی بعد دوباره امتحان کن' },
-      { status: 429, headers: { 'Retry-After': String(throttle.retryAfterSeconds) } },
-    );
   }
 
   // email is required+unique; phone users receive a cryptographically random synthetic email.

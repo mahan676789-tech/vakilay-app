@@ -177,6 +177,8 @@ export const useExamStore = create<ExamState>((set, get) => ({
     /* محافظ: پیشرفت یک آزمون را با سؤال‌های آزمون دیگری ترکیب نکن.
        (cubic: ادامه‌ی آزمون نامرتبط، سؤال‌های قدیمی را با عنوان جدید نشان می‌داد) */
     if (!incoming || snap?.title !== incoming.title) return;
+    /* تلاشِ تازه‌ای که ساخته شد ولی استفاده نمی‌شود، رهاشده ثبت شود */
+    abandonExamAttempt(incoming.attemptId);
     const raw = Number(snap.elapsedSec);
     const elapsedSec = Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : 0;
 

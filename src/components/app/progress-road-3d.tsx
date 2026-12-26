@@ -52,7 +52,7 @@ const TIER_COLORS: Record<string, string> = {
   bronze: '#E08A2E',
   silver: '#A8A8B0',
   gold: '#E86747',
-  platinum: '#D7DEE6',
+  platinum: '#8E9AA8',
 };
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
