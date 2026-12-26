@@ -43,9 +43,17 @@ function hashKey(scope: string, key: string) {
  * Without that trust configuration, IP buckets are skipped rather than trusting
  * arbitrary client-supplied forwarding headers.
  */
+let warnedNoTrustedHeader = false;
 function clientAddress(request: Request): string | null {
   const header = process.env.AUTH_TRUSTED_IP_HEADER?.trim().toLowerCase();
-  if (!header || !/^[a-z0-9-]+$/.test(header)) return null;
+  if (!header || !/^[a-z0-9-]+$/.test(header)) {
+    // Without a trusted IP the login lockout is account-wide (see consumeAuthRateLimit).
+    if (process.env.NODE_ENV === 'production' && !warnedNoTrustedHeader) {
+      warnedNoTrustedHeader = true;
+      console.warn('[auth] AUTH_TRUSTED_IP_HEADER تنظیم نشده است؛ قفل ورود روی کل حساب اعمال می‌شود و قابل سوءاستفاده است.');
+    }
+    return null;
+  }
   const value = request.headers.get(header)?.trim();
   return value && isIP(value) ? value : null;
 }
@@ -111,8 +119,10 @@ export async function consumeAuthRateLimit(
   }
 
   if (configured.identity && identity) {
-    // Registration uses an IP+identifier key so an attacker cannot lock an
-    // identifier for all clients. Login identity is a resolved account ID.
+    // Registration and login use an IP+identifier key when a trusted IP is
+    // configured, so one client cannot lock an account for everyone. Without a
+    // trusted IP, login falls back to an account-wide bucket (deployment must
+    // set AUTH_TRUSTED_IP_HEADER).
     if (kind === 'login' || address || kind === 'register') {
       // Without a trusted IP, still enforce a per-identity registration limit.
       const identityKey = address ? `${address}\0${identity}` : identity;

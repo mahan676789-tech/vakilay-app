@@ -173,6 +173,9 @@ export const useExamStore = create<ExamState>((set, get) => ({
     const pend = get().pendingResumeChoice;
     if (!pend) return;
     const { snapshot: snap, incoming } = pend;
+    /* محافظ: پیشرفت یک آزمون را با سؤال‌های آزمون دیگری ترکیب نکن.
+       (cubic: ادامه‌ی آزمون نامرتبط، سؤال‌های قدیمی را با عنوان جدید نشان می‌داد) */
+    if (!incoming || snap?.title !== incoming.title) return;
     const raw = Number(snap.elapsedSec);
     const elapsedSec = Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : 0;
 
